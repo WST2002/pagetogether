@@ -91,7 +91,7 @@ export function HomeScreen({
     <div className="space-y-6">
       <div className="flex items-center justify-between pt-2">
         <div>
-          <p className="text-base font-semibold text-saffron">{tr("app.name")}</p>
+          <p className="text-base font-semibold text-warn">{tr("app.name")}</p>
           <h1 className="text-3xl font-bold">{tr("home.title")}</h1>
         </div>
         <button type="button" onClick={onSettings} aria-label={tr("home.settings")} className="grid size-14 place-items-center rounded-full bg-white text-2xl ring-1 ring-ink/10">
@@ -132,7 +132,7 @@ export function HomeScreen({
               <li key={saved.id}>
                 <button type="button" onClick={() => onOpen(saved)} className="flex min-h-14 w-full items-center justify-between rounded-2xl bg-white px-4 py-2 text-start ring-1 ring-ink/10">
                   <span className="font-semibold" dir="auto">{[saved.page.subject, saved.page.topic].filter(Boolean).join(": ") || "—"}</span>
-                  <span className="text-sm text-ink/60">{new Date(saved.createdAt).toLocaleDateString()}</span>
+                  <span className="text-sm text-ink/70">{new Date(saved.createdAt).toLocaleDateString()}</span>
                 </button>
               </li>
             ))}
@@ -346,7 +346,7 @@ export function AskScreen({ session, busy, notice, onLoad, onBack }: { session: 
       )}
       {current && !done && (
         <Card className="space-y-4" >
-          <p className="text-base font-semibold text-ink/60">{tr("ask.progress", { n: index + 1 })}</p>
+          <p className="text-base font-semibold text-ink/70">{tr("ask.progress", { n: index + 1 })}</p>
           <p className="text-2xl font-bold leading-snug" data-testid="ask-question">{questions[index].ask}</p>
           <ListenButton text={questions[index].ask} />
           {shown ? (

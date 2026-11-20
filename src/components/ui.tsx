@@ -69,7 +69,7 @@ export function ListenButton({ text, lang }: { text: string; lang?: LangCode }) 
   const { tr, lang: uiLang, voiceRate } = useI18n();
   const [state, setState] = useState<"idle" | "speaking" | "none">("idle");
   useEffect(() => () => stopSpeaking(), []);
-  if (state === "none") return <p className="text-sm text-ink/60">{tr("voice.none")}</p>;
+  if (state === "none") return <p className="text-sm text-ink/70">{tr("voice.none")}</p>;
   return (
     <button
       type="button"

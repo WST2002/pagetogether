@@ -33,11 +33,11 @@ export function ItemCard({ item, index, onFix }: { item: PageItem; index: number
         <div className="min-w-0 flex-1 space-y-1">
           <p className="break-words text-lg font-semibold" dir="auto">{item.question}</p>
           <p className="text-base" dir="auto">{tr("result.childWrote", { answer: item.childAnswer || tr("result.blank") })}</p>
-          <p className="text-sm font-semibold uppercase tracking-wide text-ink/60">{tr(`result.status.${item.status}`)}</p>
+          <p className="text-sm font-semibold uppercase tracking-wide text-ink/70">{tr(`result.status.${item.status}`)}</p>
           {item.status === "needs-attention" && item.expected && (
             <p className="text-base font-semibold text-warn" dir="auto">{tr("result.rightAnswer", { answer: item.expected })}</p>
           )}
-          {item.corrected && <p className="text-sm text-ink/60">{tr("result.corrected")}</p>}
+          {item.corrected && <p className="text-sm text-ink/70">{tr("result.corrected")}</p>}
         </div>
         {!editing && (
           <button type="button" onClick={() => setEditing(true)} className="min-h-12 shrink-0 rounded-full px-3 text-base font-semibold underline underline-offset-4">
@@ -93,7 +93,7 @@ export function ProgressSteps({ steps, current }: { steps: string[]; current: nu
   return (
     <ol className="space-y-2" aria-live="polite">
       {steps.map((step, i) => (
-        <li key={step} className={`flex items-center gap-3 text-lg ${i === current ? "font-bold" : i < current ? "text-good" : "text-ink/40"}`}>
+        <li key={step} className={`flex items-center gap-3 text-lg ${i === current ? "font-bold" : i < current ? "text-good" : "text-ink/70"}`}>
           <span aria-hidden className="grid size-8 place-items-center rounded-full bg-white ring-1 ring-ink/10">
             {i < current ? "✓" : i === current ? "…" : i + 1}
           </span>
