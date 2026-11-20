@@ -1,4 +1,4 @@
-export type AiErrorKind = "not-json" | "timeout" | "no-model" | "busy" | "offline";
+export type AiErrorKind = "not-json" | "empty" | "timeout" | "no-model" | "busy" | "offline";
 
 export class AiError extends Error {
   constructor(
