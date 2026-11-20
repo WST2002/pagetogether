@@ -44,7 +44,7 @@ Why not `PREFER_ON_DEVICE` for the photo: when the device model is missing, it f
 ## Firebase products used
 
 - **Firebase AI Logic** — hybrid on-device and cloud inference (Gemini Nano and Gemini models)
-- **App Check** with reCAPTCHA Enterprise — enforced for AI Logic
+- **App Check** with reCAPTCHA Enterprise — enforced for AI Logic and Cloud Firestore
 - **Authentication** — anonymous sign-in, no account needed
 - **Cloud Firestore** — weekly progress: topic names and counts only, protected by rules that allow each parent only their own data and only those fields
 - **Remote Config** — the cloud model list, changeable without a new release
