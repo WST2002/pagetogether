@@ -54,6 +54,29 @@ describe("parsePageResult", () => {
   });
 });
 
+describe("parsePageResult with messy model output", () => {
+  it("gives the friendly error for JSON null or a list", () => {
+    expect(() => parsePageResult("null")).toThrow(/could not read the page/i);
+    expect(() => parsePageResult("[1,2]")).toThrow(/could not read the page/i);
+  });
+
+  it("finds the JSON even with text around it", () => {
+    expect(parsePageResult("Here is the page: ```json\n" + nanoOutput + "\n``` done").subject).toBe("Maths");
+  });
+
+  it("keeps answers given as numbers", () => {
+    const page = parsePageResult(JSON.stringify({ items: [{ question: "3 x 4", childAnswer: 12 }] }));
+    expect(page.items[0]).toMatchObject({ childAnswer: "12", status: "correct" });
+  });
+
+  it("splits a whole line copied into both question and answer", () => {
+    const page = parsePageResult(
+      JSON.stringify({ items: [{ question: "प्र.1 १२ + ७ = १९", childAnswer: "प्र.1 १२ + ७ = १९" }] }),
+    );
+    expect(page.items[0]).toMatchObject({ question: "प्र.1 १२ + ७", childAnswer: "१९", status: "correct" });
+  });
+});
+
 describe("applyCorrection", () => {
   it("re-checks a corrected answer and marks it as corrected", () => {
     const page = parsePageResult(nanoOutput);

@@ -49,7 +49,17 @@ export interface CloudVerdict {
   expected?: string;
 }
 
-const text = (value: unknown): string => (typeof value === "string" ? value.trim() : "");
+const text = (value: unknown): string =>
+  typeof value === "string" ? value.trim() : typeof value === "number" && Number.isFinite(value) ? String(value) : "";
+
+function splitCopiedLine(question: string, childAnswer: string): { question: string; childAnswer: string } {
+  const sameLine = childAnswer === "" || childAnswer === question;
+  const equals = question.lastIndexOf("=");
+  if (!sameLine || equals < 0) return { question, childAnswer };
+  const answer = question.slice(equals + 1).trim();
+  if (!answer || /^[_?.\s]*$/.test(answer)) return { question, childAnswer };
+  return { question: question.slice(0, equals).trim(), childAnswer: answer };
+}
 
 function checkItem(question: string, childAnswer: string): PageItem {
   const check = checkArithmetic(question, childAnswer);
@@ -67,19 +77,24 @@ function withCloudList(page: Omit<PageResult, "needsCloud">): PageResult {
 }
 
 export function parsePageResult(raw: string): PageResult {
-  const cleaned = raw.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
+  const failure = new Error("Could not read the page: the model did not return JSON. Try a clearer photo or check with cloud.");
+  const start = raw.indexOf("{");
+  const end = raw.lastIndexOf("}");
+  if (start < 0 || end < start) throw failure;
   let data: Record<string, unknown>;
   try {
-    data = JSON.parse(cleaned);
+    data = JSON.parse(raw.slice(start, end + 1));
   } catch {
-    throw new Error("Could not read the page: the model did not return JSON. Try a clearer photo or check with cloud.");
+    throw failure;
   }
+  if (data === null || typeof data !== "object" || Array.isArray(data)) throw failure;
 
   const rawItems = Array.isArray(data.items) ? data.items : [];
   const items = rawItems
     .map((item) => {
       const record = (item ?? {}) as Record<string, unknown>;
-      return checkItem(text(record.question), text(record.childAnswer));
+      const split = splitCopiedLine(text(record.question), text(record.childAnswer));
+      return checkItem(split.question, split.childAnswer);
     })
     .filter((item) => item.question.length > 0);
 
