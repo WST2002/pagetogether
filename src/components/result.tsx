@@ -1,0 +1,101 @@
+"use client";
+import { useState } from "react";
+import type { PageItem } from "@/lib/pageResult";
+import { useI18n } from "./i18n";
+import { BigButton, Card, StatusIcon } from "./ui";
+
+export function PrivacyMeter({ photoSent, textChars }: { photoSent: boolean; textChars: number }) {
+  const { tr } = useI18n();
+  return (
+    <div data-testid="privacy-meter" className="space-y-1 rounded-2xl bg-good/5 p-4 text-base ring-1 ring-good/20">
+      <p className="font-semibold">
+        <span aria-hidden>{photoSent ? "☁️ " : "🔒 "}</span>
+        {photoSent ? tr("privacy.photoSent") : tr("privacy.photoStayed")}
+      </p>
+      <p className="text-ink/80">{textChars > 0 ? tr("privacy.textSent", { count: textChars }) : tr("privacy.nothingSent")}</p>
+    </div>
+  );
+}
+
+export function ItemCard({ item, index, onFix }: { item: PageItem; index: number; onFix: (answer: string, question: string) => void }) {
+  const { tr } = useI18n();
+  const [editing, setEditing] = useState(false);
+  const [question, setQuestion] = useState(item.question);
+  const [answer, setAnswer] = useState(item.childAnswer);
+  return (
+    <li data-testid="item" data-status={item.status} className="pop-in rounded-2xl bg-white p-4 ring-1 ring-ink/10" style={{ animationDelay: `${index * 120}ms` }}>
+      <div className="flex items-start gap-3">
+        <StatusIcon status={item.status} />
+        <div className="min-w-0 flex-1 space-y-1">
+          <p className="break-words text-lg font-semibold" dir="auto">{item.question}</p>
+          <p className="text-base" dir="auto">{tr("result.childWrote", { answer: item.childAnswer || tr("result.blank") })}</p>
+          <p className="text-sm font-semibold uppercase tracking-wide text-ink/60">{tr(`result.status.${item.status}`)}</p>
+          {item.status === "needs-attention" && item.expected && (
+            <p className="text-base font-semibold text-warn" dir="auto">{tr("result.rightAnswer", { answer: item.expected })}</p>
+          )}
+          {item.corrected && <p className="text-sm text-ink/60">{tr("result.corrected")}</p>}
+        </div>
+        {!editing && (
+          <button type="button" onClick={() => setEditing(true)} className="min-h-12 shrink-0 rounded-full px-3 text-base font-semibold underline underline-offset-4">
+            {tr("result.edit")}
+          </button>
+        )}
+      </div>
+      {editing && (
+        <form
+          className="mt-3 space-y-3"
+          onSubmit={(event) => {
+            event.preventDefault();
+            onFix(answer, question);
+            setEditing(false);
+          }}
+        >
+          <label className="block">
+            <span className="text-base font-semibold">{tr("result.editQuestion")}</span>
+            <input value={question} onChange={(e) => setQuestion(e.target.value)} dir="auto" className="mt-1 w-full rounded-xl border-2 border-ink/20 p-3 text-lg" />
+          </label>
+          <label className="block">
+            <span className="text-base font-semibold">{tr("result.editAnswer")}</span>
+            <input value={answer} onChange={(e) => setAnswer(e.target.value)} dir="auto" className="mt-1 w-full rounded-xl border-2 border-ink/20 p-3 text-lg" autoFocus />
+          </label>
+          <div className="flex gap-2">
+            <BigButton type="submit">{tr("result.save")}</BigButton>
+            <BigButton variant="secondary" onClick={() => setEditing(false)}>
+              {tr("result.cancel")}
+            </BigButton>
+          </div>
+        </form>
+      )}
+    </li>
+  );
+}
+
+export function ConsentSheet({ deviceCanRead, onYes, onNo }: { deviceCanRead: boolean; onYes: () => void; onNo: () => void }) {
+  const { tr } = useI18n();
+  return (
+    <div role="dialog" aria-modal="true" aria-labelledby="consent-title" className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 p-3 sm:items-center">
+      <Card className="w-full max-w-md space-y-4">
+        <h2 id="consent-title" className="text-2xl font-bold">{tr("consent.title")}</h2>
+        {!deviceCanRead && <p className="text-base text-ink/70">{tr("consent.noDevice")}</p>}
+        <p className="text-lg">{tr("consent.body")}</p>
+        <BigButton onClick={onYes}>{tr("consent.yes")}</BigButton>
+        <BigButton variant="secondary" onClick={onNo}>{tr("consent.no")}</BigButton>
+      </Card>
+    </div>
+  );
+}
+
+export function ProgressSteps({ steps, current }: { steps: string[]; current: number }) {
+  return (
+    <ol className="space-y-2" aria-live="polite">
+      {steps.map((step, i) => (
+        <li key={step} className={`flex items-center gap-3 text-lg ${i === current ? "font-bold" : i < current ? "text-good" : "text-ink/40"}`}>
+          <span aria-hidden className="grid size-8 place-items-center rounded-full bg-white ring-1 ring-ink/10">
+            {i < current ? "✓" : i === current ? "…" : i + 1}
+          </span>
+          {step}
+        </li>
+      ))}
+    </ol>
+  );
+}
