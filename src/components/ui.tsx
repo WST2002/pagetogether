@@ -1,0 +1,106 @@
+"use client";
+import { useEffect, useState } from "react";
+import type { LangCode } from "@/i18n/languages";
+import type { InferenceSourceLabel } from "@/lib/ai/models";
+import type { ItemStatus } from "@/lib/pageResult";
+import { speak, stopSpeaking } from "@/lib/speak";
+import { useI18n } from "./i18n";
+
+type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "secondary" | "quiet" | "danger" };
+
+const VARIANTS = {
+  primary: "bg-ink text-paper hover:bg-ink/90",
+  secondary: "bg-white text-ink border-2 border-ink/20 hover:border-ink/40",
+  quiet: "bg-transparent text-ink underline underline-offset-4 min-h-12",
+  danger: "bg-alert text-white hover:bg-alert/90",
+};
+
+export function BigButton({ variant = "primary", className = "", ...props }: ButtonProps) {
+  return (
+    <button
+      type="button"
+      {...props}
+      className={`min-h-14 w-full rounded-2xl px-5 py-3 text-lg font-semibold transition disabled:opacity-50 focus-visible:outline-4 focus-visible:outline-saffron ${VARIANTS[variant]} ${className}`}
+    />
+  );
+}
+
+export function Card({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+  return <section className={`rounded-3xl bg-white p-5 shadow-sm ring-1 ring-ink/10 ${className}`}>{children}</section>;
+}
+
+export function SourceBadge({ source, kind = "read" }: { source: InferenceSourceLabel; kind?: "read" | "explain" }) {
+  const { tr } = useI18n();
+  const onDevice = source === "on-device";
+  const text = onDevice ? tr("source.onDevice") : kind === "explain" ? tr("source.explainCloud") : tr("source.cloud");
+  return (
+    <span
+      data-testid="source-badge"
+      data-source={source}
+      className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-sm font-semibold ${onDevice ? "bg-good/10 text-good" : "bg-sky-100 text-sky-800"}`}
+    >
+      <span aria-hidden>{onDevice ? "📱" : "☁️"}</span>
+      {text}
+    </span>
+  );
+}
+
+const STATUS_STYLE: Record<ItemStatus, { icon: string; className: string }> = {
+  correct: { icon: "✓", className: "bg-good text-white" },
+  "needs-attention": { icon: "!", className: "bg-warn text-white" },
+  "please-check": { icon: "?", className: "bg-slate-400 text-white" },
+};
+
+export function StatusIcon({ status }: { status: ItemStatus }) {
+  const { tr } = useI18n();
+  const style = STATUS_STYLE[status];
+  return (
+    <span
+      role="img"
+      aria-label={tr(`result.status.${status}`)}
+      className={`grid size-10 shrink-0 place-items-center rounded-full text-xl font-bold ${style.className}`}
+    >
+      {style.icon}
+    </span>
+  );
+}
+
+export function ListenButton({ text, lang }: { text: string; lang?: LangCode }) {
+  const { tr, lang: uiLang, voiceRate } = useI18n();
+  const [state, setState] = useState<"idle" | "speaking" | "none">("idle");
+  useEffect(() => () => stopSpeaking(), []);
+  if (state === "none") return <p className="text-sm text-ink/60">{tr("voice.none")}</p>;
+  return (
+    <button
+      type="button"
+      className="inline-flex min-h-12 items-center gap-2 rounded-full bg-saffron/15 px-4 text-base font-semibold text-ink"
+      onClick={async () => {
+        if (state === "speaking") {
+          stopSpeaking();
+          setState("idle");
+          return;
+        }
+        setState("speaking");
+        const result = await speak(text, lang ?? uiLang, voiceRate);
+        setState(result === "no-voice" ? "none" : "idle");
+      }}
+    >
+      <span aria-hidden>{state === "speaking" ? "⏹" : "🔊"}</span>
+      {state === "speaking" ? tr("voice.stop") : tr("voice.listen")}
+    </button>
+  );
+}
+
+export function TopBar({ title, onBack }: { title: string; onBack?: () => void }) {
+  const { tr } = useI18n();
+  return (
+    <header className="flex items-center gap-3 py-2">
+      {onBack && (
+        <button type="button" onClick={onBack} className="grid size-12 place-items-center rounded-full bg-white text-2xl ring-1 ring-ink/10" aria-label={tr("nav.back")}>
+          <span aria-hidden className="rtl:rotate-180">←</span>
+        </button>
+      )}
+      <h1 className="text-2xl font-bold text-ink">{title}</h1>
+    </header>
+  );
+}
