@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
+import { LANG_CODES } from "@/i18n/languages";
 import { parsePageResult } from "@/lib/pageResult";
 import {
   buildExplainPrompt,
   buildJudgePrompt,
   buildTeacherNotePrompt,
   cleanTeacherNote,
+  onDeviceFriendly,
   parseExplanation,
   parseVerdicts,
   requireVerdicts,
@@ -54,6 +56,13 @@ describe("buildExplainPrompt", () => {
     expect(prompt).toContain('"expected": "7"');
   });
 
+  it("names a real script for every language, never a placeholder", () => {
+    for (const code of LANG_CODES) expect(buildExplainPrompt(page, code)).toMatch(/written in the [A-Z][\w-]+.* script/);
+    expect(buildExplainPrompt(page, "ta")).toContain("Tamil script");
+    expect(buildExplainPrompt(page, "pa")).toContain("Gurmukhi script");
+    expect(buildExplainPrompt(page, "bn")).toContain("Bengali script");
+  });
+
   it("sends text only, never image data", () => {
     expect(buildExplainPrompt(page, "hi")).not.toMatch(/base64|inlineData|image\/jpeg/);
   });
@@ -69,6 +78,13 @@ describe("buildExplainPrompt", () => {
 describe("parseExplanation", () => {
   it("accepts a complete explanation", () => {
     expect(parseExplanation(JSON.stringify(goodExplanation))).toEqual(goodExplanation);
+  });
+
+  it("trims extra spaces from every field", () => {
+    const padded = { ...goodExplanation, summary: "  x  ", method: " m ", everydayExample: " e ", teacherNoteMeaning: " t ", questions: goodExplanation.questions.map((q) => ({ ask: ` ${q.ask} `, answer: ` ${q.answer} ` })) };
+    const parsed = parseExplanation(JSON.stringify(padded));
+    expect([parsed.summary, parsed.method, parsed.everydayExample, parsed.teacherNoteMeaning]).toEqual(["x", "m", "e", "t"]);
+    expect(parsed.questions[0]).toEqual(goodExplanation.questions[0]);
   });
 
   it("accepts JSON wrapped in text or code fences", () => {
@@ -111,6 +127,21 @@ describe("judging open answers", () => {
     expect(parseVerdicts(raw, page)).toEqual([{ index: 2, correct: true }]);
   });
 
+  it("says 'unknown' rather than leaving the subject or topic blank", () => {
+    const bare = parsePageResult('{"subject":"","topic":"","items":[{"question":"Name a fruit","childAnswer":"mango"}],"teacherNote":""}');
+    expect(buildJudgePrompt(bare)).toContain("Subject: unknown. Topic: unknown.");
+  });
+
+  it("keeps the first verdict when the model repeats an item", () => {
+    const raw = JSON.stringify({ verdicts: [{ index: 2, correct: true }, { index: 2, correct: false, expected: "x" }] });
+    expect(parseVerdicts(raw, page)).toEqual([{ index: 2, correct: true }]);
+  });
+
+  it("gives a wrong verdict without an expected answer when none was sent, and trims one that was", () => {
+    expect(parseVerdicts(JSON.stringify({ verdicts: [{ index: 2, correct: false }] }), page)).toEqual([{ index: 2, correct: false }]);
+    expect(parseVerdicts(JSON.stringify({ verdicts: [{ index: 2, correct: false, expected: "  cold " }] }), page)).toEqual([{ index: 2, correct: false, expected: "cold" }]);
+  });
+
   it("keeps the expected answer only for a wrong verdict", () => {
     const raw = JSON.stringify({ verdicts: [{ index: 2, correct: false, expected: "cold" }] });
     expect(parseVerdicts(raw, page)).toEqual([{ index: 2, correct: false, expected: "cold" }]);
@@ -126,6 +157,19 @@ describe("judging open answers", () => {
   });
 });
 
+describe("onDeviceFriendly", () => {
+  it("is true for English or Hinglish in Roman letters, which the on-device model understands", () => {
+    expect(onDeviceFriendly("kal bukhar tha, homework Monday ko dega")).toBe(true);
+    expect(onDeviceFriendly("My child was unwell yesterday.")).toBe(true);
+  });
+
+  it("is false for Indian scripts, which go to the cloud model", () => {
+    expect(onDeviceFriendly("बच्चा बीमार था")).toBe(false);
+    expect(onDeviceFriendly("homework நாளை")).toBe(false);
+    expect(onDeviceFriendly("   ")).toBe(false);
+  });
+});
+
 describe("teacher note", () => {
   it("asks for a short polite English note from the parent's own words", () => {
     const prompt = buildTeacherNotePrompt("बच्चा बीमार था, गृहकार्य कल देगा", "hi", "Aarav");
@@ -135,12 +179,20 @@ describe("teacher note", () => {
     expect(prompt).toMatch(/60 words/);
   });
 
+  it("keeps the child's actions about the child, not the parent", () => {
+    expect(buildTeacherNotePrompt("homework late", "en", "Aarav")).toMatch(/what the child did or will do about the child/);
+  });
+
   it("tells the model not to guess the child's gender", () => {
     expect(buildTeacherNotePrompt("homework late", "en", "Aarav")).toMatch(/do not guess the child's gender/i);
   });
 
   it("cleans quotes and markdown and keeps at most 60 words", () => {
     expect(cleanTeacherNote('"**Dear Teacher,** Aarav was unwell."')).toBe("Dear Teacher, Aarav was unwell.");
+    expect(cleanTeacherNote('""Please see "page 4" today.""')).toBe('Please see "page 4" today.');
+    expect(cleanTeacherNote("  Dear   Teacher,\n\nthank you  ")).toBe("Dear Teacher, thank you");
+    expect(cleanTeacherNote("Dear Teacher, Aarav had a fever. Thank you. Sincerely, [Parent's Name]")).toBe("Dear Teacher, Aarav had a fever. Thank you.");
+    expect(cleanTeacherNote("Dear [Teacher's Name], see you. Regards,")).toBe("Dear Teacher, see you.");
     const long = Array.from({ length: 80 }, (_, i) => `w${i}`).join(" ");
     expect(cleanTeacherNote(long).split(/\s+/)).toHaveLength(60);
   });

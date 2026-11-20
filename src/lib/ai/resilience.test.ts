@@ -22,6 +22,7 @@ describe("isRetryable", () => {
     "[404 ] models/x is not found for API version v1main",
     "[429 ] Resource has been exhausted",
     "Failed to fetch",
+    "[503] Service unavailable",
   ])("retries on a busy or missing model: %s", (message) => {
     expect(isRetryable(new Error(message))).toBe(true);
   });
@@ -152,6 +153,28 @@ describe("withFallback", () => {
 
   it("reports offline when the network drops during the attempts", async () => {
     await expect(withFallback(["a", "b"], fail("Failed to fetch"), { ...opts(), retries: 0 })).rejects.toMatchObject({ kind: "offline" });
+  });
+
+  it("cuts off a request that never answers when the deadline passes", async () => {
+    const started = Date.now();
+    const error = await withFallback(["a"], () => new Promise<never>(() => undefined), { ...opts(), deadlineMs: 60 }).catch((e) => e);
+    expect(error).toMatchObject({ kind: "busy" });
+    expect(Date.now() - started).toBeLessThan(1000);
+  });
+
+  it("waits at least 30 seconds and at most 10 minutes, whatever delay Google asks for", async () => {
+    const memory = new Map<string, number>();
+    const quota = (delay: string) => () => Promise.reject(new Error(`[429 ] quota "retryDelay":"${delay}"`));
+    await withFallback(["short", "x"], (m) => (m === "short" ? quota("2.5s")() : Promise.resolve(m)), { ...opts(), retries: 0, exhausted: memory, now: () => 0 });
+    await withFallback(["long", "x"], (m) => (m === "long" ? quota("90000s")() : Promise.resolve(m)), { ...opts(), retries: 0, exhausted: memory, now: () => 0 });
+    expect(memory.get("short")).toBe(30_000);
+    expect(memory.get("long")).toBe(10 * 60_000);
+  });
+
+  it("forgets a skipped model once it answers again", async () => {
+    const memory = new Map<string, number>([["a", 5]]);
+    await withFallback(["a"], () => Promise.resolve("ok"), { ...opts(), exhausted: memory, now: () => 5 });
+    expect(memory.has("a")).toBe(false);
   });
 
   it("is an AiError so screens can tell the kinds apart", async () => {
