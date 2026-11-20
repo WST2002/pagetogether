@@ -1,0 +1,19 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Each parent (anonymous account) sees only their own progress: topic names and counts, nothing else.
+    match /users/{uid}/progress/{entry} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['subject', 'topic', 'correct', 'total', 'at'])
+        && request.resource.data.subject is string && request.resource.data.subject.size() <= 60
+        && request.resource.data.topic is string && request.resource.data.topic.size() <= 60
+        && request.resource.data.correct is int && request.resource.data.total is int
+        && request.resource.data.correct >= 0
+        && request.resource.data.correct <= request.resource.data.total
+        && request.resource.data.total <= 200
+        && request.resource.data.at is int;
+      allow update: if false;
+    }
+  }
+}

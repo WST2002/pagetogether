@@ -1,4 +1,5 @@
 import { getGenerativeModel, InferenceMode } from "firebase/ai";
+import { cloudModels } from "@/lib/cloudData";
 import { getFirebase } from "@/lib/firebase";
 import { PAGE_SCHEMA, parsePageResult, type PageResult } from "@/lib/pageResult";
 import { CLOUD_MODELS, toSourceLabel, type InferenceSourceLabel } from "./models";
@@ -84,6 +85,6 @@ export async function readPage(
     }
   }
 
-  const { value } = await withFallback(CLOUD_MODELS, (model) => withTimeout(run(model, InferenceMode.ONLY_IN_CLOUD), CLOUD_TIMEOUT_MS));
+  const { value } = await withFallback(await cloudModels(), (model) => withTimeout(run(model, InferenceMode.ONLY_IN_CLOUD), CLOUD_TIMEOUT_MS));
   return { ...value, ms: Date.now() - started };
 }

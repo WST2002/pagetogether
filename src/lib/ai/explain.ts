@@ -1,8 +1,9 @@
 import { getGenerativeModel, InferenceMode } from "firebase/ai";
 import type { LangCode } from "@/i18n/languages";
+import { cloudModels } from "@/lib/cloudData";
 import { getFirebase } from "@/lib/firebase";
 import type { CloudVerdict, PageResult } from "@/lib/pageResult";
-import { CLOUD_MODELS, toSourceLabel, type InferenceSourceLabel } from "./models";
+import { toSourceLabel, type InferenceSourceLabel } from "./models";
 import {
   buildExplainPrompt,
   buildJudgePrompt,
@@ -21,7 +22,7 @@ const CLOUD_TIMEOUT_MS = 30_000;
 // Text-only cloud call. A bad answer from one model counts as retryable, so the next model gets a turn.
 async function askCloud<T>(prompt: string, schema: object | undefined, parse: (text: string) => T): Promise<{ value: T; source: InferenceSourceLabel }> {
   const { ai } = getFirebase();
-  const { value } = await withFallback(CLOUD_MODELS, async (model) => {
+  const { value } = await withFallback(await cloudModels(), async (model) => {
     const generative = getGenerativeModel(ai, {
       mode: InferenceMode.ONLY_IN_CLOUD,
       inCloudParams: {
