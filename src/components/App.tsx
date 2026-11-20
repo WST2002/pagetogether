@@ -254,6 +254,17 @@ export default function App() {
           <SettingsScreen
             settings={settings}
             nano={nano}
+            onSetupDevice={async (onProgress) => {
+              try {
+                const { prepareDeviceModel } = await import("@/lib/ai/readPage");
+                await prepareDeviceModel(onProgress);
+                return true;
+              } catch {
+                return false;
+              } finally {
+                setNano(await nanoStatus());
+              }
+            }}
             onChange={updateSettings}
             onDeleted={async () => {
               setSession(null);
@@ -291,6 +302,15 @@ export default function App() {
       {consent && (
         <ConsentSheet
           deviceCanRead={nano === "available"}
+          onSetupDevice={
+            nano === "downloadable" || nano === "downloading"
+              ? () => {
+                  setConsent(null);
+                  setReading(null);
+                  go("settings", true);
+                }
+              : undefined
+          }
           onYes={() => void read(consent.image, consent.photoUrl, "cloud")}
           onNo={() => {
             setConsent(null);

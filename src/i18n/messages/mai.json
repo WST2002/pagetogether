@@ -136,5 +136,9 @@
   "result.checkOthers": "बाकी जवाब देखू",
   "result.checkOthersHint": "क्लाउड पर सिर्फ शब्द जाइछ, फोटो नहि।",
   "settings.progressNote": "हफ्ताक हिसाबक लेल, विषयक नाम आ गिनती (नाम आ फोटो नहि) क्लाउड पर रहैछ।",
-  "story.replay": "फेरू चलौर"
+  "story.replay": "फेरू चलौर",
+  "settings.nano.get": "ई फोन पर पढब सेट करू (एक बेर डाउनलोड)",
+  "settings.nano.progress": "डाउनलोड भ रहल छै… {percent}%",
+  "settings.nano.failed": "डाउनलोड पूरा नहि भेल। अहाँ अखनो क्लाउड पर पाँता पढ़ि सकै छी।",
+  "consent.setupDevice": "एकरा बदला एहि फोन पर पढब सेट करू"
 }

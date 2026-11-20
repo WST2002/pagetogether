@@ -437,12 +437,14 @@ export function TeacherScreen({ session, childName, onSent, onBack }: { session:
 export function SettingsScreen({
   settings,
   nano,
+  onSetupDevice,
   onChange,
   onDeleted,
   onBack,
 }: {
   settings: Settings;
   nano: NanoStatus;
+  onSetupDevice: (onProgress: (fraction: number) => void) => Promise<boolean>;
   onChange: (settings: Settings) => void;
   onDeleted: () => void;
   onBack: () => void;
@@ -450,6 +452,7 @@ export function SettingsScreen({
   const { tr } = useI18n();
   const [confirm, setConfirm] = useState(false);
   const [deleted, setDeleted] = useState(false);
+  const [download, setDownload] = useState<number | "failed" | null>(null);
   return (
     <div className="space-y-5">
       <TopBar title={tr("settings.title")} onBack={onBack} />
@@ -482,6 +485,23 @@ export function SettingsScreen({
           </label>
         ))}
         <p className="text-base text-ink/70" data-testid="nano-status">{tr(`settings.nano.${nano}`)}</p>
+        {(nano === "downloadable" || nano === "downloading") && (
+          <>
+            <BigButton
+              variant="secondary"
+              data-testid="setup-device"
+              disabled={typeof download === "number"}
+              onClick={async () => {
+                setDownload(0);
+                const ok = await onSetupDevice((fraction) => setDownload(Math.round(fraction * 100)));
+                setDownload(ok ? null : "failed");
+              }}
+            >
+              {typeof download === "number" ? tr("settings.nano.progress", { percent: download }) : tr("settings.nano.get")}
+            </BigButton>
+            {download === "failed" && <p role="status" className="text-base text-alert">{tr("settings.nano.failed")}</p>}
+          </>
+        )}
       </Card>
       <Card className="space-y-3">
         <p className="text-base text-ink/70">{tr("settings.progressNote")}</p>

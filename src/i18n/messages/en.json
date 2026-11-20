@@ -136,5 +136,9 @@
   "result.checkOthers": "Check the other answers",
   "result.checkOthersHint": "Only the words are sent to the cloud, not the photo.",
   "settings.progressNote": "For the weekly summary, topic names and counts (no names, no photos) are kept in the cloud.",
-  "story.replay": "Play again"
+  "story.replay": "Play again",
+  "settings.nano.get": "Set up reading on this phone (one-time download)",
+  "settings.nano.progress": "Downloading… {percent}%",
+  "settings.nano.failed": "The download did not finish. You can still read pages in the cloud.",
+  "consent.setupDevice": "Set up reading on this phone instead"
 }

@@ -136,5 +136,9 @@
   "result.checkOthers": "बाकी जवाबै बी जांचो",
   "result.checkOthersHint": "क्लाउड पर सिर्फ शब्द भेजे जाने न, फोटो नी।",
   "settings.progressNote": "हफ्ते दी रिपोर्ट आनी, सिर्फ विषय दे नां ते गिनती क्लाउड पर रखी दी ऐ (नां जा फोटो नी)।",
-  "story.replay": "फैर पैह् खेड़ो"
+  "story.replay": "फैर पैह् खेड़ो",
+  "settings.nano.get": "اس فون پَر پڑھائی سیٹ کرو (اک وار ڈاؤنلوڈ)",
+  "settings.nano.progress": "ڈاؤنلوڈ ہو رئیا اے… {percent}%",
+  "settings.nano.failed": "ڈاؤنلوڈ پورا نئیں ہویا۔ تساں تاں وی کلاؤڈ چ صفحے پڑھ سکدے او۔",
+  "consent.setupDevice": "ایس فون پَر پڑھائی سیٹ کرو"
 }

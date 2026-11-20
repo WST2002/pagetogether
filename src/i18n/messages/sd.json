@@ -136,5 +136,9 @@
   "result.checkOthers": "ٻيا جواب ڏسو",
   "result.checkOthersHint": "صرف لفظ موڪليا وڃن ٿا، تصوير نه.",
   "settings.progressNote": "هفتيوار رپورٽ لاءِ، صرف عنوان ۽ انگ (ڪو نالو يا تصوير نه) محفوظ ڪيا وڃن ٿا.",
-  "story.replay": "وري هلايو"
+  "story.replay": "وري هلايو",
+  "settings.nano.get": "ھսڪ ဖ تي پڙھڻ سٽيو (ھڪ دفعو ڊائونلوڊ)",
+  "settings.nano.progress": "ڊائونلوڊ ٿي رھيو آھي… {percent}%",
+  "settings.nano.failed": "ڊائونلوڊ پورو نه ٿيو. اوھين اڃا به ڪلائوڊ تي صفحا پڙھي سگهو ٿا.",
+  "consent.setupDevice": "ھսڪ ဖ تي پڙھڻ سٽيو"
 }

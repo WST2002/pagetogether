@@ -46,3 +46,13 @@ export async function readPage(
   const { value } = await withFallback(await cloudModels(), (model) => withTimeout(run(model, InferenceMode.ONLY_IN_CLOUD), CLOUD_TIMEOUT_MS));
   return { ...value, ms: Date.now() - started };
 }
+
+// Starts Chrome's one-time on-device model download; must run from a tap (Chrome requires a user gesture).
+export async function prepareDeviceModel(onProgress: (fraction: number) => void): Promise<void> {
+  const { ai } = getFirebase();
+  const model = getGenerativeModel(ai, {
+    mode: InferenceMode.ONLY_ON_DEVICE,
+    onDeviceParams: { createOptions: { expectedInputs: [{ type: "image" }, { type: "text" }] } },
+  });
+  await model.initializeDeviceModel(onProgress);
+}

@@ -78,6 +78,7 @@ test("saying no to the cloud sends nothing and goes back home", async ({ page })
   });
   await startInEnglish(page);
   await page.locator('[data-sample="maths-fractions"]').click();
+  await expect(page.getByRole("button", { name: "Set up reading on this phone instead" })).toBeVisible();
   await page.getByRole("button", { name: "No, keep it on this phone" }).click();
   await expect(page.getByRole("heading", { name: "Tonight's page" })).toBeVisible();
   expect(aiCalls).toEqual([]);
@@ -105,11 +106,20 @@ test("Urdu turns the whole app right-to-left and Hindi shows Hindi text", async 
   await expect(page.getByRole("heading", { level: 2 }).first()).toContainText(/[ऀ-ॿ]/);
 });
 
+test("the consent sheet can lead to setting up on-device reading instead", async ({ page }) => {
+  await startInEnglish(page);
+  await page.locator('[data-sample="maths-fractions"]').click();
+  await page.getByRole("button", { name: "Set up reading on this phone instead" }).click();
+  await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();
+  await expect(page.getByTestId("setup-device")).toBeVisible();
+});
+
 test("settings: language, mode and delete everything", async ({ page }) => {
   await startInEnglish(page);
   await page.getByRole("button", { name: "Settings" }).click();
   // Playwright's Chrome reports the on-device model as downloadable, not ready: reading must still ask first.
   await expect(page.getByTestId("nano-status")).not.toHaveText("This phone can read pages by itself.");
+  await expect(page.getByTestId("setup-device")).toHaveText("Set up reading on this phone (one-time download)");
   await page.getByRole("button", { name: "Delete everything" }).click();
   await page.getByRole("button", { name: "Yes, delete" }).click();
   await expect(page.getByRole("status")).toHaveText("Everything is deleted.");

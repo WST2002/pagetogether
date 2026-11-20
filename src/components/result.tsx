@@ -74,7 +74,7 @@ export function ItemCard({ item, index, onFix }: { item: PageItem; index: number
   );
 }
 
-export function ConsentSheet({ deviceCanRead, onYes, onNo }: { deviceCanRead: boolean; onYes: () => void; onNo: () => void }) {
+export function ConsentSheet({ deviceCanRead, onYes, onNo, onSetupDevice }: { deviceCanRead: boolean; onYes: () => void; onNo: () => void; onSetupDevice?: () => void }) {
   const { tr } = useI18n();
   return (
     <div role="dialog" aria-modal="true" aria-labelledby="consent-title" className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 p-3 sm:items-center">
@@ -84,6 +84,7 @@ export function ConsentSheet({ deviceCanRead, onYes, onNo }: { deviceCanRead: bo
         <p className="text-lg">{tr("consent.body")}</p>
         <BigButton onClick={onYes}>{tr("consent.yes")}</BigButton>
         <BigButton variant="secondary" onClick={onNo}>{tr("consent.no")}</BigButton>
+        {onSetupDevice && <BigButton variant="quiet" onClick={onSetupDevice}>{tr("consent.setupDevice")}</BigButton>}
       </Card>
     </div>
   );

@@ -136,5 +136,9 @@
   "result.checkOthers": "बाकी जवाब देखल जाय",
   "result.checkOthersHint": "फोटो ना, खाली सब्द क्लाउड पर भेजल जाला।",
   "settings.progressNote": "हफ्ता भर के रिपोर्ट खातिर, पढ़ाई वाला नाँव आ गिनती (कोनो नाँव आ फोटो ना) क्लाउड पर रखल जाला।",
-  "story.replay": "फेरू से सुनीं"
+  "story.replay": "फेरू से सुनीं",
+  "settings.nano.get": "एही फोन पर पन्ना पढ़ल चालू करीं (एक बेर डाउनलोड)",
+  "settings.nano.progress": "डाउनलोड होत बा… {percent}%",
+  "settings.nano.failed": "डाउनलोड पूरा ना भइल। रउरा अबहियो क्लाउड में पन्ना पढ़ सकेनी।",
+  "consent.setupDevice": "एकरा बजाय एही फोन पर पढ़ल चालू करीं"
 }

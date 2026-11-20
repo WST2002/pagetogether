@@ -136,5 +136,9 @@
   "result.checkOthers": "باقٕے جواب وچھِو",
   "result.checkOthersHint": "صرف لفظہٕ چھِ کلائوڈَس مَنٛز چھورنہٕ یِوان، نہٕ فوٹو۔",
   "settings.progressNote": "ہفتہٕ وار رؠپوٗرٹ خٲطرٕ چھِ صرف چیٖزٕ ہُنٛد ناو تہٕ تعداد (نہٕ ناو، نہٕ فوٹو) کلائوڈَس مَنٛز تھاونہٕ یِوان۔",
-  "story.replay": "دوبارٕ hyuv"
+  "story.replay": "دوبارٕ hyuv",
+  "settings.nano.get": "یم فون پؠٹھ پرُن شۆروٗع کَرِو (یَکھ وَقٕتھ ڈۆنلوڑ)",
+  "settings.nano.progress": "ڈۆنلوڑ گژھان چھُ… {percent}%",
+  "settings.nano.failed": "ڈۆنلوڑ چھُ نہٕ مُہایوٗ. تُہۍ ہؠکِو پٔز ک라우ڈَس مَنٛز پرُن.",
+  "consent.setupDevice": "اَتھ فون پؠٹھ پرُن شۆروٗع کَرِو"
 }
