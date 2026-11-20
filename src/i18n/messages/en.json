@@ -20,7 +20,7 @@
   "steps.readingDevice": "Reading the page on this phone…",
   "steps.readingCloud": "Reading the page in the cloud…",
   "steps.checking": "Checking the answers…",
-  "steps.slowHint": "Reading on the phone can take up to a minute the first time.",
+  "steps.slowHint": "Reading on the phone can take up to two minutes. Please keep this screen open.",
   "steps.cancel": "Cancel",
   "consent.title": "Read this page in the cloud?",
   "consent.body": "Your photo stays on this phone. To read it in the cloud, the photo will be sent once and not saved. Continue?",

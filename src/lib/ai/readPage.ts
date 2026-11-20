@@ -48,7 +48,7 @@ export async function nanoStatus(): Promise<NanoStatus> {
   }
 }
 
-const ON_DEVICE_TIMEOUT_MS = 120_000;
+const ON_DEVICE_TIMEOUT_MS = 180_000;
 const CLOUD_TIMEOUT_MS = 30_000;
 
 export async function readPage(

@@ -28,6 +28,13 @@ export function isRetryable(error: unknown): boolean {
 // Quota used up or model retired: retrying the same model is pointless, so move on and remember it.
 const SKIP_MODEL = /\[(429|404) ?\]|quota|resource has been exhausted|no longer available|not found for api version/i;
 const SKIP_FOR_MS = 10 * 60_000;
+const MIN_SKIP_MS = 30_000;
+
+// A per-minute limit says how long to wait ("retryDelay":"29s"); a daily limit or a retired model does not.
+function skipFor(message: string): number {
+  const seconds = Number(message.match(/retryDelay\W+(\d+(?:\.\d+)?)s/)?.[1]);
+  return Number.isFinite(seconds) && seconds > 0 ? Math.min(Math.max(seconds * 1000, MIN_SKIP_MS), SKIP_FOR_MS) : SKIP_FOR_MS;
+}
 const exhaustedModels = new Map<string, number>();
 
 interface FallbackOptions {
@@ -47,7 +54,7 @@ export async function withFallback<T>(
   { retries = 1, delayMs = 800, isOnline = browserOnline, exhausted = exhaustedModels, now = Date.now }: FallbackOptions = {},
 ): Promise<{ value: T; model: string }> {
   if (!isOnline()) throw new AiError("offline", "You are offline: this part needs the internet. It will work when you are back online.");
-  const fresh = models.filter((model) => now() - (exhausted.get(model) ?? -Infinity) > SKIP_FOR_MS);
+  const fresh = models.filter((model) => now() >= (exhausted.get(model) ?? 0));
   for (const model of fresh.length ? fresh : models) {
     for (let attempt = 0; attempt <= retries; attempt++) {
       try {
@@ -57,7 +64,7 @@ export async function withFallback<T>(
       } catch (error) {
         if (!isRetryable(error)) throw error;
         if (error instanceof Error && !(error instanceof AiError) && SKIP_MODEL.test(error.message)) {
-          exhausted.set(model, now());
+          exhausted.set(model, now() + skipFor(error.message));
           break;
         }
         if (attempt < retries) await sleep(delayMs * (attempt + 1));

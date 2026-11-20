@@ -95,8 +95,20 @@ describe("withFallback", () => {
     expect(tried).toEqual(["a", "b", "b"]);
   });
 
+  it("uses Google's retry delay for a per-minute limit instead of skipping for ten minutes", async () => {
+    const memory = new Map<string, number>();
+    const tried: string[] = [];
+    const busyOnce = (model: string) =>
+      tried.push(model) && tried.length === 1
+        ? Promise.reject(new Error('[429 ] quota "retryDelay":"29s"'))
+        : Promise.resolve(model);
+    await withFallback(["a", "b"], busyOnce, { ...opts(), retries: 0, exhausted: memory, now: () => 0 });
+    await withFallback(["a", "b"], busyOnce, { ...opts(), retries: 0, exhausted: memory, now: () => 31_000 });
+    expect(tried).toEqual(["a", "b", "a"]);
+  });
+
   it("tries a used-up model again after ten minutes", async () => {
-    const memory = new Map<string, number>([["a", 0]]);
+    const memory = new Map<string, number>([["a", 10 * 60_000]]);
     const tried: string[] = [];
     await withFallback(["a"], (model) => (tried.push(model), Promise.resolve("ok")), { ...opts(), exhausted: memory, now: () => 10 * 60_000 + 1 });
     expect(tried).toEqual(["a"]);
