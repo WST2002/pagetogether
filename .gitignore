@@ -50,3 +50,6 @@ CLAUDE.md
 # playwright
 /test-results/
 /playwright-report/
+
+# firebase deploy cache
+/.firebase/
