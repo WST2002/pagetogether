@@ -29,10 +29,11 @@ export function Card({ children, className = "" }: { children: React.ReactNode; 
   return <section className={`rounded-3xl bg-white p-5 shadow-sm ring-1 ring-ink/10 ${className}`}>{children}</section>;
 }
 
-export function SourceBadge({ source, kind = "read" }: { source: InferenceSourceLabel; kind?: "read" | "explain" }) {
+export function SourceBadge({ source, kind = "read" }: { source: InferenceSourceLabel; kind?: "read" | "explain" | "note" }) {
   const { tr } = useI18n();
   const onDevice = source === "on-device";
-  const text = onDevice ? tr("source.onDevice") : kind === "explain" ? tr("source.explainCloud") : tr("source.cloud");
+  const text =
+    kind === "note" ? tr(onDevice ? "source.noteDevice" : "source.noteCloud") : onDevice ? tr("source.onDevice") : kind === "explain" ? tr("source.explainCloud") : tr("source.cloud");
   return (
     <span
       data-testid="source-badge"

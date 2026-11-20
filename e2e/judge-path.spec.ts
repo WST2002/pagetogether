@@ -61,6 +61,16 @@ test("a parent reads, fixes, understands and acts on a maths page", async ({ pag
   await expect(note).not.toContainText(/\b(he|she)\b/i);
 });
 
+test("online, a Roman-letter note is written in the cloud and the badge says so", async ({ page }) => {
+  await startInEnglish(page);
+  await readSample(page, "maths-fractions");
+  await page.getByRole("button", { name: /Write to the teacher/ }).click();
+  await page.getByRole("textbox").first().fill("kal bukhar tha, homework monday ko dega");
+  await page.getByRole("button", { name: "Make the note" }).click();
+  await expect(page.getByTestId("teacher-note")).toContainText(/Monday/i, { timeout: 90_000 });
+  await expect(page.getByTestId("source-badge").last()).toHaveText(/Note written in the cloud/);
+});
+
 test("open answers on an English page are checked in the cloud only when the parent asks", async ({ page }) => {
   await startInEnglish(page);
   await readSample(page, "english-words");

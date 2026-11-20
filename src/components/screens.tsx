@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { LANGUAGES, languageByCode, type LangCode } from "@/i18n/languages";
 import type { MessageKey } from "@/i18n/messages";
 import { buildTeacherNotePrompt } from "@/lib/ai/prompts";
+import type { InferenceSourceLabel } from "@/lib/ai/models";
 import type { NanoStatus } from "@/lib/ai/route";
 import { AiError } from "@/lib/ai/resilience";
 import { pickStory } from "@/lib/objectStory";
@@ -378,6 +379,7 @@ export function TeacherScreen({ session, childName, onSent, onBack }: { session:
   const [words, setWords] = useState("");
   const [name, setName] = useState(childName ?? "");
   const [note, setNote] = useState("");
+  const [noteSource, setNoteSource] = useState<InferenceSourceLabel>("cloud");
   const [state, setState] = useState<"idle" | "making" | "copied">("idle");
   const [error, setError] = useState<MessageKey | null>(null);
   const make = async () => {
@@ -386,8 +388,9 @@ export function TeacherScreen({ session, childName, onSent, onBack }: { session:
     try {
       const { draftTeacherNote } = await import("@/lib/ai/explain");
       const result = await draftTeacherNote(words, lang, name);
-      onSent(buildTeacherNotePrompt(words.trim(), lang, name.trim() || undefined).length);
+      if (result.source === "cloud") onSent(buildTeacherNotePrompt(words.trim(), lang, name.trim() || undefined).length);
       setNote(result.note);
+      setNoteSource(result.source);
       setState("idle");
     } catch (e) {
       setError(e instanceof AiError ? `error.${e.kind}` : navigator.onLine === false ? "error.offline" : "error.generic");
@@ -413,7 +416,8 @@ export function TeacherScreen({ session, childName, onSent, onBack }: { session:
       {note && (
         <Card className="space-y-3" >
           <p className="text-lg leading-relaxed" lang="en" dir="ltr" data-testid="teacher-note">{note}</p>
-          <SourceBadge source="cloud" kind="explain" />
+          <SourceBadge source={noteSource} kind="note" />
+          {noteSource === "on-device" && <p className="text-base text-warn">{tr("teacher.offlineCaution")}</p>}
           <div className="grid grid-cols-2 gap-2">
             <BigButton
               variant="secondary"

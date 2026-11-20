@@ -141,5 +141,8 @@
   "settings.nano.progress": "Downloading… {percent}%",
   "settings.nano.failed": "The download did not finish. You can still read pages in the cloud.",
   "consent.setupDevice": "Set up reading on this phone instead",
-  "settings.deleteFailed": "Deleted from this phone. The cloud copy could not be deleted right now: please try again when you are online."
+  "settings.deleteFailed": "Deleted from this phone. The cloud copy could not be deleted right now: please try again when you are online.",
+  "source.noteDevice": "Note written on this phone",
+  "source.noteCloud": "Note written in the cloud",
+  "teacher.offlineCaution": "Written on this phone without internet. Please check it, or make it again when you are online for a better note."
 }
