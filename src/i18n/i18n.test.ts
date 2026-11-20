@@ -90,3 +90,23 @@ describe("pickVoice", () => {
     expect(pickVoice([], "hi-IN")).toBeNull();
   });
 });
+
+describe("splitForSpeech", () => {
+  it("splits long text into sentences so Chrome does not cut it off", async () => {
+    const { splitForSpeech } = await import("../lib/speak");
+    expect(splitForSpeech("पहला वाक्य। दूसरा वाक्य? Third one! Fourth.")).toEqual(["पहला वाक्य।", "दूसरा वाक्य?", "Third one!", "Fourth."]);
+  });
+
+  it("breaks a very long sentence at commas or spaces, never above 180 characters", async () => {
+    const { splitForSpeech } = await import("../lib/speak");
+    const long = Array.from({ length: 60 }, (_, i) => `word${i}`).join(" ");
+    const parts = splitForSpeech(long);
+    expect(parts.every((part) => part.length <= 180)).toBe(true);
+    expect(parts.join(" ")).toBe(long);
+  });
+
+  it("returns nothing for blank text", async () => {
+    const { splitForSpeech } = await import("../lib/speak");
+    expect(splitForSpeech("   ")).toEqual([]);
+  });
+});

@@ -35,20 +35,50 @@ function loadVoices(): Promise<SpeechSynthesisVoice[]> {
   });
 }
 
-export async function speak(text: string, lang: LangCode, rate = 0.95): Promise<"spoken" | "no-voice"> {
+const MAX_CHUNK = 180;
+
+export function splitForSpeech(text: string): string[] {
+  const sentences = text.trim().match(/[^.!?।|]+[.!?।|]*/g) ?? [];
+  const chunks: string[] = [];
+  for (const raw of sentences) {
+    let sentence = raw.trim();
+    while (sentence.length > MAX_CHUNK) {
+      const window = sentence.slice(0, MAX_CHUNK);
+      const cut = Math.max(window.lastIndexOf(","), window.lastIndexOf(" "));
+      const at = cut > 0 ? cut : MAX_CHUNK;
+      chunks.push(sentence.slice(0, at).trim());
+      sentence = sentence.slice(at).replace(/^[,\s]+/, "");
+    }
+    if (sentence) chunks.push(sentence);
+  }
+  return chunks;
+}
+
+export type SpeakResult = "spoken" | "stopped" | "no-voice";
+
+export function stopSpeaking(): void {
+  if (typeof speechSynthesis !== "undefined") speechSynthesis.cancel();
+}
+
+export async function speak(text: string, lang: LangCode, rate = 0.95): Promise<SpeakResult> {
   if (typeof speechSynthesis === "undefined") return "no-voice";
   const { bcp47 } = languageByCode(lang);
   const voices = await loadVoices();
   const name = pickVoice(voices, bcp47);
   if (!name) return "no-voice";
-  return new Promise((resolve) => {
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.voice = voices.find((voice) => voice.name === name) ?? null;
-    utterance.lang = bcp47;
-    utterance.rate = rate;
-    utterance.onend = () => resolve("spoken");
-    utterance.onerror = () => resolve("no-voice");
-    speechSynthesis.cancel();
-    speechSynthesis.speak(utterance);
-  });
+  const voice = voices.find((v) => v.name === name) ?? null;
+  speechSynthesis.cancel();
+  for (const chunk of splitForSpeech(text)) {
+    const result = await new Promise<SpeakResult>((resolve) => {
+      const utterance = new SpeechSynthesisUtterance(chunk);
+      utterance.voice = voice;
+      utterance.lang = voice?.lang ?? bcp47;
+      utterance.rate = rate;
+      utterance.onend = () => resolve("spoken");
+      utterance.onerror = (event) => resolve(event.error === "interrupted" || event.error === "canceled" ? "stopped" : "no-voice");
+      speechSynthesis.speak(utterance);
+    });
+    if (result !== "spoken") return result;
+  }
+  return "spoken";
 }
