@@ -42,7 +42,7 @@ describe("isRetryable", () => {
 });
 
 describe("withFallback", () => {
-  const options = { delayMs: 0, isOnline: () => true };
+  const opts = () => ({ delayMs: 0, isOnline: () => true, exhausted: new Map<string, number>() });
 
   it("moves to the next model when one is busy, and reports which model answered", async () => {
     const tried: string[] = [];
@@ -52,7 +52,7 @@ describe("withFallback", () => {
         tried.push(model);
         return model === "b" ? Promise.resolve("ok") : Promise.reject(new Error("[503 ] high demand"));
       },
-      { ...options, retries: 0 },
+      { ...opts(), retries: 0 },
     );
     expect(result).toEqual({ value: "ok", model: "b" });
     expect(tried).toEqual(["a", "b"]);
@@ -63,10 +63,43 @@ describe("withFallback", () => {
     const result = await withFallback(
       ["a"],
       () => (++calls === 1 ? Promise.reject(new Error("[500 ] high demand")) : Promise.resolve("ok")),
-      { ...options, retries: 1 },
+      { ...opts(), retries: 1 },
     );
     expect(result.value).toBe("ok");
     expect(calls).toBe(2);
+  });
+
+  it("skips straight to the next model when a daily quota is used up", async () => {
+    const tried: string[] = [];
+    const result = await withFallback(
+      ["a", "b"],
+      (model) => {
+        tried.push(model);
+        return model === "a" ? Promise.reject(new Error("[429 ] You exceeded your current quota")) : Promise.resolve("ok");
+      },
+      { ...opts(), retries: 2 },
+    );
+    expect(result.model).toBe("b");
+    expect(tried).toEqual(["a", "b"]);
+  });
+
+  it("remembers a model whose quota is used up and skips it on the next call", async () => {
+    const tried: string[] = [];
+    const memory = new Map<string, number>();
+    const run = (model: string) => {
+      tried.push(model);
+      return model === "a" ? Promise.reject(new Error("[429 ] quota")) : Promise.resolve(model);
+    };
+    await withFallback(["a", "b"], run, { ...opts(), retries: 0, exhausted: memory, now: () => 1000 });
+    await withFallback(["a", "b"], run, { ...opts(), retries: 0, exhausted: memory, now: () => 2000 });
+    expect(tried).toEqual(["a", "b", "b"]);
+  });
+
+  it("tries a used-up model again after ten minutes", async () => {
+    const memory = new Map<string, number>([["a", 0]]);
+    const tried: string[] = [];
+    await withFallback(["a"], (model) => (tried.push(model), Promise.resolve("ok")), { ...opts(), exhausted: memory, now: () => 10 * 60_000 + 1 });
+    expect(tried).toEqual(["a"]);
   });
 
   it("stops at once on an error that will not go away", async () => {
@@ -75,13 +108,13 @@ describe("withFallback", () => {
       withFallback(["a", "b"], (model) => {
         tried.push(model);
         return Promise.reject(new Error("[403 ] App Check token is invalid"));
-      }, options),
+      }, opts()),
     ).rejects.toThrow("App Check");
     expect(tried).toEqual(["a"]);
   });
 
   it("gives a friendly busy error when every model fails", async () => {
-    await expect(withFallback(["a", "b"], fail("[503 ] high demand"), { ...options, retries: 0 })).rejects.toMatchObject({
+    await expect(withFallback(["a", "b"], fail("[503 ] high demand"), { ...opts(), retries: 0 })).rejects.toMatchObject({
       kind: "busy",
       message: "The AI service is busy right now: please try again in a minute.",
     });
@@ -98,7 +131,7 @@ describe("withFallback", () => {
   });
 
   it("is an AiError so screens can tell the kinds apart", async () => {
-    const error = await withFallback(["a"], fail("[503 ] high demand"), { ...options, retries: 0 }).catch((e) => e);
+    const error = await withFallback(["a"], fail("[503 ] high demand"), { ...opts(), retries: 0 }).catch((e) => e);
     expect(error).toBeInstanceOf(AiError);
   });
 });

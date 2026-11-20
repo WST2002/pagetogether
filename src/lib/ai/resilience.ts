@@ -18,17 +18,24 @@ export function withTimeout<T>(work: Promise<T>, ms: number): Promise<T> {
   return Promise.race([work, timeout]).finally(() => clearTimeout(timer));
 }
 
-const RETRYABLE = /\[(429|500|502|503|504) ?\]|high demand|overloaded|deadline expired|resource has been exhausted|no longer available|not found for api version|failed to fetch|network/i;
+const RETRYABLE = /\[(404|429|500|502|503|504) ?\]|high demand|overloaded|deadline expired|resource has been exhausted|quota|no longer available|not found for api version|failed to fetch|network/i;
 
 export function isRetryable(error: unknown): boolean {
   if (error instanceof AiError) return error.kind === "not-json" || error.kind === "timeout";
   return error instanceof Error && RETRYABLE.test(error.message);
 }
 
+// Quota used up or model retired: retrying the same model is pointless, so move on and remember it.
+const SKIP_MODEL = /\[(429|404) ?\]|quota|resource has been exhausted|no longer available|not found for api version/i;
+const SKIP_FOR_MS = 10 * 60_000;
+const exhaustedModels = new Map<string, number>();
+
 interface FallbackOptions {
   retries?: number;
   delayMs?: number;
   isOnline?: () => boolean;
+  exhausted?: Map<string, number>;
+  now?: () => number;
 }
 
 const browserOnline = () => typeof navigator === "undefined" || navigator.onLine !== false;
@@ -37,15 +44,22 @@ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 export async function withFallback<T>(
   models: readonly string[],
   run: (model: string) => Promise<T>,
-  { retries = 1, delayMs = 800, isOnline = browserOnline }: FallbackOptions = {},
+  { retries = 1, delayMs = 800, isOnline = browserOnline, exhausted = exhaustedModels, now = Date.now }: FallbackOptions = {},
 ): Promise<{ value: T; model: string }> {
   if (!isOnline()) throw new AiError("offline", "You are offline: this part needs the internet. It will work when you are back online.");
-  for (const model of models) {
+  const fresh = models.filter((model) => now() - (exhausted.get(model) ?? -Infinity) > SKIP_FOR_MS);
+  for (const model of fresh.length ? fresh : models) {
     for (let attempt = 0; attempt <= retries; attempt++) {
       try {
-        return { value: await run(model), model };
+        const value = await run(model);
+        exhausted.delete(model);
+        return { value, model };
       } catch (error) {
         if (!isRetryable(error)) throw error;
+        if (error instanceof Error && !(error instanceof AiError) && SKIP_MODEL.test(error.message)) {
+          exhausted.set(model, now());
+          break;
+        }
         if (attempt < retries) await sleep(delayMs * (attempt + 1));
       }
     }

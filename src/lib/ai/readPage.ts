@@ -48,7 +48,7 @@ export async function nanoStatus(): Promise<NanoStatus> {
 }
 
 const ON_DEVICE_TIMEOUT_MS = 120_000;
-const CLOUD_TIMEOUT_MS = 60_000;
+const CLOUD_TIMEOUT_MS = 30_000;
 
 export async function readPage(
   image: { base64: string; mimeType: string },

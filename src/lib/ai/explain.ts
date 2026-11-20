@@ -16,7 +16,7 @@ import {
 } from "./prompts";
 import { AiError, withFallback, withTimeout } from "./resilience";
 
-const CLOUD_TIMEOUT_MS = 45_000;
+const CLOUD_TIMEOUT_MS = 30_000;
 
 // Text-only cloud call. A bad answer from one model counts as retryable, so the next model gets a turn.
 async function askCloud<T>(prompt: string, schema: object | undefined, parse: (text: string) => T): Promise<{ value: T; source: InferenceSourceLabel }> {
