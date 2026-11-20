@@ -38,7 +38,7 @@ function loadVoices(): Promise<SpeechSynthesisVoice[]> {
 const MAX_CHUNK = 180;
 
 export function splitForSpeech(text: string): string[] {
-  const sentences = text.trim().match(/[^.!?।|]+[.!?।|]*/g) ?? [];
+  const sentences = text.trim() ? text.trim().split(/(?<=[.!?।|])\s+/) : [];
   const chunks: string[] = [];
   for (const raw of sentences) {
     let sentence = raw.trim();

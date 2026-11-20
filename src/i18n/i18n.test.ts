@@ -105,6 +105,11 @@ describe("splitForSpeech", () => {
     expect(parts.join(" ")).toBe(long);
   });
 
+  it("keeps decimal numbers and short forms whole", async () => {
+    const { splitForSpeech } = await import("../lib/speak");
+    expect(splitForSpeech("Half of 7 is 3.5. Rs.20 is fine?Yes. Good.")).toEqual(["Half of 7 is 3.5.", "Rs.20 is fine?Yes.", "Good."]);
+  });
+
   it("returns nothing for blank text", async () => {
     const { splitForSpeech } = await import("../lib/speak");
     expect(splitForSpeech("   ")).toEqual([]);
