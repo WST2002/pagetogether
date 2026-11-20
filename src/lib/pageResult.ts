@@ -52,9 +52,17 @@ export interface CloudVerdict {
 const text = (value: unknown): string =>
   typeof value === "string" ? value.trim() : typeof value === "number" && Number.isFinite(value) ? String(value) : "";
 
+// "hot - cold" with a blank answer: the child's word came after the dash. Arithmetic ("15 - 8") has no letters on the left.
+function splitAtDash(question: string): { question: string; childAnswer: string } | null {
+  const match = question.match(/^(.*\p{L}.*?)\s+[-–—]\s+(\p{L}[^-–—=]*)$/u);
+  if (!match || match[2].trim().split(/\s+/).length > 3) return null;
+  return { question: match[1].trim(), childAnswer: match[2].trim() };
+}
+
 function splitCopiedLine(question: string, childAnswer: string): { question: string; childAnswer: string } {
   const sameLine = childAnswer === "" || childAnswer === question;
   const equals = question.lastIndexOf("=");
+  if (sameLine && equals < 0) return splitAtDash(question) ?? { question, childAnswer };
   if (!sameLine || equals < 0) return { question, childAnswer };
   const answer = question.slice(equals + 1).trim();
   if (!answer || /^[_?.\s]*$/.test(answer)) return { question, childAnswer };

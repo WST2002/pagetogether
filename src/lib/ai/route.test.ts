@@ -58,5 +58,6 @@ describe("READ_PROMPT", () => {
     expect(READ_PROMPT).toMatch(/exactly as the child wrote/i);
     expect(READ_PROMPT).toMatch(/do not correct/i);
     expect(READ_PROMPT).toMatch(/JSON/);
+    expect(READ_PROMPT).toMatch(/same line as the question/);
   });
 });

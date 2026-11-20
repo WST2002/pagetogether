@@ -126,3 +126,23 @@ describe("applyCloudVerdicts", () => {
     expect(page.items[0]).toMatchObject({ status: "correct", source: "code" });
   });
 });
+
+describe("answers written on the same line after a dash", () => {
+  const read = (question: string, childAnswer = "") =>
+    parsePageResult(JSON.stringify({ subject: "English", topic: "Opposites", teacherNote: "", items: [{ question, childAnswer }] })).items[0];
+
+  it("splits 'word - answer' when the model left the answer blank", () => {
+    expect(read("1. hot - cold")).toMatchObject({ question: "1. hot", childAnswer: "cold" });
+    expect(read("up – dawn")).toMatchObject({ question: "up", childAnswer: "dawn" });
+  });
+
+  it("never splits arithmetic or a long instruction", () => {
+    expect(read("15 - 8")).toMatchObject({ question: "15 - 8", childAnswer: "" });
+    expect(read("Q2) 15 - 8 = ?", "6")).toMatchObject({ childAnswer: "6" });
+    expect(read("Write the opposite - and use it in a full sentence of your own")).toMatchObject({ childAnswer: "" });
+  });
+
+  it("keeps the model's answer when it gave one", () => {
+    expect(read("hot - cold", "cold")).toMatchObject({ question: "hot - cold", childAnswer: "cold" });
+  });
+});
