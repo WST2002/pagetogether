@@ -1,0 +1,97 @@
+import { describe, expect, it } from "vitest";
+import { AiError, isRetryable, withFallback, withTimeout } from "./resilience";
+
+const fail = (message: string) => () => Promise.reject(new Error(message));
+
+describe("withTimeout", () => {
+  it("passes the value through when the work finishes in time", async () => {
+    await expect(withTimeout(Promise.resolve(7), 50)).resolves.toBe(7);
+  });
+
+  it("rejects with a timeout AiError when the work is too slow", async () => {
+    const slow = new Promise((resolve) => setTimeout(resolve, 200));
+    await expect(withTimeout(slow, 20)).rejects.toMatchObject({ kind: "timeout" });
+  });
+});
+
+describe("isRetryable", () => {
+  it.each([
+    "[503 ] Deadline expired before operation could complete.",
+    "[500 ] This model is currently experiencing high demand.",
+    "[404 ] This model models/gemini-2.5-flash is no longer available to new users.",
+    "[404 ] models/x is not found for API version v1main",
+    "[429 ] Resource has been exhausted",
+    "Failed to fetch",
+  ])("retries on a busy or missing model: %s", (message) => {
+    expect(isRetryable(new Error(message))).toBe(true);
+  });
+
+  it.each(["[403 ] Firebase App Check token is invalid.", "Could not read the page: no JSON object found", "[400 ] Invalid argument"])(
+    "does not retry a request that will fail again: %s",
+    (message) => {
+      expect(isRetryable(new Error(message))).toBe(false);
+    },
+  );
+});
+
+describe("withFallback", () => {
+  const options = { delayMs: 0, isOnline: () => true };
+
+  it("moves to the next model when one is busy, and reports which model answered", async () => {
+    const tried: string[] = [];
+    const result = await withFallback(
+      ["a", "b", "c"],
+      (model) => {
+        tried.push(model);
+        return model === "b" ? Promise.resolve("ok") : Promise.reject(new Error("[503 ] high demand"));
+      },
+      { ...options, retries: 0 },
+    );
+    expect(result).toEqual({ value: "ok", model: "b" });
+    expect(tried).toEqual(["a", "b"]);
+  });
+
+  it("retries the same model before moving on", async () => {
+    let calls = 0;
+    const result = await withFallback(
+      ["a"],
+      () => (++calls === 1 ? Promise.reject(new Error("[500 ] high demand")) : Promise.resolve("ok")),
+      { ...options, retries: 1 },
+    );
+    expect(result.value).toBe("ok");
+    expect(calls).toBe(2);
+  });
+
+  it("stops at once on an error that will not go away", async () => {
+    const tried: string[] = [];
+    await expect(
+      withFallback(["a", "b"], (model) => {
+        tried.push(model);
+        return Promise.reject(new Error("[403 ] App Check token is invalid"));
+      }, options),
+    ).rejects.toThrow("App Check");
+    expect(tried).toEqual(["a"]);
+  });
+
+  it("gives a friendly busy error when every model fails", async () => {
+    await expect(withFallback(["a", "b"], fail("[503 ] high demand"), { ...options, retries: 0 })).rejects.toMatchObject({
+      kind: "busy",
+      message: "The AI service is busy right now: please try again in a minute.",
+    });
+  });
+
+  it("does not call the cloud at all when the device is offline", async () => {
+    let called = false;
+    const run = () => {
+      called = true;
+      return Promise.resolve("x");
+    };
+    await expect(withFallback(["a"], run, { delayMs: 0, isOnline: () => false })).rejects.toMatchObject({ kind: "offline" });
+    expect(called).toBe(false);
+  });
+
+  it("is an AiError so screens can tell the kinds apart", async () => {
+    const error = await withFallback(["a"], fail("[503 ] high demand"), { ...options, retries: 0 }).catch((e) => e);
+    expect(error).toBeInstanceOf(AiError);
+  });
+});
