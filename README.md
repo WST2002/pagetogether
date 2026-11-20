@@ -33,7 +33,8 @@ So I built **PageTogether**. A parent takes a photo of the notebook, and the app
 | Reading the photo | **On the device** (Gemini Nano through Firebase AI Logic, `ONLY_ON_DEVICE`) | A child's notebook is private. When the phone can read it, the photo never leaves the phone. |
 | Reading the photo when the device cannot | **Cloud** (`ONLY_IN_CLOUD`), only after the parent agrees | The consent sheet says it plainly: the photo is sent once and not saved. Saying no sends nothing. |
 | Right or wrong for arithmetic | **Code** on the device | Exact and repeatable. No model guesses a mark. |
-| Judging open answers, explaining, teacher note | **Cloud** (Gemini through Firebase AI Logic), text only | Explanations in 24 Indian languages need the larger model. Only the words of the page are sent, never the photo. |
+| Judging open answers, explaining | **Cloud** (Gemini through Firebase AI Logic), text only | Explanations in 24 Indian languages need the larger model. Only the words of the page are sent, never the photo. |
+| Note to the teacher | **Cloud** when online; **on the device** (`ONLY_ON_DEVICE`) when offline, for words typed in Roman letters | Online, the larger model gives the best wording. With no network, Gemini Nano still writes the note on the phone, and the app says so. |
 
 Every result shows where it came from, using the SDK's real `inferenceSource`: "Page read on this phone" or "Page read in the cloud". A privacy card counts exactly what was sent: "Photo: stayed on this phone · Sent to the cloud: 312 letters of text".
 
