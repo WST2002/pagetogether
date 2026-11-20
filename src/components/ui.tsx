@@ -6,7 +6,7 @@ import type { ItemStatus } from "@/lib/pageResult";
 import { speak, stopSpeaking } from "@/lib/speak";
 import { useI18n } from "./i18n";
 
-type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "secondary" | "quiet" | "danger" };
+type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "secondary" | "quiet" | "danger"; ref?: React.Ref<HTMLButtonElement> };
 
 const VARIANTS = {
   primary: "bg-ink text-paper hover:bg-ink/90",

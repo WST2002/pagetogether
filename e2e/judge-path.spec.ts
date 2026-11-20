@@ -103,7 +103,7 @@ test("Urdu turns the whole app right-to-left and Hindi shows Hindi text", async 
   await page.locator('[data-lang="hi"]').click();
   await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
   await expect(page.locator("html")).toHaveAttribute("lang", "hi-IN");
-  await expect(page.getByRole("heading", { level: 2 }).first()).toContainText(/[ऀ-ॿ]/);
+  await expect(page.getByRole("heading", { level: 2 }).first()).toContainText(/\p{Script=Devanagari}/u);
 });
 
 test("the consent sheet can lead to setting up on-device reading instead", async ({ page }) => {

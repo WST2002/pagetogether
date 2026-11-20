@@ -1,0 +1,83 @@
+import { expect, test, type Page } from "@playwright/test";
+
+// These tests slow the AI down on purpose, so the parent can act while a request is still running.
+const AI = /firebasevertexai\.googleapis\.com/;
+
+async function slowAi(page: Page, ms: number) {
+  await page.route(AI, async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, ms));
+    await route.continue().catch(() => undefined);
+  });
+}
+
+async function start(page: Page) {
+  await page.goto("/");
+  await page.locator('[data-lang="en"]').click();
+  await page.getByRole("button", { name: "Continue" }).click();
+}
+
+async function readSample(page: Page, sample: string) {
+  await page.locator(`[data-sample="${sample}"]`).click();
+  await page.getByRole("button", { name: "Yes, read it in the cloud" }).click();
+  await expect(page.getByTestId("item").first()).toBeVisible({ timeout: 90_000 });
+}
+
+test("a correction made while the cloud is still checking is kept", async ({ page }) => {
+  await start(page);
+  await readSample(page, "english-words");
+  await slowAi(page, 6000);
+  await page.getByRole("button", { name: "Check the other answers" }).click();
+  const up = page.getByTestId("item").filter({ hasText: "up" });
+  await up.getByRole("button", { name: "Fix this" }).click();
+  await up.getByLabel("Child's answer").fill("down");
+  await up.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByRole("button", { name: "Check the other answers" })).toBeEnabled({ timeout: 90_000 });
+  const fixed = page.getByTestId("item").filter({ hasText: "up" });
+  await expect(fixed).toContainText("Your child wrote: down");
+  await expect(fixed).toContainText("You corrected this");
+  await expect(page.getByTestId("item").filter({ hasText: "hot" })).toHaveAttribute("data-status", "correct");
+});
+
+test("cancelling while the page is being read never brings that result back", async ({ page }) => {
+  await start(page);
+  await slowAi(page, 5000);
+  await page.locator('[data-sample="maths-fractions"]').click();
+  await page.getByRole("button", { name: "Yes, read it in the cloud" }).click();
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await expect(page.getByRole("heading", { name: "Tonight's page" })).toBeVisible();
+  await page.waitForTimeout(9000);
+  await expect(page.getByRole("heading", { name: "Tonight's page" })).toBeVisible();
+  await expect(page.getByTestId("item")).toHaveCount(0);
+});
+
+test("going back while reading also stops it", async ({ page }) => {
+  await start(page);
+  await slowAi(page, 5000);
+  await page.locator('[data-sample="maths-fractions"]').click();
+  await page.getByRole("button", { name: "Yes, read it in the cloud" }).click();
+  await page.goBack();
+  await page.waitForTimeout(15000);
+  await expect(page.getByTestId("item")).toHaveCount(0);
+});
+
+test("the consent sheet takes focus and closes with Escape, sending nothing", async ({ page }) => {
+  const calls: string[] = [];
+  page.on("request", (r) => AI.test(r.url()) && calls.push(r.url()));
+  await start(page);
+  await page.locator('[data-sample="maths-fractions"]').click();
+  await expect(page.getByRole("button", { name: "Yes, read it in the cloud" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Tonight's page" })).toBeVisible();
+  expect(calls).toEqual([]);
+});
+
+test("saving an item without changing it keeps it exactly as it was", async ({ page }) => {
+  await start(page);
+  await readSample(page, "maths-fractions");
+  const item = page.getByTestId("item").filter({ hasText: "15 - 8" });
+  await item.getByRole("button", { name: "Fix this" }).click();
+  await item.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByTestId("item").filter({ hasText: "15 - 8" })).toHaveAttribute("data-status", "needs-attention");
+  await expect(page.getByText("You corrected this")).toHaveCount(0);
+});

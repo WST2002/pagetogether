@@ -6,6 +6,7 @@ import { buildTeacherNotePrompt } from "@/lib/ai/prompts";
 import type { NanoStatus } from "@/lib/ai/route";
 import { AiError } from "@/lib/ai/resilience";
 import { pickStory } from "@/lib/objectStory";
+import { langForScript } from "@/lib/speak";
 import { clearLocalData, type SavedPage, type Settings } from "@/lib/store";
 import type { ReadingState, Session } from "./App";
 import { useI18n } from "./i18n";
@@ -183,7 +184,7 @@ export function ResultScreen({
   onBack,
 }: {
   session: Session;
-  busy: string | null;
+  busy: ReadonlySet<string>;
   notice: MessageKey | null;
   onFix: (index: number, answer: string, question: string) => void;
   onCheckOthers: () => void;
@@ -213,8 +214,8 @@ export function ResultScreen({
       </ul>
       {page.needsCloud.length > 0 && (
         <Card className="space-y-2">
-          <BigButton onClick={onCheckOthers} disabled={busy === "judge"}>
-            {busy === "judge" ? tr("result.checkingOthers") : tr("result.checkOthers")}
+          <BigButton onClick={onCheckOthers} disabled={busy.has("judge")}>
+            {busy.has("judge") ? tr("result.checkingOthers") : tr("result.checkOthers")}
           </BigButton>
           <p className="text-base text-ink/70">{tr("result.checkOthersHint")}</p>
         </Card>
@@ -225,7 +226,7 @@ export function ResultScreen({
         {page.teacherNote ? (
           <>
             <p className="text-lg text-alert" dir="auto">{page.teacherNote}</p>
-            <ListenButton text={page.teacherNote} lang={/[ऀ-ॿ]/.test(page.teacherNote) ? "hi" : "en"} />
+            <ListenButton text={page.teacherNote} lang={langForScript(page.teacherNote)} />
           </>
         ) : (
           <p className="text-base text-ink/70">{tr("result.noTeacherNote")}</p>
@@ -256,7 +257,7 @@ function useExplanation(session: Session, lang: LangCode, onLoad: (lang: LangCod
   return current;
 }
 
-export function ExplainScreen({ session, busy, notice, onLoad, onBack }: { session: Session; busy: string | null; notice: MessageKey | null; onLoad: (lang: LangCode) => void; onBack: () => void }) {
+export function ExplainScreen({ session, busy, notice, onLoad, onBack }: { session: Session; busy: ReadonlySet<string>; notice: MessageKey | null; onLoad: (lang: LangCode) => void; onBack: () => void }) {
   const { tr, lang: uiLang } = useI18n();
   const [lang, setLang] = useState<LangCode>(uiLang);
   const current = useExplanation(session, lang, onLoad);
@@ -293,22 +294,22 @@ export function ExplainScreen({ session, busy, notice, onLoad, onBack }: { sessi
           <ObjectStory scene={story.scene} question={story.question} />
         </section>
       )}
-      {!current && busy === "explain" && (
+      {!current && busy.has(`explain:${lang}`) && (
         <p className="animate-pulse text-lg" aria-live="polite">{tr("explain.loading", { language: languageByCode(lang).native })}</p>
       )}
-      {!current && busy !== "explain" && notice && (
+      {!current && !busy.has(`explain:${lang}`) && notice && (
         <div className="space-y-2">
           <Notice messageKey={notice} />
           <BigButton onClick={() => onLoad(lang)}>{tr("error.retry")}</BigButton>
         </div>
       )}
       {current && (
-        <div className="space-y-4" lang={languageByCode(lang).bcp47} dir={languageByCode(lang).dir} data-testid="explanation">
+        <div className="space-y-4" data-testid="explanation">
           <SourceBadge source={current.source} kind="explain" />
           {sections.map(([key, text]) => (
             <Card key={key} className="pop-in space-y-2">
               <h2 className="text-lg font-bold">{tr(key)}</h2>
-              <p className="text-lg leading-relaxed">{text}</p>
+              <p className="text-lg leading-relaxed" lang={languageByCode(lang).bcp47} dir={languageByCode(lang).dir}>{text}</p>
               <ListenButton text={text} lang={lang} />
             </Card>
           ))}
@@ -319,7 +320,7 @@ export function ExplainScreen({ session, busy, notice, onLoad, onBack }: { sessi
   );
 }
 
-export function AskScreen({ session, busy, notice, onLoad, onBack }: { session: Session; busy: string | null; notice: MessageKey | null; onLoad: (lang: LangCode) => void; onBack: () => void }) {
+export function AskScreen({ session, busy, notice, onLoad, onBack }: { session: Session; busy: ReadonlySet<string>; notice: MessageKey | null; onLoad: (lang: LangCode) => void; onBack: () => void }) {
   const { tr, lang } = useI18n();
   const current = useExplanation(session, lang, onLoad);
   const [index, setIndex] = useState(0);
@@ -335,8 +336,8 @@ export function AskScreen({ session, busy, notice, onLoad, onBack }: { session: 
   return (
     <div className="space-y-5">
       <TopBar title={tr("ask.title")} onBack={onBack} />
-      {!current && busy === "explain" && <p className="animate-pulse text-lg">{tr("explain.loading", { language: languageByCode(lang).native })}</p>}
-      {!current && busy !== "explain" && notice && (
+      {!current && busy.has(`explain:${lang}`) && <p className="animate-pulse text-lg">{tr("explain.loading", { language: languageByCode(lang).native })}</p>}
+      {!current && !busy.has(`explain:${lang}`) && notice && (
         <div className="space-y-2">
           <Notice messageKey={notice} />
           <BigButton onClick={() => onLoad(lang)}>{tr("error.retry")}</BigButton>
@@ -451,7 +452,7 @@ export function SettingsScreen({
 }) {
   const { tr } = useI18n();
   const [confirm, setConfirm] = useState(false);
-  const [deleted, setDeleted] = useState(false);
+  const [deleted, setDeleted] = useState<"done" | "cloud-failed" | null>(null);
   const [download, setDownload] = useState<number | "failed" | null>(null);
   return (
     <div className="space-y-5">
@@ -506,7 +507,9 @@ export function SettingsScreen({
       <Card className="space-y-3">
         <p className="text-base text-ink/70">{tr("settings.progressNote")}</p>
         {deleted ? (
-          <p role="status" className="text-lg font-semibold text-good">{tr("settings.deleted")}</p>
+          <p role="status" className={`text-lg font-semibold ${deleted === "done" ? "text-good" : "text-alert"}`}>
+            {tr(deleted === "done" ? "settings.deleted" : "settings.deleteFailed")}
+          </p>
         ) : confirm ? (
           <>
             <p className="text-lg font-semibold">{tr("settings.deleteConfirm")}</p>
@@ -514,8 +517,11 @@ export function SettingsScreen({
               variant="danger"
               onClick={async () => {
                 await clearLocalData().catch(() => undefined);
-                await import("@/lib/cloudData").then((m) => m.deleteCloudData()).catch(() => undefined);
-                setDeleted(true);
+                const cloudOk = await import("@/lib/cloudData")
+                  .then((m) => m.deleteCloudData())
+                  .then(() => true)
+                  .catch(() => false);
+                setDeleted(cloudOk ? "done" : "cloud-failed");
                 onDeleted();
               }}
             >

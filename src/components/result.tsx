@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { PageItem } from "@/lib/pageResult";
 import { useI18n } from "./i18n";
 import { BigButton, Card, StatusIcon } from "./ui";
@@ -50,7 +50,8 @@ export function ItemCard({ item, index, onFix }: { item: PageItem; index: number
           className="mt-3 space-y-3"
           onSubmit={(event) => {
             event.preventDefault();
-            onFix(answer, question);
+            const changed = answer.trim() !== item.childAnswer || (question.trim() || item.question) !== item.question;
+            if (changed) onFix(answer, question);
             setEditing(false);
           }}
         >
@@ -64,7 +65,14 @@ export function ItemCard({ item, index, onFix }: { item: PageItem; index: number
           </label>
           <div className="flex gap-2">
             <BigButton type="submit">{tr("result.save")}</BigButton>
-            <BigButton variant="secondary" onClick={() => setEditing(false)}>
+            <BigButton
+              variant="secondary"
+              onClick={() => {
+                setQuestion(item.question);
+                setAnswer(item.childAnswer);
+                setEditing(false);
+              }}
+            >
               {tr("result.cancel")}
             </BigButton>
           </div>
@@ -76,13 +84,24 @@ export function ItemCard({ item, index, onFix }: { item: PageItem; index: number
 
 export function ConsentSheet({ deviceCanRead, onYes, onNo, onSetupDevice }: { deviceCanRead: boolean; onYes: () => void; onNo: () => void; onSetupDevice?: () => void }) {
   const { tr } = useI18n();
+  const yes = useRef<HTMLButtonElement>(null);
+  const decline = useRef(onNo);
+  useEffect(() => {
+    decline.current = onNo;
+  });
+  useEffect(() => {
+    yes.current?.focus();
+    const onKey = (event: KeyboardEvent) => event.key === "Escape" && decline.current();
+    addEventListener("keydown", onKey);
+    return () => removeEventListener("keydown", onKey);
+  }, []);
   return (
     <div role="dialog" aria-modal="true" aria-labelledby="consent-title" className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 p-3 sm:items-center">
       <Card className="w-full max-w-md space-y-4">
         <h2 id="consent-title" className="text-2xl font-bold">{tr("consent.title")}</h2>
         {!deviceCanRead && <p className="text-base text-ink/70">{tr("consent.noDevice")}</p>}
         <p className="text-lg">{tr("consent.body")}</p>
-        <BigButton onClick={onYes}>{tr("consent.yes")}</BigButton>
+        <BigButton ref={yes} onClick={onYes}>{tr("consent.yes")}</BigButton>
         <BigButton variant="secondary" onClick={onNo}>{tr("consent.no")}</BigButton>
         {onSetupDevice && <BigButton variant="quiet" onClick={onSetupDevice}>{tr("consent.setupDevice")}</BigButton>}
       </Card>

@@ -8,7 +8,7 @@ import { nanoStatus, readRoute, type NanoStatus, type ReadMode } from "@/lib/ai/
 import { AiError } from "@/lib/ai/resilience";
 import { progressFromPage, weekSummary } from "@/lib/progress";
 import { prepareImage } from "@/lib/image";
-import { applyCloudVerdicts, applyCorrection, type PageResult } from "@/lib/pageResult";
+import { applyCloudVerdicts, applyCorrection, type CloudVerdict, type PageResult } from "@/lib/pageResult";
 import { DEFAULT_SETTINGS, getSettings, listPages, savePage, saveSettings, type SavedPage, type Settings } from "@/lib/store";
 import { I18nProvider } from "./i18n";
 import { ConsentSheet } from "./result";
@@ -18,6 +18,7 @@ export type Screen = "welcome" | "home" | "reading" | "result" | "explain" | "as
 
 export interface Session {
   id: string;
+  createdAt: number;
   photoUrl: string;
   page: PageResult;
   source: InferenceSourceLabel;
@@ -32,6 +33,8 @@ export interface ReadingState {
   error?: { key: MessageKey; canTryCloud: boolean };
 }
 
+type Image = { base64: string; mimeType: string };
+
 const offline = () => typeof navigator !== "undefined" && navigator.onLine === false;
 const errorKey = (error: unknown): MessageKey => (error instanceof AiError ? `error.${error.kind}` : offline() ? "error.offline" : "error.generic");
 
@@ -39,20 +42,56 @@ const errorKey = (error: unknown): MessageKey => (error instanceof AiError ? `er
 const warmAiCode = () => Promise.all([import("@/lib/ai/readPage"), import("@/lib/ai/explain"), import("@/lib/cloudData")]);
 const newId = () => (typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : String(Date.now()));
 
+// Only cloud verdicts for items the parent has not changed since the request was sent.
+function stillMatching(verdicts: CloudVerdict[], sent: PageResult, now: PageResult): CloudVerdict[] {
+  return verdicts.filter(({ index }) => {
+    const before = sent.items[index];
+    const after = now.items[index];
+    return before && after && before.question === after.question && before.childAnswer === after.childAnswer;
+  });
+}
+
 export default function App() {
   const [ready, setReady] = useState(false);
-  const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
+  const [settings, setSettingsState] = useState<Settings>(DEFAULT_SETTINGS);
   const [screen, setScreen] = useState<Screen>("home");
   const [nano, setNano] = useState<NanoStatus>("unavailable");
-  const [session, setSession] = useState<Session | null>(null);
+  const [session, setSessionState] = useState<Session | null>(null);
   const [reading, setReading] = useState<ReadingState | null>(null);
-  const [consent, setConsent] = useState<{ image: { base64: string; mimeType: string }; photoUrl: string } | null>(null);
+  const [consent, setConsent] = useState<{ image: Image; photoUrl: string; run: number } | null>(null);
   const [recent, setRecent] = useState<SavedPage[]>([]);
   const [week, setWeek] = useState<{ strong: string[]; weak: string[] }>({ strong: [], weak: [] });
-  const [busy, setBusy] = useState<string | null>(null);
+  const [busy, setBusy] = useState<ReadonlySet<string>>(new Set());
   const [notice, setNotice] = useState<MessageKey | null>(null);
+
+  // Refs hold the latest values for async work that finishes after the parent has moved on.
   const runId = useRef(0);
-  const lastImage = useRef<{ image: { base64: string; mimeType: string }; photoUrl: string } | null>(null);
+  const screenRef = useRef<Screen>("home");
+  const sessionRef = useRef<Session | null>(null);
+  const settingsRef = useRef<Settings>(DEFAULT_SETTINGS);
+  const photoRef = useRef<string | null>(null);
+  const lastImage = useRef<{ image: Image; photoUrl: string; run: number } | null>(null);
+  const recorded = useRef(new Set<string>());
+
+  const setSession = useCallback((update: Session | null | ((current: Session | null) => Session | null)) => {
+    const next = typeof update === "function" ? update(sessionRef.current) : update;
+    sessionRef.current = next;
+    setSessionState(next);
+    return next;
+  }, []);
+
+  const releasePhoto = useCallback(() => {
+    if (photoRef.current) URL.revokeObjectURL(photoRef.current);
+    photoRef.current = null;
+  }, []);
+
+  const markBusy = (key: string, on: boolean) =>
+    setBusy((current) => {
+      const next = new Set(current);
+      if (on) next.add(key);
+      else next.delete(key);
+      return next;
+    });
 
   const refreshRecent = useCallback(async () => {
     const pages = await listPages().catch(() => []);
@@ -65,28 +104,44 @@ export default function App() {
   }, []);
 
   const go = useCallback((next: Screen, replace = false) => {
+    screenRef.current = next;
     setScreen(next);
     if (typeof history !== "undefined") (replace ? history.replaceState : history.pushState).call(history, { screen: next }, "");
   }, []);
+
+  // Stops any reading in progress: its result, error or consent request will be ignored.
+  const abortReading = useCallback(() => {
+    runId.current++;
+    setReading(null);
+    setConsent(null);
+    if (!sessionRef.current || sessionRef.current.photoUrl !== photoRef.current) releasePhoto();
+  }, [releasePhoto]);
 
   useEffect(() => {
     (async () => {
       const stored = await getSettings().catch(() => DEFAULT_SETTINGS);
       await loadMessages(stored.lang).catch(() => undefined);
-      setSettings(stored);
+      settingsRef.current = stored;
+      setSettingsState(stored);
       await refreshRecent();
       setNano(await nanoStatus());
       const first: Screen = stored.chosenLanguage ? "home" : "welcome";
+      screenRef.current = first;
       setScreen(first);
       history.replaceState({ screen: first }, "");
       setReady(true);
       const idle = (callback: () => void) => ("requestIdleCallback" in window ? requestIdleCallback(callback) : setTimeout(callback, 1500));
       idle(() => void warmAiCode().catch(() => undefined));
     })();
-    const onPop = (event: PopStateEvent) => setScreen((event.state?.screen as Screen) ?? "home");
+    const onPop = (event: PopStateEvent) => {
+      if (screenRef.current === "reading") abortReading();
+      const next = (event.state?.screen as Screen) ?? "home";
+      screenRef.current = next;
+      setScreen(next);
+    };
     addEventListener("popstate", onPop);
     return () => removeEventListener("popstate", onPop);
-  }, [refreshRecent]);
+  }, [refreshRecent, abortReading]);
 
   useEffect(() => {
     const language = languageByCode(settings.lang);
@@ -95,60 +150,68 @@ export default function App() {
     document.title = t(settings.lang, "app.name");
   }, [settings.lang]);
 
-  const updateSettings = async (next: Settings) => {
+  // Merges into the latest settings, so quick taps (pick a language, then Continue) never undo each other.
+  const updateSettings = async (patch: Partial<Settings>) => {
+    const next = { ...settingsRef.current, ...patch };
+    settingsRef.current = next;
     await loadMessages(next.lang).catch(() => undefined);
-    setSettings(next);
-    await saveSettings(next).catch(() => undefined);
+    setSettingsState(settingsRef.current);
+    await saveSettings(settingsRef.current).catch(() => undefined);
   };
 
   const persist = async (next: Session) => {
     const explanations = Object.fromEntries(Object.entries(next.explanations).map(([lang, value]) => [lang, value?.explanation]));
-    await savePage({ id: next.id, createdAt: Date.now(), page: next.page, source: next.source, explanations }).catch(() => undefined);
+    await savePage({ id: next.id, createdAt: next.createdAt, page: next.page, source: next.source, explanations }).catch(() => undefined);
     await refreshRecent();
   };
 
-  const read = async (image: { base64: string; mimeType: string }, photoUrl: string, mode: ReadMode) => {
-    const id = ++runId.current;
+  const read = async (image: Image, photoUrl: string, mode: ReadMode, run: number) => {
+    if (run !== runId.current) return;
     setConsent(null);
     setReading({ photoUrl, phase: mode === "on-device" ? "reading-device" : "reading-cloud" });
-    go("reading", screen === "reading");
+    if (screenRef.current !== "reading") go("reading");
     try {
       const { readPage } = await import("@/lib/ai/readPage");
       const result = await readPage(image, mode);
-      if (id !== runId.current) return;
+      if (run !== runId.current) return;
       setReading({ photoUrl, phase: "checking" });
-      const next: Session = { id: newId(), photoUrl, page: result.page, source: result.source, photoSent: mode === "cloud", textChars: 0, explanations: {} };
+      const next: Session = { id: newId(), createdAt: Date.now(), photoUrl, page: result.page, source: result.source, photoSent: mode === "cloud", textChars: 0, explanations: {} };
       setSession(next);
       await persist(next);
+      if (run !== runId.current) return;
       setReading(null);
       go("result", true);
     } catch (error) {
-      if (id !== runId.current) return;
+      if (run !== runId.current) return;
       setReading({ photoUrl, phase: mode === "on-device" ? "reading-device" : "reading-cloud", error: { key: errorKey(error), canTryCloud: mode === "on-device" } });
     }
   };
 
   const startWithPhoto = async (file: Blob) => {
+    const run = ++runId.current;
     setNotice(null);
+    setConsent(null);
+    releasePhoto();
     const photoUrl = URL.createObjectURL(file);
-    if (session?.photoUrl && session.photoUrl !== photoUrl) URL.revokeObjectURL(session.photoUrl);
+    photoRef.current = photoUrl;
     setSession(null);
     setReading({ photoUrl, phase: "preparing" });
     go("reading");
-    let image: { base64: string; mimeType: string };
+    let image: Image;
     try {
       const prepared = await prepareImage(file);
       image = { base64: prepared.base64, mimeType: prepared.mimeType };
     } catch {
-      setReading({ photoUrl, phase: "preparing", error: { key: "error.generic", canTryCloud: false } });
+      if (run === runId.current) setReading({ photoUrl, phase: "preparing", error: { key: "error.generic", canTryCloud: false } });
       return;
     }
-    lastImage.current = { image, photoUrl };
+    if (run !== runId.current) return;
+    lastImage.current = { image, photoUrl, run };
     const status = await nanoStatus();
+    if (run !== runId.current) return;
     setNano(status);
-    const route = readRoute(status, false, settings.readMode);
-    if (route === "on-device") await read(image, photoUrl, "on-device");
-    else setConsent({ image, photoUrl });
+    if (readRoute(status, false, settingsRef.current.readMode) === "on-device") await read(image, photoUrl, "on-device", run);
+    else setConsent({ image, photoUrl, run });
   };
 
   const trySample = async (name: string) => {
@@ -156,46 +219,65 @@ export default function App() {
     await startWithPhoto(blob);
   };
 
-  const updatePage = (page: PageResult, extraChars = 0) => {
-    if (!session) return;
-    const next = { ...session, page, textChars: session.textChars + extraChars, explanations: {} };
-    setSession(next);
-    void persist(next);
+  const fixItem = (index: number, answer: string, question: string) => {
+    const next = setSession((current) => current && { ...current, page: applyCorrection(current.page, index, answer, question), explanations: {} });
+    if (next) void persist(next);
   };
 
   const checkOthers = async () => {
-    if (!session) return;
-    setBusy("judge");
+    const sent = sessionRef.current;
+    if (!sent || busy.has("judge")) return;
+    markBusy("judge", true);
     setNotice(null);
     try {
-      const sent = buildJudgePrompt(session.page).length;
+      const chars = buildJudgePrompt(sent.page).length;
       const { judgeOpenAnswers } = await import("@/lib/ai/explain");
-      const verdicts = await judgeOpenAnswers(session.page);
-      updatePage(applyCloudVerdicts(session.page, verdicts), sent);
+      const verdicts = await judgeOpenAnswers(sent.page);
+      const next = setSession((current) =>
+        current && current.id === sent.id
+          ? {
+              ...current,
+              page: applyCloudVerdicts(current.page, stillMatching(verdicts, sent.page, current.page)),
+              textChars: current.textChars + chars,
+              explanations: {},
+            }
+          : current,
+      );
+      if (next && next.id === sent.id) void persist(next);
     } catch (error) {
-      setNotice(errorKey(error));
+      if (sessionRef.current?.id === sent.id) setNotice(errorKey(error));
     } finally {
-      setBusy(null);
+      markBusy("judge", false);
     }
   };
 
   const explain = async (lang: LangCode) => {
-    if (!session || session.explanations[lang]) return;
-    setBusy("explain");
+    const sent = sessionRef.current;
+    const key = `explain:${lang}`;
+    if (!sent || sent.explanations[lang] || busy.has(key)) return;
+    markBusy(key, true);
     setNotice(null);
     try {
-      const sent = buildExplainPrompt(session.page, lang).length;
+      const chars = buildExplainPrompt(sent.page, lang).length;
       const { explainPage } = await import("@/lib/ai/explain");
-      const result = await explainPage(session.page, lang);
-      const next = { ...session, textChars: session.textChars + sent, explanations: { ...session.explanations, [lang]: result } };
-      setSession(next);
-      void persist(next);
-      const progress = progressFromPage(session.page, Date.now());
-      if (progress) void import("@/lib/cloudData").then((m) => m.recordProgress(progress)).catch(() => undefined);
+      const result = await explainPage(sent.page, lang);
+      const next = setSession((current) => {
+        if (!current || current.id !== sent.id) return current;
+        const fresh = current.page === sent.page;
+        return { ...current, textChars: current.textChars + chars, explanations: fresh ? { ...current.explanations, [lang]: result } : current.explanations };
+      });
+      if (next && next.id === sent.id) {
+        void persist(next);
+        const progress = progressFromPage(next.page, next.createdAt);
+        if (progress && !recorded.current.has(next.id)) {
+          recorded.current.add(next.id);
+          void import("@/lib/cloudData").then((m) => m.recordProgress(progress)).catch(() => recorded.current.delete(next.id));
+        }
+      }
     } catch (error) {
-      setNotice(errorKey(error));
+      if (sessionRef.current?.id === sent.id) setNotice(errorKey(error));
     } finally {
-      setBusy(null);
+      markBusy(key, false);
     }
   };
 
@@ -208,9 +290,9 @@ export default function App() {
         return (
           <WelcomeScreen
             lang={settings.lang}
-            onPick={(lang) => void updateSettings({ ...settings, lang })}
+            onPick={(lang) => void updateSettings({ lang })}
             onContinue={() => {
-              void updateSettings({ ...settings, chosenLanguage: true });
+              void updateSettings({ chosenLanguage: true });
               go("home", true);
             }}
           />
@@ -220,12 +302,17 @@ export default function App() {
           <ReadingScreen
             state={reading}
             onCancel={() => {
-              runId.current++;
-              setReading(null);
+              abortReading();
               go("home", true);
             }}
-            onTryCloud={() => lastImage.current && setConsent(lastImage.current)}
-            onHome={() => go("home", true)}
+            onTryCloud={() => {
+              const last = lastImage.current;
+              if (last && last.run === runId.current) setConsent(last);
+            }}
+            onHome={() => {
+              abortReading();
+              go("home", true);
+            }}
           />
         ) : null;
       case "result":
@@ -234,7 +321,7 @@ export default function App() {
             session={session}
             busy={busy}
             notice={notice}
-            onFix={(index, answer, question) => updatePage(applyCorrection(session.page, index, answer, question))}
+            onFix={fixItem}
             onCheckOthers={checkOthers}
             onExplain={() => go("explain")}
             onAsk={() => go("ask")}
@@ -248,7 +335,17 @@ export default function App() {
       case "ask":
         return session ? <AskScreen session={session} busy={busy} notice={notice} onLoad={explain} onBack={back} /> : null;
       case "teacher":
-        return <TeacherScreen session={session} childName={settings.childName} onSent={(chars) => session && setSession({ ...session, textChars: session.textChars + chars })} onBack={back} />;
+        return (
+          <TeacherScreen
+            session={session}
+            childName={settings.childName}
+            onSent={(chars) => {
+              const id = sessionRef.current?.id;
+              setSession((current) => (current && current.id === id ? { ...current, textChars: current.textChars + chars } : current));
+            }}
+            onBack={back}
+          />
+        );
       case "settings":
         return (
           <SettingsScreen
@@ -265,13 +362,14 @@ export default function App() {
                 setNano(await nanoStatus());
               }
             }}
-            onChange={updateSettings}
+            onChange={(next) => void updateSettings(next)}
             onDeleted={async () => {
+              releasePhoto();
               setSession(null);
+              recorded.current.clear();
               setRecent([]);
               setWeek({ strong: [], weak: [] });
-              const fresh = { ...DEFAULT_SETTINGS, lang: settings.lang, chosenLanguage: true };
-              await updateSettings(fresh);
+              await updateSettings({ ...DEFAULT_SETTINGS, lang: settingsRef.current.lang, chosenLanguage: true });
             }}
             onBack={back}
           />
@@ -284,10 +382,12 @@ export default function App() {
             onPhoto={startWithPhoto}
             onSample={trySample}
             onOpen={(saved) => {
+              runId.current++;
+              releasePhoto();
               const explanations = Object.fromEntries(
                 Object.entries(saved.explanations ?? {}).map(([lang, explanation]) => [lang, { explanation, source: "cloud" as const }]),
               );
-              setSession({ id: saved.id, photoUrl: "", page: saved.page, source: saved.source, photoSent: false, textChars: 0, explanations });
+              setSession({ id: saved.id, createdAt: saved.createdAt, photoUrl: "", page: saved.page, source: saved.source, photoSent: false, textChars: 0, explanations });
               go("result");
             }}
             onSettings={() => go("settings")}
@@ -298,23 +398,23 @@ export default function App() {
 
   return (
     <I18nProvider lang={settings.lang} voiceRate={settings.voiceRate}>
-      <main className="mx-auto min-h-dvh w-full max-w-xl px-4 pb-16 pt-4">{view}</main>
+      <main className="mx-auto min-h-dvh w-full max-w-xl px-4 pb-16 pt-4" inert={consent !== null}>
+        {view}
+      </main>
       {consent && (
         <ConsentSheet
           deviceCanRead={nano === "available"}
           onSetupDevice={
             nano === "downloadable" || nano === "downloading"
               ? () => {
-                  setConsent(null);
-                  setReading(null);
+                  abortReading();
                   go("settings", true);
                 }
               : undefined
           }
-          onYes={() => void read(consent.image, consent.photoUrl, "cloud")}
+          onYes={() => void read(consent.image, consent.photoUrl, "cloud", consent.run)}
           onNo={() => {
-            setConsent(null);
-            setReading(null);
+            abortReading();
             go("home", true);
           }}
         />
