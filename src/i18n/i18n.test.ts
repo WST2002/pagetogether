@@ -1,0 +1,72 @@
+import { describe, expect, it } from "vitest";
+import { LANGUAGES, languageByCode } from "./languages";
+import { makeTranslator } from "./t";
+import { pickVoice } from "../lib/speak";
+
+describe("LANGUAGES", () => {
+  it("has English, the 22 scheduled languages and Bhojpuri", () => {
+    expect(LANGUAGES).toHaveLength(24);
+    expect(LANGUAGES.slice(0, 5).map((l) => l.code)).toEqual(["en", "hi", "bho", "bn", "ta"]);
+  });
+
+  it("marks Urdu, Kashmiri and Sindhi as right-to-left", () => {
+    const rtl = LANGUAGES.filter((l) => l.dir === "rtl").map((l) => l.code).sort();
+    expect(rtl).toEqual(["ks", "sd", "ur"]);
+  });
+
+  it("has unique codes and a native name for every language", () => {
+    expect(new Set(LANGUAGES.map((l) => l.code)).size).toBe(24);
+    expect(LANGUAGES.every((l) => l.native.length > 0 && l.english.length > 0)).toBe(true);
+  });
+
+  it("finds a language by code and falls back to English", () => {
+    expect(languageByCode("bho").english).toBe("Bhojpuri");
+    expect(languageByCode("xx").code).toBe("en");
+  });
+});
+
+describe("makeTranslator", () => {
+  const messages = {
+    en: { "home.takePhoto": "Take a photo of the page", "result.items": "{count} answers found" },
+    hi: { "home.takePhoto": "कॉपी के पन्ने की फोटो लीजिए" },
+  };
+  const t = makeTranslator(messages);
+
+  it("returns the text in the chosen language", () => {
+    expect(t("hi", "home.takePhoto")).toBe("कॉपी के पन्ने की फोटो लीजिए");
+  });
+
+  it("falls back to English when a text is missing", () => {
+    expect(t("sat", "home.takePhoto")).toBe("Take a photo of the page");
+    expect(t("hi", "result.items", { count: "3" })).toBe("3 answers found");
+  });
+
+  it("fills in values", () => {
+    expect(t("en", "result.items", { count: "4" })).toBe("4 answers found");
+  });
+
+  it("shows the key when even English is missing, so gaps are visible in testing", () => {
+    expect(t("en", "missing.key")).toBe("missing.key");
+  });
+});
+
+describe("pickVoice", () => {
+  const voices = [
+    { lang: "en-US", name: "Google US English" },
+    { lang: "hi-IN", name: "Google हिन्दी" },
+    { lang: "bn-IN", name: "Bangla India" },
+  ];
+
+  it("picks the exact language voice", () => {
+    expect(pickVoice(voices, "hi-IN")).toBe("Google हिन्दी");
+  });
+
+  it("picks a voice of the same language from another region", () => {
+    expect(pickVoice([{ lang: "bn-BD", name: "Bangla" }], "bn-IN")).toBe("Bangla");
+  });
+
+  it("returns null when this device has no voice for the language", () => {
+    expect(pickVoice(voices, "sat-IN")).toBeNull();
+    expect(pickVoice([], "hi-IN")).toBeNull();
+  });
+});
