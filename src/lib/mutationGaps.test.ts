@@ -48,8 +48,8 @@ describe("gaps found by mutation testing: parsePageResult", () => {
 describe("gaps found by mutation testing: storyFor", () => {
   it("shares fractions with more than one part", () => {
     expect(storyFor("3/4 of 8")?.steps.map((s) => s.count)).toEqual([8, 4, 6]);
-    expect(storyFor("3/4 of 8")?.steps[2].label).toBe("3 parts = 6 rotis");
-    expect(storyFor("1/4 of 4")?.steps[2].label).toBe("1 part = 1 roti");
+    expect(storyFor("3/4 of 8")?.steps[2]).toMatchObject({ count: 6, vars: { a: 3, n: 6 } });
+    expect(storyFor("1/4 of 4")?.steps[2]).toMatchObject({ count: 1, vars: { a: 1, n: 1 } });
   });
 
   it("refuses fractions that are not proper or too big to draw", () => {
@@ -68,10 +68,10 @@ describe("gaps found by mutation testing: storyFor", () => {
     expect(storyFor("2 - 5")).toBeNull();
   });
 
-  it("uses the right words for one and many", () => {
-    expect(storyFor("1 + 1")?.steps.map((s) => s.label)).toEqual(["1 mango", "1 more mango", "2 mangoes in all"]);
-    expect(storyFor("1 - 0")?.steps.map((s) => s.label)).toEqual(["1 mango", "0 taken away", "1 left"]);
-    expect(storyFor("1 x 1")?.steps.map((s) => s.label)).toEqual(["1 row", "1 laddoo in each row", "1 laddoo"]);
+  it("uses the right step for each kind of story", () => {
+    expect(storyFor("1 + 1")?.steps.map((s) => s.key)).toEqual(["story.add.start", "story.add.more", "story.add.total"]);
+    expect(storyFor("1 - 0")?.steps.map((s) => s.key)).toEqual(["story.subtract.start", "story.subtract.away", "story.subtract.left"]);
+    expect(storyFor("1 x 1")?.steps.map((s) => s.key)).toEqual(["story.multiply.rows", "story.multiply.each", "story.multiply.total"]);
     expect(storyFor("3 - 1")).toMatchObject({ objects: "mango" });
   });
 

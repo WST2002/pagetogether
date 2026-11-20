@@ -1,27 +1,33 @@
 import { describe, expect, it } from "vitest";
+import { t } from "@/i18n/messages";
 import { storyFor } from "./objectStory";
+
+const scene = (question: string) => {
+  const story = storyFor(question);
+  return story && { ...story, steps: story.steps.map((s) => ({ count: s.count, text: t("en", s.key, s.vars) })) };
+};
 
 describe("storyFor", () => {
   it("turns 'a/b of n' into rotis shared on plates", () => {
-    expect(storyFor("1/2 of 8")).toEqual({
+    expect(scene("1/2 of 8")).toEqual({
       kind: "fraction",
       objects: "roti",
       steps: [
-        { count: 8, label: "8 rotis" },
-        { count: 2, label: "cut into 2 equal parts" },
-        { count: 4, label: "1 part = 4 rotis" },
+        { count: 8, text: "Rotis on the plate: 8" },
+        { count: 2, text: "Shared into equal plates: 2" },
+        { count: 4, text: "In 1 of those plates: 4" },
       ],
     });
   });
 
   it("turns small additions into mangoes coming together", () => {
-    expect(storyFor("Q1) 12 + 7 = ?")).toEqual({
+    expect(scene("Q1) 12 + 7 = ?")).toEqual({
       kind: "add",
       objects: "mango",
       steps: [
-        { count: 12, label: "12 mangoes" },
-        { count: 7, label: "7 more mangoes" },
-        { count: 19, label: "19 mangoes in all" },
+        { count: 12, text: "Mangoes: 12" },
+        { count: 7, text: "More mangoes: 7" },
+        { count: 19, text: "Mangoes in all: 19" },
       ],
     });
   });
@@ -32,25 +38,25 @@ describe("storyFor", () => {
   });
 
   it("turns multiplication into rows of laddoos", () => {
-    expect(storyFor("3 x 4")).toEqual({
+    expect(scene("3 x 4")).toEqual({
       kind: "multiply",
       objects: "laddoo",
       steps: [
-        { count: 3, label: "3 rows" },
-        { count: 4, label: "4 laddoos in each row" },
-        { count: 12, label: "12 laddoos" },
+        { count: 3, text: "Rows: 3" },
+        { count: 4, text: "Laddoos in each row: 4" },
+        { count: 12, text: "Laddoos in all: 12" },
       ],
     });
   });
 
   it("turns a place-value number into rupee notes and coins", () => {
-    expect(storyFor("Write the place value of 245")).toEqual({
+    expect(scene("Write the place value of 245")).toEqual({
       kind: "place-value",
       objects: "note",
       steps: [
-        { count: 2, label: "2 notes of ₹100" },
-        { count: 4, label: "4 notes of ₹10" },
-        { count: 5, label: "5 coins of ₹1" },
+        { count: 2, text: "₹100 notes: 2" },
+        { count: 4, text: "₹10 notes: 4" },
+        { count: 5, text: "₹1 coins: 5" },
       ],
     });
   });

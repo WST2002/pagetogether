@@ -1,3 +1,4 @@
+import type { MessageKey } from "@/i18n/messages";
 import { cleanQuestion } from "./checkArithmetic";
 
 export type StoryKind = "fraction" | "add" | "subtract" | "multiply" | "place-value";
@@ -5,7 +6,8 @@ export type StoryObject = "roti" | "mango" | "laddoo" | "note";
 
 export interface StoryStep {
   count: number;
-  label: string;
+  key: MessageKey;
+  vars: Record<string, number>;
 }
 
 export interface ObjectStoryScene {
@@ -18,7 +20,7 @@ const MAX_ADD = 20;
 const MAX_FACTOR = 10;
 const MAX_FRACTION_WHOLE = 24;
 
-const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`;
+const step = (count: number, key: MessageKey, extra: Record<string, number> = {}): StoryStep => ({ count, key, vars: { n: count, ...extra } });
 
 function fractionStory(question: string): ObjectStoryScene | null {
   const match = question.match(/^(\d+)\s*\/\s*(\d+)\s+of\s+(\d+)\s*(?:=.*)?$/i);
@@ -30,9 +32,9 @@ function fractionStory(question: string): ObjectStoryScene | null {
     kind: "fraction",
     objects: "roti",
     steps: [
-      { count: whole, label: plural(whole, "roti") },
-      { count: bottom, label: `cut into ${bottom} equal parts` },
-      { count: part, label: `${top} part${top === 1 ? "" : "s"} = ${plural(part, "roti")}` },
+      step(whole, "story.fraction.whole"),
+      step(bottom, "story.fraction.split"),
+      step(part, "story.fraction.take", { a: top }),
     ],
   };
 }
@@ -49,9 +51,9 @@ function binaryStory(question: string): ObjectStoryScene | null {
       kind: "add",
       objects: "mango",
       steps: [
-        { count: a, label: plural(a, "mango").replace("mangos", "mangoes") },
-        { count: b, label: `${b} more ${b === 1 ? "mango" : "mangoes"}` },
-        { count: a + b, label: `${a + b} ${a + b === 1 ? "mango" : "mangoes"} in all` },
+        step(a, "story.add.start"),
+        step(b, "story.add.more"),
+        step(a + b, "story.add.total"),
       ],
     };
   }
@@ -61,9 +63,9 @@ function binaryStory(question: string): ObjectStoryScene | null {
       kind: "subtract",
       objects: "mango",
       steps: [
-        { count: a, label: `${a} ${a === 1 ? "mango" : "mangoes"}` },
-        { count: b, label: `${b} taken away` },
-        { count: a - b, label: `${a - b} left` },
+        step(a, "story.subtract.start"),
+        step(b, "story.subtract.away"),
+        step(a - b, "story.subtract.left"),
       ],
     };
   }
@@ -72,9 +74,9 @@ function binaryStory(question: string): ObjectStoryScene | null {
     kind: "multiply",
     objects: "laddoo",
     steps: [
-      { count: a, label: plural(a, "row") },
-      { count: b, label: `${plural(b, "laddoo")} in each row` },
-      { count: a * b, label: plural(a * b, "laddoo") },
+      step(a, "story.multiply.rows"),
+      step(b, "story.multiply.each"),
+      step(a * b, "story.multiply.total"),
     ],
   };
 }
@@ -89,9 +91,9 @@ function placeValueStory(question: string): ObjectStoryScene | null {
     kind: "place-value",
     objects: "note",
     steps: [
-      { count: digits[0], label: `${digits[0]} notes of ₹100` },
-      { count: digits[1], label: `${digits[1]} notes of ₹10` },
-      { count: digits[2], label: `${digits[2]} coins of ₹1` },
+      step(digits[0], "story.place.hundreds"),
+      step(digits[1], "story.place.tens"),
+      step(digits[2], "story.place.ones"),
     ],
   };
 }
