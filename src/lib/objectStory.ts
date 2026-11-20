@@ -118,6 +118,7 @@ export function pickStory(page: PageResult): { scene: ObjectStoryScene; question
     return scene ? [{ scene, question: item.question, wrong: item.status === "needs-attention" }] : [];
   });
   const topicKind = TOPIC_KINDS.find(([pattern]) => pattern.test(`${page.topic} ${page.subject}`))?.[1];
-  const chosen = candidates.find((c) => c.scene.kind === topicKind) ?? candidates.find((c) => c.wrong) ?? candidates[0];
+  const onTopic = candidates.filter((c) => c.scene.kind === topicKind);
+  const chosen = onTopic.find((c) => c.wrong) ?? onTopic[0] ?? candidates.find((c) => c.wrong) ?? candidates[0];
   return chosen ? { scene: chosen.scene, question: chosen.question } : null;
 }

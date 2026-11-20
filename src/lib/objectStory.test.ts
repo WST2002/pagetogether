@@ -14,9 +14,9 @@ describe("storyFor", () => {
       kind: "fraction",
       objects: "roti",
       steps: [
-        { count: 8, text: "Rotis on the plate: 8" },
-        { count: 2, text: "Shared into equal plates: 2" },
-        { count: 4, text: "In 1 of those plates: 4" },
+        { count: 8, text: "Rotis in all: 8" },
+        { count: 2, text: "Equal plates: 2" },
+        { count: 4, text: "Rotis on 1 of the plates: 4" },
       ],
     });
   });
@@ -103,6 +103,10 @@ describe("pickStory", () => {
     const picked = pickStory(page("Fractions", [["12 + 7", "19"], ["1/2 of 8", "4"]]));
     expect(picked?.scene.kind).toBe("fraction");
     expect(picked?.question).toBe("1/2 of 8");
+  });
+
+  it("among topic matches, shows the one the child got wrong", () => {
+    expect(pickStory(page("Fractions", [["1/2 of 8", "4"], ["3/4 of 12", "8"]]))?.question).toBe("3/4 of 12");
   });
 
   it("otherwise shows a question the child got wrong", () => {

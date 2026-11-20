@@ -12,7 +12,11 @@ export function PrivacyMeter({ photoSent, textChars }: { photoSent: boolean; tex
         <span aria-hidden>{photoSent ? "☁️ " : "🔒 "}</span>
         {photoSent ? tr("privacy.photoSent") : tr("privacy.photoStayed")}
       </p>
-      <p className="text-ink/80">{textChars > 0 ? tr("privacy.textSent", { count: textChars }) : tr("privacy.nothingSent")}</p>
+      {textChars > 0 ? (
+        <p className="text-ink/80">{tr("privacy.textSent", { count: textChars })}</p>
+      ) : (
+        !photoSent && <p className="text-ink/80">{tr("privacy.nothingSent")}</p>
+      )}
     </div>
   );
 }
