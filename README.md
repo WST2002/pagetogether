@@ -1,36 +1,93 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# PageTogether
 
-## Getting Started
+**Photograph your child's homework page. It is read on your phone, checked, and explained in your own language.**
 
-First, run the development server:
+Live app: **https://pagetogether-71998.web.app** · Works on any phone or laptop browser · 24 languages
+
+## Why I built this
+
+A few weeks ago I was visiting a relative's home in the evening. Their son walked past and said, "Homework done." His parents smiled and let him go to play. Later we found out he hadn't done it.
+
+A little while after, their other child came to them with a notebook and asked for help. The homework was in English. They looked at the page for a long time, turned it around, and finally said, "Ask your teacher tomorrow." The child went back to the room alone.
+
+They were not careless parents. They wanted to help. They simply could not read what their own children were learning.
+
+That evening stayed with me. Millions of parents sit in the same chair every night: they love their children, they want to help, and the notebook in front of them is in a language or a method they never learned.
+
+So I built **PageTogether**. A parent takes a photo of the notebook, and the app tells them in their own language what was taught today, what is right, what is wrong, and what to ask their child. Now "homework done" is something they can check, and "ask your teacher tomorrow" can become "come, let's do it together."
+
+## What it does
+
+- **Reads the page:** every question, the child's answer exactly as written, the teacher's note in red ink, and the homework due date.
+- **Checks the answers:** arithmetic is checked by exact code (fractions, decimals, remainders, Indian digit scripts, lakh commas). Open answers (spellings, opposites, matras) are judged in the cloud only when the parent taps "Check the other answers". The parent can fix any misread question or answer and the check runs again.
+- **Explains the lesson** in the parent's language: what was learned today, how school teaches it now, the same idea with things at home (rotis, mangoes, laddoos, rupee notes), and what the teacher's note means. Every card can be read aloud.
+- **Shows the maths with real things:** "3/4 of 12" becomes 12 rotis shared on 4 plates, 3 plates taken.
+- **Ask your child:** three easy questions with their answers, so a parent who reads little can still check understanding.
+- **Write to the teacher:** the parent writes in their own language; a short, polite English note is ready to copy or send on WhatsApp.
+- **This week:** topics the child is doing well in and topics that need practice.
+
+## Hybrid AI: what runs where, and why
+
+| Step | Where | Why |
+|---|---|---|
+| Reading the photo | **On the device** (Gemini Nano through Firebase AI Logic, `ONLY_ON_DEVICE`) | A child's notebook is private. When the phone can read it, the photo never leaves the phone. |
+| Reading the photo when the device cannot | **Cloud** (`ONLY_IN_CLOUD`), only after the parent agrees | The consent sheet says it plainly: the photo is sent once and not saved. Saying no sends nothing. |
+| Right or wrong for arithmetic | **Code** on the device | Exact and repeatable. No model guesses a mark. |
+| Judging open answers, explaining, teacher note | **Cloud** (Gemini through Firebase AI Logic), text only | Explanations in 24 Indian languages need the larger model. Only the words of the page are sent, never the photo. |
+
+Every result shows where it came from, using the SDK's real `inferenceSource`: "Page read on this phone" or "Page read in the cloud". A privacy card counts exactly what was sent: "Photo: stayed on this phone · Sent to the cloud: 312 letters of text".
+
+Why not `PREFER_ON_DEVICE` for the photo: when the device model is missing, it falls back to the cloud silently. That would upload a child's notebook without asking, so the app checks the device first and asks before any upload.
+
+**Built to keep working:** if a cloud model is busy, has used its quota, or returns unusable output, the app moves to the next model in a list that can be changed live through Remote Config; offline, it says so clearly and keeps the page and the arithmetic results.
+
+## Firebase products used
+
+- **Firebase AI Logic** — hybrid on-device and cloud inference (Gemini Nano and Gemini models)
+- **App Check** with reCAPTCHA Enterprise — enforced for AI Logic
+- **Authentication** — anonymous sign-in, no account needed
+- **Cloud Firestore** — weekly progress: topic names and counts only, protected by rules that allow each parent only their own data and only those fields
+- **Remote Config** — the cloud model list, changeable without a new release
+- **Hosting** — the web app
+
+## Languages
+
+English, Hindi, Bhojpuri, Bengali, Tamil, Assamese, Bodo, Dogri, Gujarati, Kannada, Kashmiri, Konkani, Maithili, Malayalam, Manipuri, Marathi, Nepali, Odia, Punjabi, Sanskrit, Santali, Sindhi, Telugu, Urdu. Urdu, Kashmiri and Sindhi switch the whole app to right-to-left.
+
+## Try it (about 2 minutes)
+
+1. Open **https://pagetogether-71998.web.app** on a phone or laptop and choose a language.
+2. Tap **Try a sample page → Maths: fractions**.
+3. If your browser cannot read pages on the device, the app asks before using the cloud. Tap **Yes, read it in the cloud**.
+4. See the marks: two answers need attention, with the right answers. Tap **Fix this** on one and change the answer.
+5. Tap **Explain this to me**: the roti story and the lesson in your language. Switch languages with the chips at the top.
+6. Tap **Ask my child**, then **Write to the teacher**.
+
+**To see on-device reading:** use Chrome on a desktop (version 139 or later), open `chrome://flags/#prompt-api-for-gemini-nano-multimodal-input`, set it to **Enabled** and restart Chrome. In the app, open **Settings → Set up reading on this phone** for the one-time model download. Pages are then read on your device and the badge says "Page read on this phone". The first read can take up to two minutes.
+
+## How it was tested
+
+- **Unit and property tests (Vitest + fast-check):** the arithmetic checker against an exact fraction oracle on thousands of generated sums in six digit scripts; the page parser and AI output parsers on random input; privacy properties (the photo is never routed to the cloud without consent in any device state; cloud prompts never contain image data; nothing is sent while offline).
+- **End-to-end tests (Playwright)** on a phone and a laptop screen, against the live site with real App Check: read → fix → explain → ask → teacher note; open answers judged only on request; saying no to the cloud sends no request; offline behaviour; right-to-left Urdu; settings and delete-all.
+- **Accessibility:** every main screen passes axe WCAG 2.1 AA checks. Lighthouse: Accessibility 100, Best Practices 100, SEO 100.
+- **On-device:** the full flow was run in Chrome with Gemini Nano: the sample page was read on the device with every answer marked correctly.
+
+## Run it yourself
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local      # add your Firebase web app settings
+npm run dev                      # http://localhost:3000
+npx vitest run                   # unit and property tests
+npx playwright test              # end-to-end tests
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+For local development, register an App Check debug token in the Firebase console and put it in `.env.development.local` as `NEXT_PUBLIC_APPCHECK_DEBUG_TOKEN`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Licence
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Apache License 2.0. See [LICENSE](LICENSE).
 
-## Learn More
+---
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Made by **Wageesha Tripathi** · [LinkedIn](https://www.linkedin.com/in/wst2002/) · [Email](mailto:tripathiwageesha2002@gmail.com) · [GitHub](https://github.com/WST2002) · [YouTube](https://www.youtube.com/@wst2002rk)
