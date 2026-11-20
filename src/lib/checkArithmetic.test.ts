@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { checkArithmetic } from "./checkArithmetic";
 
-const isCorrect = (question: string, answer: string) => {
+const verdict = (question: string, answer: string) => {
   const check = checkArithmetic(question, answer);
-  return check.decidable && check.correct;
+  return check.decidable ? (check.correct ? "correct" : "wrong") : "undecidable";
 };
 
 describe("checkArithmetic", () => {
@@ -16,32 +16,84 @@ describe("checkArithmetic", () => {
   });
 
   it("understands multiplication written as x, × or *", () => {
-    expect(isCorrect("3 x 4", "12")).toBe(true);
-    expect(isCorrect("3 × 4", "12")).toBe(true);
-    expect(isCorrect("3 * 4", "13")).toBe(false);
+    expect(verdict("3 x 4", "12")).toBe("correct");
+    expect(verdict("3 × 4", "12")).toBe("correct");
+    expect(verdict("3 * 4", "13")).toBe("wrong");
   });
 
   it("understands division written as ÷ or /", () => {
-    expect(isCorrect("20 ÷ 5", "4")).toBe(true);
-    expect(isCorrect("21 / 7", "3")).toBe(true);
+    expect(verdict("20 ÷ 5", "4")).toBe("correct");
+    expect(verdict("21 / 7", "3")).toBe("correct");
   });
 
   it("understands 'a/b of n' fractions", () => {
     expect(checkArithmetic("Q3) 1/2 of 8 = ?", "4")).toEqual({ decidable: true, correct: true, expected: 4 });
-    expect(isCorrect("3/4 of 12", "8")).toBe(false);
-  });
-
-  it("reads the child's answer even with extra words or spaces", () => {
-    expect(isCorrect("12 + 7", " 19 ")).toBe(true);
-    expect(isCorrect("12 + 7", "Ans: 19")).toBe(true);
+    expect(verdict("3/4 of 12", "8")).toBe("wrong");
   });
 
   it("follows the order of operations", () => {
-    expect(isCorrect("2 + 3 x 4", "14")).toBe(true);
+    expect(verdict("2 + 3 x 4", "14")).toBe("correct");
   });
 
   it("handles decimals", () => {
-    expect(isCorrect("2.5 + 1.25", "3.75")).toBe(true);
+    expect(verdict("2.5 + 1.25", "3.75")).toBe("correct");
+  });
+
+  it("never treats the first number as a question label", () => {
+    expect(verdict("12 - 3 + 4", "13")).toBe("correct");
+    expect(verdict("10 - 4 - 2", "4")).toBe("correct");
+    expect(verdict("5 - 2 x 3", "-1")).toBe("correct");
+    expect(verdict("8 / 2 / 2", "2")).toBe("correct");
+  });
+
+  it("removes common question labels", () => {
+    expect(verdict("Q10. 3 + 4", "7")).toBe("correct");
+    expect(verdict("(a) 6 + 2", "8")).toBe("correct");
+    expect(verdict("b) 9 - 3", "6")).toBe("correct");
+    expect(verdict("2) 5 + 5", "10")).toBe("correct");
+    expect(verdict("प्र.1 4 + 4", "8")).toBe("correct");
+  });
+
+  it("reads the child's answer in many written forms", () => {
+    expect(verdict("12 + 7", " 19 ")).toBe("correct");
+    expect(verdict("12 + 7", "Ans: 19")).toBe("correct");
+    expect(verdict("12 + 7", "12 + 7 = 19")).toBe("correct");
+    expect(verdict("12 + 7", "19 ✓")).toBe("correct");
+    expect(verdict("12 + 7", "Q1) 19")).toBe("correct");
+    expect(verdict("999 + 1", "1,000")).toBe("correct");
+    expect(verdict("0.25 + 0.25", ".5")).toBe("correct");
+  });
+
+  it("reads fraction answers", () => {
+    expect(verdict("1/2 + 1/4", "3/4")).toBe("correct");
+    expect(verdict("1 ÷ 2", "1/2")).toBe("correct");
+    expect(verdict("1 ÷ 2", "1/3")).toBe("wrong");
+  });
+
+  it("accepts a rounded decimal for division that does not end", () => {
+    expect(verdict("10 / 3", "3.33")).toBe("correct");
+    expect(verdict("10 / 3", "3.5")).toBe("wrong");
+  });
+
+  it("accepts quotient and remainder", () => {
+    expect(verdict("17 ÷ 5", "3 R 2")).toBe("correct");
+    expect(verdict("17 ÷ 5", "3 R 1")).toBe("wrong");
+  });
+
+  it("understands Unicode minus signs and negative answers", () => {
+    expect(verdict("15 − 8", "7")).toBe("correct");
+    expect(verdict("3 - 8", "−5")).toBe("correct");
+    expect(verdict("3 – 8", "-5")).toBe("correct");
+    expect(verdict("-3 + 5", "2")).toBe("correct");
+  });
+
+  it("understands Devanagari digits", () => {
+    expect(verdict("१२ + ७", "१९")).toBe("correct");
+    expect(verdict("१५ − ८", "६")).toBe("wrong");
+  });
+
+  it("ignores blanks after the equals sign", () => {
+    expect(verdict("6 + 6 = ____", "12")).toBe("correct");
   });
 
   it("says it cannot decide when the question is not plain arithmetic", () => {
@@ -49,8 +101,10 @@ describe("checkArithmetic", () => {
     expect(checkArithmetic("Solve: x + 3 = 5", "2")).toEqual({ decidable: false });
   });
 
-  it("says it cannot decide when the child's answer has no number", () => {
+  it("says it cannot decide when the answer is unclear", () => {
     expect(checkArithmetic("12 + 7", "")).toEqual({ decidable: false });
+    expect(checkArithmetic("12 + 7", "1 9")).toEqual({ decidable: false });
+    expect(checkArithmetic("12 + 7", "19 or 20")).toEqual({ decidable: false });
   });
 
   it("never divides by zero", () => {

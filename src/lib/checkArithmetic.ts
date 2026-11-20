@@ -3,15 +3,38 @@ export type ArithmeticCheck =
   | { decidable: false };
 
 const UNDECIDABLE: ArithmeticCheck = { decidable: false };
+const EPSILON = 1e-9;
+
+export function normaliseText(value: string): string {
+  return value
+    .replace(/[०-९]/g, (digit) => String(digit.charCodeAt(0) - 0x0966))
+    .replace(/[−–—]/g, "-")
+    .replace(/·/g, "*")
+    .replace(/⁄/g, "/")
+    .replace(/(\d),(?=\d{3}\b)/g, "$1");
+}
+
+const LABELS = [
+  /^\s*q\s*\d+\s*[).:]?\s*/i,
+  /^\s*प्र\s*\.?\s*\d+\s*[).:]?\s*/,
+  /^\s*\(?[a-z]\)\s*/i,
+  /^\s*\d+\s*[).:](?=\s)\s*/,
+];
+
+function stripLabel(value: string): string {
+  for (const label of LABELS) {
+    if (label.test(value)) return value.replace(label, "");
+  }
+  return value;
+}
 
 function normaliseQuestion(question: string): string | null {
-  let q = question.trim();
-  q = q.replace(/^\s*(q\s*\d+|\d+)\s*[).:-](?!\d)\s*/i, "");
-  q = q.replace(/=\s*\??\s*$/, "").replace(/\?\s*$/, "");
+  let q = stripLabel(normaliseText(question).trim());
+  q = q.replace(/=\s*[_?.\s]*$/, "");
+  if (q.includes("=")) q = q.slice(0, q.indexOf("="));
   q = q.replace(/(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)\s+of\s+/gi, "($1/$2)*");
-  q = q.replace(/[×xX]/g, "*").replace(/÷/g, "/");
-  q = q.replace(/\s+/g, "");
-  if (!q || !/^[\d.+\-*/()]+$/.test(q) || !/[+\-*/]/.test(q)) return null;
+  q = q.replace(/[×xX]/g, "*").replace(/÷/g, "/").replace(/\s+/g, "");
+  if (!q || !/^[\d.+\-*/()]+$/.test(q) || !/\d[+\-*/(]|\)[+\-*/]/.test(q)) return null;
   return q;
 }
 
@@ -19,14 +42,28 @@ type Token = number | "+" | "-" | "*" | "/" | "(" | ")";
 
 function tokenise(expr: string): Token[] | null {
   const tokens: Token[] = [];
-  const re = /\d+(?:\.\d+)?|[+\-*/()]/g;
+  const re = /\d+(?:\.\d+)?|\.\d+|[+\-*/()]/g;
   let match: RegExpExecArray | null;
   let consumed = 0;
+  let negateNext = false;
   while ((match = re.exec(expr)) !== null) {
     consumed += match[0].length;
-    tokens.push(/\d/.test(match[0]) ? Number(match[0]) : (match[0] as Token));
+    const part = match[0];
+    const previous = tokens[tokens.length - 1];
+    const expectsValue = previous === undefined || (typeof previous !== "number" && previous !== ")");
+    if (part === "-" && expectsValue) {
+      negateNext = !negateNext;
+      continue;
+    }
+    if (/\d/.test(part)) {
+      tokens.push(negateNext ? -Number(part) : Number(part));
+      negateNext = false;
+    } else {
+      if (negateNext) return null;
+      tokens.push(part as Token);
+    }
   }
-  return consumed === expr.length ? tokens : null;
+  return consumed === expr.length && !negateNext ? tokens : null;
 }
 
 const PRECEDENCE: Record<string, number> = { "+": 1, "-": 1, "*": 2, "/": 2 };
@@ -62,10 +99,33 @@ function evaluate(tokens: Token[]): number | null {
   return output.length === 1 && Number.isFinite(output[0]) ? output[0] : null;
 }
 
-function readNumber(answer: string): number | null {
-  const match = answer.match(/-?\d+(?:\.\d+)?/);
-  return match ? Number(match[0]) : null;
+type ChildAnswer =
+  | { kind: "value"; value: number; decimals: number }
+  | { kind: "fraction"; value: number }
+  | { kind: "remainder"; quotient: number; remainder: number };
+
+export function readChildAnswer(answer: string): ChildAnswer | null {
+  let a = normaliseText(answer).trim();
+  if (a.includes("=")) a = a.slice(a.lastIndexOf("=") + 1);
+  a = stripLabel(a).replace(/^\s*[a-z]+\s*[:\-]\s*/i, "");
+  a = a.replace(/[✓✔✗✘×☑]/g, "").trim();
+
+  const remainder = a.match(/^(-?\d+)\s*(?:r|rem|remainder)\.?\s*(\d+)$/i);
+  if (remainder) return { kind: "remainder", quotient: Number(remainder[1]), remainder: Number(remainder[2]) };
+
+  const fraction = a.match(/^(-?\d+)\s*\/\s*(\d+)$/);
+  if (fraction) {
+    const bottom = Number(fraction[2]);
+    return bottom === 0 ? null : { kind: "fraction", value: Number(fraction[1]) / bottom };
+  }
+
+  const numbers = a.match(/-?(?:\d+(?:\.\d+)?|\.\d+)/g) ?? [];
+  if (numbers.length !== 1) return null;
+  const decimals = numbers[0].includes(".") ? numbers[0].split(".")[1].length : 0;
+  return { kind: "value", value: Number(numbers[0]), decimals };
 }
+
+const isWhole = (value: number) => Math.abs(value - Math.round(value)) < EPSILON;
 
 export function checkArithmetic(question: string, childAnswer: string): ArithmeticCheck {
   const expr = normaliseQuestion(question);
@@ -73,8 +133,23 @@ export function checkArithmetic(question: string, childAnswer: string): Arithmet
   const tokens = tokenise(expr);
   if (!tokens) return UNDECIDABLE;
   const expected = evaluate(tokens);
-  const given = readNumber(childAnswer);
+  const given = readChildAnswer(childAnswer);
   if (expected === null || given === null) return UNDECIDABLE;
-  const rounded = Math.round(expected * 1e9) / 1e9;
-  return { decidable: true, correct: Math.abs(rounded - given) < 1e-9, expected: rounded };
+  const shown = Math.round(expected * 1e4) / 1e4;
+
+  if (given.kind === "remainder") {
+    const division = expr.match(/^(\d+)\/(\d+)$/);
+    if (!division) return UNDECIDABLE;
+    const [dividend, divisor] = [Number(division[1]), Number(division[2])];
+    const correct = given.quotient === Math.floor(dividend / divisor) && given.remainder === dividend % divisor;
+    return { decidable: true, correct, expected: shown };
+  }
+
+  if (given.kind === "fraction" || isWhole(expected)) {
+    return { decidable: true, correct: Math.abs(given.value - expected) < EPSILON, expected: shown };
+  }
+
+  if (given.decimals === 0) return UNDECIDABLE;
+  const tolerance = 0.5 * 10 ** -given.decimals + EPSILON;
+  return { decidable: true, correct: Math.abs(given.value - expected) <= tolerance, expected: shown };
 }
