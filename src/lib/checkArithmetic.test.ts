@@ -137,6 +137,12 @@ describe("checkArithmetic", () => {
     expect(checkArithmetic("12 + 7", "19 or 20")).toEqual({ decidable: false });
   });
 
+  it("does not judge numbers beyond school size, where rounding could hide a wrong digit", () => {
+    expect(checkArithmetic("999999 x 999999", "999998000001")).toEqual({ decidable: false });
+    expect(verdict("99999 x 9999", "999890001")).toBe("correct");
+    expect(verdict("99999 x 9999", "999890002")).toBe("wrong");
+  });
+
   it("never divides by zero", () => {
     expect(checkArithmetic("5 ÷ 0", "0")).toEqual({ decidable: false });
   });

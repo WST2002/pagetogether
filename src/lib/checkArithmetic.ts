@@ -4,6 +4,8 @@ export type ArithmeticCheck =
 
 const UNDECIDABLE: ArithmeticCheck = { decidable: false };
 const EPSILON = 1e-9;
+const MAX_CHECKABLE = 1e9;
+const close = (a: number, b: number) => Math.abs(a - b) <= Math.max(EPSILON, 1e-12 * Math.max(Math.abs(a), Math.abs(b)));
 
 const DIGIT_ZEROS = [0x0660, 0x06f0, 0x0966, 0x09e6, 0x0a66, 0x0ae6, 0x0b66, 0x0be6, 0x0c66, 0x0ce6, 0x0d66, 0x1c50];
 
@@ -140,7 +142,7 @@ export function readChildAnswer(answer: string): ChildAnswer | null {
   return { kind: "value", value: Number(numbers[0]), decimals };
 }
 
-const isWhole = (value: number) => Math.abs(value - Math.round(value)) < EPSILON;
+const isWhole = (value: number) => close(value, Math.round(value));
 
 export function checkArithmetic(question: string, childAnswer: string): ArithmeticCheck {
   const expr = normaliseQuestion(question);
@@ -149,7 +151,7 @@ export function checkArithmetic(question: string, childAnswer: string): Arithmet
   if (!tokens) return UNDECIDABLE;
   const expected = evaluate(tokens);
   const given = readChildAnswer(childAnswer);
-  if (expected === null || given === null) return UNDECIDABLE;
+  if (expected === null || given === null || Math.abs(expected) > MAX_CHECKABLE) return UNDECIDABLE;
   const shown = Math.round(expected * 1e4) / 1e4;
 
   if (given.kind === "remainder") {
@@ -161,12 +163,12 @@ export function checkArithmetic(question: string, childAnswer: string): Arithmet
   }
 
   if (given.kind === "fraction" || isWhole(expected)) {
-    return { decidable: true, correct: Math.abs(given.value - expected) < EPSILON, expected: shown };
+    return { decidable: true, correct: close(given.value, expected), expected: shown };
   }
 
-  const terminates = Math.abs(Math.round(expected * 1e6) / 1e6 - expected) < EPSILON;
+  const terminates = close(Math.round(expected * 1e6) / 1e6, expected);
   if (terminates) {
-    return { decidable: true, correct: Math.abs(given.value - expected) < EPSILON, expected: shown };
+    return { decidable: true, correct: close(given.value, expected), expected: shown };
   }
   if (given.decimals === 0) return UNDECIDABLE;
   const tolerance = 0.5 * 10 ** -given.decimals + EPSILON;
