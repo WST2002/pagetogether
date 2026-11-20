@@ -120,5 +120,5 @@ export function pickStory(page: PageResult): { scene: ObjectStoryScene; question
   const topicKind = TOPIC_KINDS.find(([pattern]) => pattern.test(`${page.topic} ${page.subject}`))?.[1];
   const onTopic = candidates.filter((c) => c.scene.kind === topicKind);
   const chosen = onTopic.find((c) => c.wrong) ?? onTopic[0] ?? candidates.find((c) => c.wrong) ?? candidates[0];
-  return chosen ? { scene: chosen.scene, question: chosen.question } : null;
+  return chosen ? { scene: chosen.scene, question: cleanQuestion(chosen.question).replace(/\s*=\s*[_?.\s]*$/, "") } : null;
 }

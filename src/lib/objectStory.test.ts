@@ -105,6 +105,10 @@ describe("pickStory", () => {
     expect(picked?.question).toBe("1/2 of 8");
   });
 
+  it("shows the question without its label or blank answer", () => {
+    expect(pickStory(page("Fractions", [["Q4) 3/4 of 12 = ?", "8"]]))?.question).toBe("3/4 of 12");
+  });
+
   it("among topic matches, shows the one the child got wrong", () => {
     expect(pickStory(page("Fractions", [["1/2 of 8", "4"], ["3/4 of 12", "8"]]))?.question).toBe("3/4 of 12");
   });
