@@ -21,6 +21,7 @@ export function withTimeout<T>(work: Promise<T>, ms: number): Promise<T> {
 const RETRYABLE = /\[(429|500|502|503|504) ?\]|high demand|overloaded|deadline expired|resource has been exhausted|no longer available|not found for api version|failed to fetch|network/i;
 
 export function isRetryable(error: unknown): boolean {
+  if (error instanceof AiError) return error.kind === "not-json" || error.kind === "timeout";
   return error instanceof Error && RETRYABLE.test(error.message);
 }
 

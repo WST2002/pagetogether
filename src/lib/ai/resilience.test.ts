@@ -26,6 +26,13 @@ describe("isRetryable", () => {
     expect(isRetryable(new Error(message))).toBe(true);
   });
 
+  it("retries with another model when the answer was unusable or too slow", () => {
+    expect(isRetryable(new AiError("not-json", "bad"))).toBe(true);
+    expect(isRetryable(new AiError("timeout", "slow"))).toBe(true);
+    expect(isRetryable(new AiError("offline", "offline"))).toBe(false);
+    expect(isRetryable(new AiError("empty", "nothing on the page"))).toBe(false);
+  });
+
   it.each(["[403 ] Firebase App Check token is invalid.", "Could not read the page: no JSON object found", "[400 ] Invalid argument"])(
     "does not retry a request that will fail again: %s",
     (message) => {
