@@ -142,6 +142,18 @@ describe("withFallback", () => {
     expect(called).toBe(false);
   });
 
+  it("gives up after the overall deadline instead of spinning for minutes", async () => {
+    const slow = () => new Promise<never>((_, reject) => setTimeout(() => reject(new AiError("timeout", "slow")), 30));
+    const started = Date.now();
+    const error = await withFallback(["a", "b", "c", "d"], slow, { ...opts(), retries: 1, deadlineMs: 80 }).catch((e) => e);
+    expect(error).toMatchObject({ kind: "busy" });
+    expect(Date.now() - started).toBeLessThan(1000);
+  });
+
+  it("reports offline when the network drops during the attempts", async () => {
+    await expect(withFallback(["a", "b"], fail("Failed to fetch"), { ...opts(), retries: 0 })).rejects.toMatchObject({ kind: "offline" });
+  });
+
   it("is an AiError so screens can tell the kinds apart", async () => {
     const error = await withFallback(["a"], fail("[503 ] high demand"), { ...opts(), retries: 0 }).catch((e) => e);
     expect(error).toBeInstanceOf(AiError);

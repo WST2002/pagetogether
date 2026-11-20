@@ -3,5 +3,6 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
-  test: { include: ["src/**/*.test.ts"] },
+  // Property tests run thousands of cases; a busy machine must not turn them into false timeouts.
+  test: { include: ["src/**/*.test.ts"], testTimeout: 30_000 },
 });

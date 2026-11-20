@@ -43,7 +43,11 @@ interface FallbackOptions {
   isOnline?: () => boolean;
   exhausted?: Map<string, number>;
   now?: () => number;
+  deadlineMs?: number;
 }
+
+const NETWORK = /failed to fetch|network/i;
+const busyError = () => new AiError("busy", "The AI service is busy right now: please try again in a minute.");
 
 const browserOnline = () => typeof navigator === "undefined" || navigator.onLine !== false;
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -51,25 +55,40 @@ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 export async function withFallback<T>(
   models: readonly string[],
   run: (model: string) => Promise<T>,
-  { retries = 1, delayMs = 800, isOnline = browserOnline, exhausted = exhaustedModels, now = Date.now }: FallbackOptions = {},
+  { retries = 1, delayMs = 800, isOnline = browserOnline, exhausted = exhaustedModels, now = Date.now, deadlineMs = 60_000 }: FallbackOptions = {},
 ): Promise<{ value: T; model: string }> {
   if (!isOnline()) throw new AiError("offline", "You are offline: this part needs the internet. It will work when you are back online.");
   const fresh = models.filter((model) => now() >= (exhausted.get(model) ?? 0));
+  const started = Date.now();
+  const left = () => deadlineMs - (Date.now() - started);
+  let lastError: unknown;
   for (const model of fresh.length ? fresh : models) {
     for (let attempt = 0; attempt <= retries; attempt++) {
+      if (left() <= 0) throw busyError();
+      let timer: ReturnType<typeof setTimeout> | undefined;
       try {
-        const value = await run(model);
+        const deadline = new Promise<never>((_, reject) => {
+          timer = setTimeout(() => reject(busyError()), left());
+        });
+        const value = await Promise.race([run(model), deadline]);
         exhausted.delete(model);
         return { value, model };
       } catch (error) {
+        lastError = error;
+        if (error instanceof AiError && error.kind === "busy") throw error;
         if (!isRetryable(error)) throw error;
         if (error instanceof Error && !(error instanceof AiError) && SKIP_MODEL.test(error.message)) {
           exhausted.set(model, now() + skipFor(error.message));
           break;
         }
-        if (attempt < retries) await sleep(delayMs * (attempt + 1));
+        if (attempt < retries) await sleep(Math.min(delayMs * (attempt + 1), Math.max(0, left())));
+      } finally {
+        clearTimeout(timer);
       }
     }
   }
-  throw new AiError("busy", "The AI service is busy right now: please try again in a minute.");
+  if (lastError instanceof Error && NETWORK.test(lastError.message) && !(lastError instanceof AiError)) {
+    throw new AiError("offline", "You are offline: this part needs the internet. It will work when you are back online.");
+  }
+  throw busyError();
 }
