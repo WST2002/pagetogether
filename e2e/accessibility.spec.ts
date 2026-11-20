@@ -10,6 +10,8 @@ async function noSeriousIssues(page: Page, screen: string) {
 }
 
 test("every main screen passes WCAG AA checks with no serious issues", async ({ page }) => {
+  // Contrast is measured on the settled screen, not halfway through a fade-in.
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await noSeriousIssues(page, "welcome");
   await page.locator('[data-lang="en"]').click();

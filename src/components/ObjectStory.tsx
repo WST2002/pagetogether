@@ -50,7 +50,7 @@ function Objects({ scene, step }: { scene: ObjectStoryScene; step: number }) {
     return (
       <div className="grid grid-cols-3 gap-2 text-center" aria-hidden>
         {groups.map(([count, label], g) => (
-          <div key={g} className={`rounded-2xl p-2 transition ${g <= step ? "bg-white opacity-100" : "opacity-30"}`}>
+          <div key={g} className={`rounded-2xl bg-white p-2 ${g <= step ? "pop-in" : "invisible"}`}>
             <div className="text-sm font-bold">{label}</div>
             <div className="text-2xl">{"▮".repeat(Math.min(count, 9)) || "–"}</div>
           </div>
@@ -86,8 +86,8 @@ export function ObjectStory({ scene, question }: { scene: ObjectStoryScene; ques
       <p className="text-center text-xl font-bold" dir="ltr">{question}</p>
       <Objects scene={scene} step={step} />
       <ol className="space-y-1">
-        {lines.map((line, i) => (
-          <li key={i} className={`text-lg transition ${i <= step ? "font-semibold opacity-100" : "opacity-30"}`}>
+        {lines.slice(0, step + 1).map((line, i) => (
+          <li key={i} className={`pop-in text-lg ${i === step ? "font-bold" : "font-semibold"}`}>
             {line}
           </li>
         ))}
