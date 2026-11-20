@@ -9,6 +9,7 @@ import {
   buildJudgePrompt,
   buildTeacherNotePrompt,
   cleanTeacherNote,
+  onDeviceFriendly,
   EXPLANATION_SCHEMA,
   parseExplanation,
   requireVerdicts,
@@ -53,13 +54,32 @@ export async function judgeOpenAnswers(page: PageResult): Promise<CloudVerdict[]
   return value;
 }
 
+const ON_DEVICE_NOTE_MS = 90_000;
+
+function noteFrom(text: string): string {
+  const note = cleanTeacherNote(text);
+  if (!note) throw new Error("The note came back empty");
+  return note;
+}
+
+const isOffline = () => typeof navigator !== "undefined" && navigator.onLine === false;
+
+// Hybrid: online, the cloud model writes the note (best wording, a few seconds). Offline, a note in Roman
+// letters is written on the phone by Gemini Nano (ONLY_ON_DEVICE), so it still works with no network.
 export async function draftTeacherNote(parentWords: string, lang: LangCode, childName?: string): Promise<{ note: string; source: InferenceSourceLabel }> {
   const words = parentWords.trim();
   if (!words) throw new Error("Write or say a few words for the teacher first.");
-  const { value, source } = await askCloud(buildTeacherNotePrompt(words, lang, childName?.trim() || undefined), undefined, (text) => {
-    const note = cleanTeacherNote(text);
-    if (!note) throw new Error("The note came back empty");
-    return note;
-  });
+  const prompt = buildTeacherNotePrompt(words, lang, childName?.trim() || undefined);
+  if (isOffline() && onDeviceFriendly(words)) {
+    const { ai } = getFirebase();
+    const onDevice = getGenerativeModel(ai, { mode: InferenceMode.ONLY_ON_DEVICE });
+    try {
+      const result = await withTimeout(onDevice.generateContent(prompt), ON_DEVICE_NOTE_MS);
+      return { note: noteFrom(result.response.text()), source: toSourceLabel(result.response.inferenceSource) };
+    } catch {
+      throw new AiError("offline", "You are offline: this part needs the internet. It will work when you are back online.");
+    }
+  }
+  const { value, source } = await askCloud(prompt, undefined, noteFrom);
   return { note: value, source };
 }

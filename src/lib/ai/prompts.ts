@@ -163,20 +163,33 @@ export function requireVerdicts(raw: string, page: PageResult): CloudVerdict[] {
   return verdicts;
 }
 
+// Gemini Nano understands English best; Roman-letter Hinglish is fine too, Indian scripts go to the cloud.
+export function onDeviceFriendly(text: string): boolean {
+  const letters = text.match(/\p{L}/gu) ?? [];
+  return letters.length > 0 && letters.every((letter) => /\p{Script=Latin}/u.test(letter));
+}
+
 export function buildTeacherNotePrompt(parentWords: string, lang: LangCode, childName?: string): string {
   return `A parent wants to send a short note to their child's class teacher. The parent wrote or said this in ${languageByCode(lang).english}:
 """${parentWords}"""
 ${childName ? `The child's name is ${childName}.` : "Do not invent a child's name."}
 Write the note in polite, simple English, as the parent, in at most 60 words. Keep the parent's meaning; add nothing they did not say.
 Do not guess the child's gender: use the child's name or "my child", never he or she.
-Reply with the note text only: no explanation, no quotes, no markdown.`;
+Write what the child did or will do about the child (for example "Aarav will submit the homework"), and only the parent's own actions with "I".
+Reply with the note text only: no explanation, no quotes, no markdown, no signature and no placeholders in brackets.`;
 }
+
+// Models sometimes add a sign-off with a blank to fill in; a parent who reads little English would send it as is.
+const SIGN_OFF = /\s*(?:yours sincerely|sincerely|best regards|warm regards|kind regards|regards|thanks and regards|yours faithfully),?\s*$/i;
 
 export function cleanTeacherNote(raw: string): string {
   const words = raw
     .replace(/[*_`#]/g, "")
+    .replace(/\[\s*teacher'?s?\s*name\s*\]/gi, "Teacher")
+    .replace(/\[[^\]]*\]/g, "")
     .trim()
     .replace(/^["'“”]+|["'“”]+$/g, "")
+    .replace(SIGN_OFF, "")
     .trim()
     .split(/\s+/)
     .filter(Boolean);
