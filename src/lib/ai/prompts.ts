@@ -157,6 +157,12 @@ export function parseVerdicts(raw: string, page: PageResult): CloudVerdict[] {
   return verdicts;
 }
 
+export function requireVerdicts(raw: string, page: PageResult): CloudVerdict[] {
+  const verdicts = parseVerdicts(raw, page);
+  if (verdicts.length === 0) throw new Error("The cloud returned no usable verdicts");
+  return verdicts;
+}
+
 export function buildTeacherNotePrompt(parentWords: string, lang: LangCode, childName?: string): string {
   return `A parent wants to send a short note to their child's class teacher. The parent wrote or said this in ${languageByCode(lang).english}:
 """${parentWords}"""

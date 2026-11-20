@@ -11,7 +11,7 @@ import {
   cleanTeacherNote,
   EXPLANATION_SCHEMA,
   parseExplanation,
-  parseVerdicts,
+  requireVerdicts,
   VERDICT_SCHEMA,
   type Explanation,
 } from "./prompts";
@@ -49,7 +49,7 @@ export async function explainPage(page: PageResult, lang: LangCode): Promise<{ e
 
 export async function judgeOpenAnswers(page: PageResult): Promise<CloudVerdict[]> {
   if (page.needsCloud.length === 0) return [];
-  const { value } = await askCloud(buildJudgePrompt(page), VERDICT_SCHEMA, (text) => parseVerdicts(text, page));
+  const { value } = await askCloud(buildJudgePrompt(page), VERDICT_SCHEMA, (text) => requireVerdicts(text, page));
   return value;
 }
 

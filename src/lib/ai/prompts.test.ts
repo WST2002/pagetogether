@@ -7,6 +7,7 @@ import {
   cleanTeacherNote,
   parseExplanation,
   parseVerdicts,
+  requireVerdicts,
 } from "./prompts";
 
 const page = parsePageResult(
@@ -113,6 +114,11 @@ describe("judging open answers", () => {
   it("keeps the expected answer only for a wrong verdict", () => {
     const raw = JSON.stringify({ verdicts: [{ index: 2, correct: false, expected: "cold" }] });
     expect(parseVerdicts(raw, page)).toEqual([{ index: 2, correct: false, expected: "cold" }]);
+  });
+
+  it("requireVerdicts throws for unusable output so the next model can try", () => {
+    expect(() => requireVerdicts("oops", page)).toThrow("The cloud returned no usable verdicts");
+    expect(requireVerdicts(JSON.stringify({ verdicts: [{ index: 2, correct: true }] }), page)).toEqual([{ index: 2, correct: true }]);
   });
 
   it("returns no verdicts for unreadable output instead of throwing", () => {
