@@ -81,9 +81,10 @@ function binaryStory(question: string): ObjectStoryScene | null {
 
 function placeValueStory(question: string): ObjectStoryScene | null {
   if (!/place\s*value/i.test(question)) return null;
-  const match = question.match(/\b(\d{2,3})\b/);
-  if (!match) return null;
-  const digits = match[1].padStart(3, "0").split("").map(Number);
+  if (/\d\.\d/.test(question)) return null;
+  const numbers = question.match(/(?<![\d.])\d{2,3}(?![\d.])/g);
+  if (!numbers) return null;
+  const digits = numbers[numbers.length - 1].padStart(3, "0").split("").map(Number);
   return {
     kind: "place-value",
     objects: "note",

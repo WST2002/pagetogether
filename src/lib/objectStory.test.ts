@@ -75,6 +75,10 @@ describe("storyFor", () => {
     expect(storyFor("Q2) 4 + 3")?.steps.map((step) => step.count)).toEqual([4, 3, 7]);
   });
 
+  it("skips decimal numbers for place value", () => {
+    expect(storyFor("place value of 5 in 2.45")).toBeNull();
+  });
+
   it("understands Devanagari digits and Unicode minus", () => {
     expect(storyFor("१५ − ८")?.steps.map((step) => step.count)).toEqual([15, 8, 7]);
   });

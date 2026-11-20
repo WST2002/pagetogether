@@ -92,6 +92,36 @@ describe("checkArithmetic", () => {
     expect(verdict("१५ − ८", "६")).toBe("wrong");
   });
 
+  it("requires an exact decimal when the sum ends", () => {
+    expect(verdict("2.5 + 1.25", "3.8")).toBe("wrong");
+    expect(verdict("2.5 + 1.25", "3.7")).toBe("wrong");
+    expect(verdict("0.25 + 0.1", "0.4")).toBe("wrong");
+    expect(verdict("1.45 + 0.1", "1.5")).toBe("wrong");
+    expect(verdict("0.25 + 0.1", "0.35")).toBe("correct");
+  });
+
+  it("gives 'of' priority over division (BODMAS)", () => {
+    expect(verdict("8 ÷ 1/2 of 4", "4")).toBe("correct");
+  });
+
+  it("reads money and labelled answers without eating signs or digits", () => {
+    expect(verdict("12 + 7", "Rs.19")).toBe("correct");
+    expect(verdict("12 + 7", "₹19")).toBe("correct");
+    expect(verdict("3 - 8", "Ans -5")).toBe("correct");
+    expect(checkArithmetic("3 x 4", "3×4")).toEqual({ decidable: false });
+    expect(verdict("3 x 4", "12 ✗")).toBe("correct");
+  });
+
+  it("understands other Indian digit scripts and lakh commas", () => {
+    expect(verdict("১২ + ৭", "১৯")).toBe("correct");
+    expect(verdict("૧૨ + ૭", "૧૯")).toBe("correct");
+    expect(verdict("99999 + 1", "1,00,000")).toBe("correct");
+  });
+
+  it("checks remainders when the dividend has brackets", () => {
+    expect(verdict("(17) / 5", "3 R 2")).toBe("correct");
+  });
+
   it("ignores blanks after the equals sign", () => {
     expect(verdict("6 + 6 = ____", "12")).toBe("correct");
   });
