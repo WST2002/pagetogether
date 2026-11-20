@@ -1,0 +1,10 @@
+{
+  "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "testRunner": "vitest",
+  "vitest": { "configFile": "vitest.config.mts" },
+  "mutate": ["src/lib/checkArithmetic.ts", "src/lib/pageResult.ts", "src/lib/objectStory.ts", "src/lib/speak.ts", "src/i18n/t.ts"],
+  "reporters": ["clear-text", "json"],
+  "jsonReporter": { "fileName": "reports/mutation/mutation.json" },
+  "concurrency": 4,
+  "timeoutMS": 60000
+}
