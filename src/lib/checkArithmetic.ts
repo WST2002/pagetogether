@@ -28,8 +28,12 @@ function stripLabel(value: string): string {
   return value;
 }
 
+export function cleanQuestion(question: string): string {
+  return stripLabel(normaliseText(question).trim());
+}
+
 function normaliseQuestion(question: string): string | null {
-  let q = stripLabel(normaliseText(question).trim());
+  let q = cleanQuestion(question);
   q = q.replace(/=\s*[_?.\s]*$/, "");
   if (q.includes("=")) q = q.slice(0, q.indexOf("="));
   q = q.replace(/(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)\s+of\s+/gi, "($1/$2)*");

@@ -64,6 +64,21 @@ describe("storyFor", () => {
     expect(storyFor("Write the opposite of hot")).toBeNull();
   });
 
+  it("draws only when the whole question is one simple step", () => {
+    expect(storyFor("2.5 + 1.25")).toBeNull();
+    expect(storyFor("2 + 3 x 4")).toBeNull();
+    expect(storyFor("12 - 3 + 4")).toBeNull();
+  });
+
+  it("ignores the question label and uses the right number for place value", () => {
+    expect(storyFor("12) Write the place value of 7 in 375")?.steps.map((step) => step.count)).toEqual([3, 7, 5]);
+    expect(storyFor("Q2) 4 + 3")?.steps.map((step) => step.count)).toEqual([4, 3, 7]);
+  });
+
+  it("understands Devanagari digits and Unicode minus", () => {
+    expect(storyFor("१५ − ८")?.steps.map((step) => step.count)).toEqual([15, 8, 7]);
+  });
+
   it("gives no story when a fraction does not share equally", () => {
     expect(storyFor("1/3 of 8")).toBeNull();
   });

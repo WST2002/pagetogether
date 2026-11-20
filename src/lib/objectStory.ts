@@ -1,3 +1,5 @@
+import { cleanQuestion } from "./checkArithmetic";
+
 export type StoryKind = "fraction" | "add" | "subtract" | "multiply" | "place-value";
 export type StoryObject = "roti" | "mango" | "laddoo" | "note";
 
@@ -19,7 +21,7 @@ const MAX_FRACTION_WHOLE = 24;
 const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`;
 
 function fractionStory(question: string): ObjectStoryScene | null {
-  const match = question.match(/(\d+)\s*\/\s*(\d+)\s+of\s+(\d+)/i);
+  const match = question.match(/^(\d+)\s*\/\s*(\d+)\s+of\s+(\d+)\s*(?:=.*)?$/i);
   if (!match) return null;
   const [top, bottom, whole] = match.slice(1).map(Number);
   if (bottom < 2 || top > bottom || whole > MAX_FRACTION_WHOLE || whole % bottom !== 0) return null;
@@ -36,7 +38,7 @@ function fractionStory(question: string): ObjectStoryScene | null {
 }
 
 function binaryStory(question: string): ObjectStoryScene | null {
-  const match = question.match(/(\d+)\s*([+\-xX×*])\s*(\d+)/);
+  const match = question.match(/^(\d+)\s*([+\-xX×*])\s*(\d+)\s*(?:=.*)?$/);
   if (!match) return null;
   const a = Number(match[1]);
   const b = Number(match[3]);
@@ -94,5 +96,6 @@ function placeValueStory(question: string): ObjectStoryScene | null {
 }
 
 export function storyFor(question: string): ObjectStoryScene | null {
-  return fractionStory(question) ?? placeValueStory(question) ?? binaryStory(question);
+  const cleaned = cleanQuestion(question);
+  return fractionStory(cleaned) ?? placeValueStory(cleaned) ?? binaryStory(cleaned);
 }
