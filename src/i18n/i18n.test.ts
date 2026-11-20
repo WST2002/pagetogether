@@ -91,6 +91,18 @@ describe("pickVoice", () => {
   });
 });
 
+describe("langForScript", () => {
+  it("picks the voice language from the script of the text", async () => {
+    const { langForScript } = await import("../lib/speak");
+    expect(langForScript("मात्रा का अभ्यास करें")).toBe("hi");
+    expect(langForScript("கவனம் தேவை")).toBe("ta");
+    expect(langForScript("মনোযোগ দরকার")).toBe("bn");
+    expect(langForScript("توجہ چاہیے")).toBe("ur");
+    expect(langForScript("ਧਿਆਨ")).toBe("pa");
+    expect(langForScript("Revise fractions")).toBe("en");
+  });
+});
+
 describe("splitForSpeech", () => {
   it("splits long text into sentences so Chrome does not cut it off", async () => {
     const { splitForSpeech } = await import("../lib/speak");

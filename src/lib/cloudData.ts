@@ -24,6 +24,7 @@ export async function loadWeek(now: number): Promise<ProgressEntry[]> {
 
 export async function deleteCloudData(): Promise<void> {
   const auth = getAuth(getFirebase().app);
+  await auth.authStateReady();
   const user = auth.currentUser;
   if (!user) return;
   const snapshot = await getDocs(progressOf(user.uid));

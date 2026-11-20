@@ -140,5 +140,6 @@
   "settings.nano.get": "Set up reading on this phone (one-time download)",
   "settings.nano.progress": "Downloading… {percent}%",
   "settings.nano.failed": "The download did not finish. You can still read pages in the cloud.",
-  "consent.setupDevice": "Set up reading on this phone instead"
+  "consent.setupDevice": "Set up reading on this phone instead",
+  "settings.deleteFailed": "Deleted from this phone. The cloud copy could not be deleted right now: please try again when you are online."
 }

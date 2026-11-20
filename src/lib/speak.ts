@@ -35,6 +35,18 @@ function loadVoices(): Promise<SpeechSynthesisVoice[]> {
   });
 }
 
+const SCRIPT_LANGS: [RegExp, LangCode][] = (
+  [
+    ["Devanagari", "hi"], ["Bengali", "bn"], ["Gurmukhi", "pa"], ["Gujarati", "gu"], ["Oriya", "or"], ["Tamil", "ta"],
+    ["Telugu", "te"], ["Kannada", "kn"], ["Malayalam", "ml"], ["Arabic", "ur"], ["Meetei_Mayek", "mni"], ["Ol_Chiki", "sat"],
+  ] as const
+).map(([script, lang]) => [new RegExp(String.raw`\p{Script=${script}}`, "u"), lang]);
+
+// A teacher's note can be in any script; read it with a voice for that script.
+export function langForScript(text: string): LangCode {
+  return SCRIPT_LANGS.find(([pattern]) => pattern.test(text))?.[1] ?? "en";
+}
+
 const MAX_CHUNK = 180;
 
 export function splitForSpeech(text: string): string[] {
