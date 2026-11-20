@@ -162,6 +162,7 @@ export function buildTeacherNotePrompt(parentWords: string, lang: LangCode, chil
 """${parentWords}"""
 ${childName ? `The child's name is ${childName}.` : "Do not invent a child's name."}
 Write the note in polite, simple English, as the parent, in at most 60 words. Keep the parent's meaning; add nothing they did not say.
+Do not guess the child's gender: use the child's name or "my child", never he or she.
 Reply with the note text only: no explanation, no quotes, no markdown.`;
 }
 

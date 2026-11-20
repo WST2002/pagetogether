@@ -85,6 +85,17 @@ describe("applyCorrection", () => {
     expect(fixed.items[0]).toEqual(page.items[0]);
   });
 
+  it("lets the parent fix a misread question too, and re-checks it", () => {
+    const page = parsePageResult(nanoOutput);
+    const fixed = applyCorrection(page, 1, "6", "15 - 9");
+    expect(fixed.items[1]).toMatchObject({ question: "15 - 9", childAnswer: "6", status: "correct", corrected: true });
+  });
+
+  it("keeps the question when the parent clears it by mistake", () => {
+    const page = parsePageResult(nanoOutput);
+    expect(applyCorrection(page, 1, "7", "   ").items[1].question).toBe(page.items[1].question);
+  });
+
   it("does not change the original page", () => {
     const page = parsePageResult(nanoOutput);
     applyCorrection(page, 1, "7");

@@ -129,6 +129,10 @@ describe("teacher note", () => {
     expect(prompt).toMatch(/60 words/);
   });
 
+  it("tells the model not to guess the child's gender", () => {
+    expect(buildTeacherNotePrompt("homework late", "en", "Aarav")).toMatch(/do not guess the child's gender/i);
+  });
+
   it("cleans quotes and markdown and keeps at most 60 words", () => {
     expect(cleanTeacherNote('"**Dear Teacher,** Aarav was unwell."')).toBe("Dear Teacher, Aarav was unwell.");
     const long = Array.from({ length: 80 }, (_, i) => `w${i}`).join(" ");

@@ -107,11 +107,12 @@ export function parsePageResult(raw: string): PageResult {
   });
 }
 
-export function applyCorrection(page: PageResult, index: number, childAnswer: string): PageResult {
+export function applyCorrection(page: PageResult, index: number, childAnswer: string, question?: string): PageResult {
   const item = page.items[index];
   if (!item) throw new Error(`No item at position ${index}`);
+  const fixedQuestion = question?.trim() || item.question;
   const items = page.items.map((current, i) =>
-    i === index ? { ...checkItem(current.question, childAnswer.trim()), corrected: true } : current,
+    i === index ? { ...checkItem(fixedQuestion, childAnswer.trim()), corrected: true } : current,
   );
   return withCloudList({ ...page, items });
 }
