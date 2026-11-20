@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PAGE_SCHEMA, parsePageResult } from "./pageResult";
+import { PAGE_SCHEMA, applyCloudVerdicts, applyCorrection, parsePageResult } from "./pageResult";
 
 const nanoOutput = JSON.stringify({
   subject: "Maths",
@@ -17,12 +17,12 @@ describe("parsePageResult", () => {
     const page = parsePageResult(nanoOutput);
     expect(page.subject).toBe("Maths");
     expect(page.teacherNote).toBe("Incomplete. Parents please check.");
-    expect(page.items[0]).toMatchObject({ question: "Q1) 12 + 7 = ?", childAnswer: "19", status: "correct" });
-    expect(page.items[1]).toMatchObject({ status: "wrong", expected: "7" });
+    expect(page.items[0]).toMatchObject({ question: "Q1) 12 + 7 = ?", childAnswer: "19", status: "correct", source: "code" });
+    expect(page.items[1]).toMatchObject({ status: "needs-attention", expected: "7", source: "code" });
   });
 
-  it("leaves non-arithmetic answers for the cloud to judge", () => {
-    expect(parsePageResult(nanoOutput).items[2].status).toBe("needs-cloud");
+  it("marks non-arithmetic answers 'please-check' until the cloud judges them", () => {
+    expect(parsePageResult(nanoOutput).items[2]).toMatchObject({ status: "please-check", source: "none" });
   });
 
   it("lists which items still need the cloud", () => {
@@ -35,8 +35,8 @@ describe("parsePageResult", () => {
 
   it("fills safe defaults when fields are missing", () => {
     const page = parsePageResult(JSON.stringify({ items: [{ question: "3 x 4" }] }));
-    expect(page).toMatchObject({ subject: "", topic: "", teacherNote: "" });
-    expect(page.items[0]).toMatchObject({ childAnswer: "", status: "needs-cloud" });
+    expect(page).toMatchObject({ subject: "", topic: "", teacherNote: "", homeworkDue: "" });
+    expect(page.items[0]).toMatchObject({ childAnswer: "", status: "please-check" });
   });
 
   it("drops empty items", () => {
@@ -51,5 +51,44 @@ describe("parsePageResult", () => {
   it("exposes a schema that asks only for what Nano reads well", () => {
     const itemProps = PAGE_SCHEMA.properties.items.items.properties;
     expect(Object.keys(itemProps)).toEqual(["question", "childAnswer"]);
+  });
+});
+
+describe("applyCorrection", () => {
+  it("re-checks a corrected answer and marks it as corrected", () => {
+    const page = parsePageResult(nanoOutput);
+    const fixed = applyCorrection(page, 1, "7");
+    expect(fixed.items[1]).toMatchObject({ childAnswer: "7", status: "correct", corrected: true });
+    expect(fixed.items[0]).toEqual(page.items[0]);
+  });
+
+  it("does not change the original page", () => {
+    const page = parsePageResult(nanoOutput);
+    applyCorrection(page, 1, "7");
+    expect(page.items[1].childAnswer).toBe("6");
+  });
+
+  it("sends a corrected open answer back to the cloud list", () => {
+    const page = applyCloudVerdicts(parsePageResult(nanoOutput), [{ index: 2, correct: true }]);
+    const fixed = applyCorrection(page, 2, "warm");
+    expect(fixed.items[2]).toMatchObject({ status: "please-check", source: "none" });
+    expect(fixed.needsCloud).toEqual([2]);
+  });
+
+  it("throws for a position that does not exist", () => {
+    expect(() => applyCorrection(parsePageResult(nanoOutput), 9, "1")).toThrow("No item at position 9");
+  });
+});
+
+describe("applyCloudVerdicts", () => {
+  it("records the cloud's verdict and clears it from the cloud list", () => {
+    const page = applyCloudVerdicts(parsePageResult(nanoOutput), [{ index: 2, correct: false, expected: "cold or cool" }]);
+    expect(page.items[2]).toMatchObject({ status: "needs-attention", source: "cloud", expected: "cold or cool" });
+    expect(page.needsCloud).toEqual([]);
+  });
+
+  it("never overrides an answer the code already checked", () => {
+    const page = applyCloudVerdicts(parsePageResult(nanoOutput), [{ index: 0, correct: false }]);
+    expect(page.items[0]).toMatchObject({ status: "correct", source: "code" });
   });
 });
