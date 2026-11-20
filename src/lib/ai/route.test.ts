@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { pageFromModelText, READ_PROMPT, readRoute, toSourceLabel } from "./readPage";
+import { toSourceLabel } from "./models";
+import { pageFromModelText, READ_PROMPT, readRoute } from "./route";
 
 describe("toSourceLabel", () => {
   it("maps the SDK's inference source to the badge label", () => {

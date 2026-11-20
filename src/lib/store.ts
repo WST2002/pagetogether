@@ -2,7 +2,7 @@ import { clear, get, set } from "idb-keyval";
 import { isLangCode, type LangCode } from "@/i18n/languages";
 import type { Explanation } from "./ai/prompts";
 import type { InferenceSourceLabel } from "./ai/models";
-import type { ReadMode } from "./ai/readPage";
+import type { ReadMode } from "./ai/route";
 import type { PageResult } from "./pageResult";
 
 // Text only: there is deliberately no field for the photo.

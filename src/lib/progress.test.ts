@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parsePageResult } from "./pageResult";
-import { progressFromPage, parseModelList, weekSummary, type ProgressEntry } from "./cloudData";
+import { progressFromPage, parseModelList, weekSummary, type ProgressEntry } from "./progress";
 
 const DAY = 86_400_000;
 const NOW = 100 * DAY;

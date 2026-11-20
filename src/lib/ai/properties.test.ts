@@ -1,11 +1,11 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { LANG_CODES } from "@/i18n/languages";
-import { progressFromPage, weekSummary } from "@/lib/cloudData";
+import { progressFromPage, weekSummary } from "@/lib/progress";
 import { parsePageResult } from "@/lib/pageResult";
 import { splitForSpeech } from "@/lib/speak";
 import { buildExplainPrompt, buildJudgePrompt, cleanTeacherNote, parseExplanation, parseVerdicts } from "./prompts";
-import { readRoute } from "./readPage";
+import { readRoute } from "./route";
 import { AiError, withFallback } from "./resilience";
 
 const anyPage = fc

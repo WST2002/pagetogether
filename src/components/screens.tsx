@@ -2,11 +2,9 @@
 import { useEffect, useRef, useState } from "react";
 import { LANGUAGES, languageByCode, type LangCode } from "@/i18n/languages";
 import type { MessageKey } from "@/i18n/messages";
-import { draftTeacherNote } from "@/lib/ai/explain";
 import { buildTeacherNotePrompt } from "@/lib/ai/prompts";
-import type { NanoStatus } from "@/lib/ai/readPage";
+import type { NanoStatus } from "@/lib/ai/route";
 import { AiError } from "@/lib/ai/resilience";
-import { deleteCloudData } from "@/lib/cloudData";
 import { pickStory } from "@/lib/objectStory";
 import { clearLocalData, type SavedPage, type Settings } from "@/lib/store";
 import type { ReadingState, Session } from "./App";
@@ -385,12 +383,13 @@ export function TeacherScreen({ session, childName, onSent, onBack }: { session:
     setState("making");
     setError(null);
     try {
+      const { draftTeacherNote } = await import("@/lib/ai/explain");
       const result = await draftTeacherNote(words, lang, name);
       onSent(buildTeacherNotePrompt(words.trim(), lang, name.trim() || undefined).length);
       setNote(result.note);
       setState("idle");
     } catch (e) {
-      setError(e instanceof AiError ? `error.${e.kind}` : "error.generic");
+      setError(e instanceof AiError ? `error.${e.kind}` : navigator.onLine === false ? "error.offline" : "error.generic");
       setState("idle");
     }
   };
@@ -495,7 +494,7 @@ export function SettingsScreen({
               variant="danger"
               onClick={async () => {
                 await clearLocalData().catch(() => undefined);
-                await deleteCloudData().catch(() => undefined);
+                await import("@/lib/cloudData").then((m) => m.deleteCloudData()).catch(() => undefined);
                 setDeleted(true);
                 onDeleted();
               }}

@@ -2,12 +2,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { languageByCode, type LangCode } from "@/i18n/languages";
 import { loadMessages, t, type MessageKey } from "@/i18n/messages";
-import { explainPage, judgeOpenAnswers } from "@/lib/ai/explain";
 import type { InferenceSourceLabel } from "@/lib/ai/models";
 import { buildExplainPrompt, buildJudgePrompt, type Explanation } from "@/lib/ai/prompts";
-import { nanoStatus, readPage, readRoute, type NanoStatus, type ReadMode } from "@/lib/ai/readPage";
+import { nanoStatus, readRoute, type NanoStatus, type ReadMode } from "@/lib/ai/route";
 import { AiError } from "@/lib/ai/resilience";
-import { progressFromPage, recordProgress, weekSummary } from "@/lib/cloudData";
+import { progressFromPage, weekSummary } from "@/lib/progress";
 import { prepareImage } from "@/lib/image";
 import { applyCloudVerdicts, applyCorrection, type PageResult } from "@/lib/pageResult";
 import { DEFAULT_SETTINGS, getSettings, listPages, savePage, saveSettings, type SavedPage, type Settings } from "@/lib/store";
@@ -33,7 +32,11 @@ export interface ReadingState {
   error?: { key: MessageKey; canTryCloud: boolean };
 }
 
-const errorKey = (error: unknown): MessageKey => (error instanceof AiError ? `error.${error.kind}` : "error.generic");
+const offline = () => typeof navigator !== "undefined" && navigator.onLine === false;
+const errorKey = (error: unknown): MessageKey => (error instanceof AiError ? `error.${error.kind}` : offline() ? "error.offline" : "error.generic");
+
+// The AI code loads after the first screen (keeps startup light), then is cached for offline use.
+const warmAiCode = () => Promise.all([import("@/lib/ai/readPage"), import("@/lib/ai/explain"), import("@/lib/cloudData")]);
 const newId = () => (typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : String(Date.now()));
 
 export default function App() {
@@ -77,6 +80,8 @@ export default function App() {
       setScreen(first);
       history.replaceState({ screen: first }, "");
       setReady(true);
+      const idle = (callback: () => void) => ("requestIdleCallback" in window ? requestIdleCallback(callback) : setTimeout(callback, 1500));
+      idle(() => void warmAiCode().catch(() => undefined));
     })();
     const onPop = (event: PopStateEvent) => setScreen((event.state?.screen as Screen) ?? "home");
     addEventListener("popstate", onPop);
@@ -108,6 +113,7 @@ export default function App() {
     setReading({ photoUrl, phase: mode === "on-device" ? "reading-device" : "reading-cloud" });
     go("reading", screen === "reading");
     try {
+      const { readPage } = await import("@/lib/ai/readPage");
       const result = await readPage(image, mode);
       if (id !== runId.current) return;
       setReading({ photoUrl, phase: "checking" });
@@ -163,6 +169,7 @@ export default function App() {
     setNotice(null);
     try {
       const sent = buildJudgePrompt(session.page).length;
+      const { judgeOpenAnswers } = await import("@/lib/ai/explain");
       const verdicts = await judgeOpenAnswers(session.page);
       updatePage(applyCloudVerdicts(session.page, verdicts), sent);
     } catch (error) {
@@ -178,12 +185,13 @@ export default function App() {
     setNotice(null);
     try {
       const sent = buildExplainPrompt(session.page, lang).length;
+      const { explainPage } = await import("@/lib/ai/explain");
       const result = await explainPage(session.page, lang);
       const next = { ...session, textChars: session.textChars + sent, explanations: { ...session.explanations, [lang]: result } };
       setSession(next);
       void persist(next);
       const progress = progressFromPage(session.page, Date.now());
-      if (progress) void recordProgress(progress).catch(() => undefined);
+      if (progress) void import("@/lib/cloudData").then((m) => m.recordProgress(progress)).catch(() => undefined);
     } catch (error) {
       setNotice(errorKey(error));
     } finally {
