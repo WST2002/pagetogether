@@ -1,0 +1,11 @@
+{
+  "parameters": {
+    "cloud_models": {
+      "defaultValue": {
+        "value": "[\"gemini-3.5-flash-lite\",\"gemini-3.1-flash-lite\",\"gemini-3.6-flash\",\"gemini-flash-lite-latest\"]"
+      },
+      "description": "Cloud Gemini models tried in order for reading, judging and explaining. Change to swap a busy or retired model without a new release.",
+      "valueType": "JSON"
+    }
+  }
+}
