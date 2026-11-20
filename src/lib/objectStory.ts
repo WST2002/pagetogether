@@ -1,5 +1,6 @@
 import type { MessageKey } from "@/i18n/messages";
 import { cleanQuestion } from "./checkArithmetic";
+import type { PageResult } from "./pageResult";
 
 export type StoryKind = "fraction" | "add" | "subtract" | "multiply" | "place-value";
 export type StoryObject = "roti" | "mango" | "laddoo" | "note";
@@ -101,4 +102,22 @@ function placeValueStory(question: string): ObjectStoryScene | null {
 export function storyFor(question: string): ObjectStoryScene | null {
   const cleaned = cleanQuestion(question);
   return fractionStory(cleaned) ?? placeValueStory(cleaned) ?? binaryStory(cleaned);
+}
+
+const TOPIC_KINDS: [RegExp, StoryKind][] = [
+  [/fraction|भिन्न/i, "fraction"],
+  [/place\s*value|स्थानीय मान/i, "place-value"],
+  [/multipl|times|table|गुणा|पहाड़ा/i, "multiply"],
+  [/subtract|minus|घटा/i, "subtract"],
+  [/addition|add|sum|जोड़/i, "add"],
+];
+
+export function pickStory(page: PageResult): { scene: ObjectStoryScene; question: string } | null {
+  const candidates = page.items.flatMap((item) => {
+    const scene = storyFor(item.question);
+    return scene ? [{ scene, question: item.question, wrong: item.status === "needs-attention" }] : [];
+  });
+  const topicKind = TOPIC_KINDS.find(([pattern]) => pattern.test(`${page.topic} ${page.subject}`))?.[1];
+  const chosen = candidates.find((c) => c.scene.kind === topicKind) ?? candidates.find((c) => c.wrong) ?? candidates[0];
+  return chosen ? { scene: chosen.scene, question: chosen.question } : null;
 }

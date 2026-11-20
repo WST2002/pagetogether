@@ -135,5 +135,6 @@
   "story.place.ones": "₹1 कऽ सिक्का: {n}",
   "result.checkOthers": "बाकी जवाब देखू",
   "result.checkOthersHint": "क्लाउड पर सिर्फ शब्द जाइछ, फोटो नहि।",
-  "settings.progressNote": "हफ्ताक हिसाबक लेल, विषयक नाम आ गिनती (नाम आ फोटो नहि) क्लाउड पर रहैछ।"
+  "settings.progressNote": "हफ्ताक हिसाबक लेल, विषयक नाम आ गिनती (नाम आ फोटो नहि) क्लाउड पर रहैछ।",
+  "story.replay": "फेरू चलौर"
 }

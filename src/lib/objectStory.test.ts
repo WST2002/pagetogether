@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { t } from "@/i18n/messages";
-import { storyFor } from "./objectStory";
+import { parsePageResult } from "./pageResult";
+import { pickStory, storyFor } from "./objectStory";
 
 const scene = (question: string) => {
   const story = storyFor(question);
@@ -91,5 +92,25 @@ describe("storyFor", () => {
 
   it("gives no story when a fraction does not share equally", () => {
     expect(storyFor("1/3 of 8")).toBeNull();
+  });
+});
+
+describe("pickStory", () => {
+  const page = (topic: string, items: [string, string][]) =>
+    parsePageResult(JSON.stringify({ subject: "Maths", topic, teacherNote: "", items: items.map(([question, childAnswer]) => ({ question, childAnswer })) }));
+
+  it("prefers the story that matches the page's topic", () => {
+    const picked = pickStory(page("Fractions", [["12 + 7", "19"], ["1/2 of 8", "4"]]));
+    expect(picked?.scene.kind).toBe("fraction");
+    expect(picked?.question).toBe("1/2 of 8");
+  });
+
+  it("otherwise shows a question the child got wrong", () => {
+    expect(pickStory(page("Revision", [["12 + 7", "19"], ["3 x 4", "13"]]))?.question).toBe("3 x 4");
+  });
+
+  it("falls back to the first question that has a story, or nothing", () => {
+    expect(pickStory(page("Revision", [["Write a story", "x"], ["2 + 2", "4"]]))?.question).toBe("2 + 2");
+    expect(pickStory(page("English", [["hot", "cold"]]))).toBeNull();
   });
 });

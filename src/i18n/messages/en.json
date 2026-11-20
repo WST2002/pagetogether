@@ -135,5 +135,6 @@
   "story.place.ones": "₹1 coins: {n}",
   "result.checkOthers": "Check the other answers",
   "result.checkOthersHint": "Only the words are sent to the cloud, not the photo.",
-  "settings.progressNote": "For the weekly summary, topic names and counts (no names, no photos) are kept in the cloud."
+  "settings.progressNote": "For the weekly summary, topic names and counts (no names, no photos) are kept in the cloud.",
+  "story.replay": "Play again"
 }
