@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { LANGUAGES, languageByCode } from "./languages";
+import { LANGUAGES, LANG_CODES, isLangCode, languageByCode } from "./languages";
 import { makeTranslator } from "./t";
 import { pickVoice } from "../lib/speak";
 
@@ -17,6 +17,12 @@ describe("LANGUAGES", () => {
   it("has unique codes and a native name for every language", () => {
     expect(new Set(LANGUAGES.map((l) => l.code)).size).toBe(24);
     expect(LANGUAGES.every((l) => l.native.length > 0 && l.english.length > 0)).toBe(true);
+  });
+
+  it("lists the same codes as LANG_CODES", () => {
+    expect(LANGUAGES.map((l) => l.code)).toEqual([...LANG_CODES]);
+    expect(isLangCode("bho")).toBe(true);
+    expect(isLangCode("xx")).toBe(false);
   });
 
   it("finds a language by code and falls back to English", () => {
@@ -45,6 +51,11 @@ describe("makeTranslator", () => {
     expect(t("en", "result.items", { count: "4" })).toBe("4 answers found");
   });
 
+  it("never prints object internals for odd placeholders", () => {
+    const tt = makeTranslator({ en: { k: "Hello {constructor}" } });
+    expect(tt("en", "k")).toBe("Hello {constructor}");
+  });
+
   it("shows the key when even English is missing, so gaps are visible in testing", () => {
     expect(t("en", "missing.key")).toBe("missing.key");
   });
@@ -63,6 +74,15 @@ describe("pickVoice", () => {
 
   it("picks a voice of the same language from another region", () => {
     expect(pickVoice([{ lang: "bn-BD", name: "Bangla" }], "bn-IN")).toBe("Bangla");
+  });
+
+  it("treats underscores and dashes in voice codes the same", () => {
+    expect(pickVoice([{ lang: "en_US", name: "US" }, { lang: "en_IN", name: "India" }], "en-IN")).toBe("India");
+  });
+
+  it("uses a Hindi voice for Bhojpuri and Maithili when they have none", () => {
+    expect(pickVoice(voices, "bho-IN")).toBe("Google हिन्दी");
+    expect(pickVoice(voices, "mai-IN")).toBe("Google हिन्दी");
   });
 
   it("returns null when this device has no voice for the language", () => {

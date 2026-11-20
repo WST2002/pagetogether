@@ -1,5 +1,12 @@
+export const LANG_CODES = [
+  "en", "hi", "bho", "bn", "ta", "as", "brx", "doi", "gu", "kn", "ks", "kok",
+  "mai", "ml", "mni", "mr", "ne", "or", "pa", "sa", "sat", "sd", "te", "ur",
+] as const;
+
+export type LangCode = (typeof LANG_CODES)[number];
+
 export interface Language {
-  code: string;
+  code: LangCode;
   english: string;
   native: string;
   dir: "ltr" | "rtl";
@@ -38,8 +45,10 @@ const REST: Language[] = [
 
 export const LANGUAGES: Language[] = [...FIRST, ...REST];
 
-export type LangCode = string;
+export function isLangCode(value: string): value is LangCode {
+  return (LANG_CODES as readonly string[]).includes(value);
+}
 
-export function languageByCode(code: LangCode): Language {
+export function languageByCode(code: string): Language {
   return LANGUAGES.find((language) => language.code === code) ?? LANGUAGES[0];
 }

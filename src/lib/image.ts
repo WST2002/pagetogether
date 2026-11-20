@@ -2,7 +2,7 @@ export function fitSize(width: number, height: number, maxSide = 1536): { width:
   const longest = Math.max(width, height);
   if (longest <= maxSide) return { width, height };
   const scale = maxSide / longest;
-  return { width: Math.round(width * scale), height: Math.round(height * scale) };
+  return { width: Math.max(1, Math.round(width * scale)), height: Math.max(1, Math.round(height * scale)) };
 }
 
 export async function prepareImage(file: Blob): Promise<{ blob: Blob; base64: string; mimeType: "image/jpeg" }> {
