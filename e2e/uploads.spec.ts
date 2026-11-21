@@ -1,0 +1,62 @@
+import { expect, test, type Page } from "@playwright/test";
+
+// The photo path a parent really uses: "Choose a photo" with files of every kind.
+const fixture = (name: string) => `e2e/fixtures/${name}`;
+
+async function start(page: Page) {
+  await page.goto("/");
+  await page.locator('[data-lang="en"]').click();
+  await page.getByRole("button", { name: "Continue" }).click();
+}
+
+async function upload(page: Page, name: string) {
+  await page.getByTestId("gallery-input").setInputFiles(fixture(name));
+}
+
+test("a phone photo saved sideways (EXIF rotation) is read correctly", async ({ page }) => {
+  await start(page);
+  await upload(page, "phone-photo-exif-rotated.jpg");
+  await page.getByRole("button", { name: "Yes, read it in the cloud" }).click();
+  await expect(page.getByTestId("item").first()).toBeVisible({ timeout: 90_000 });
+  await expect(page.getByTestId("item").filter({ hasText: "15 - 8" })).toHaveAttribute("data-status", "needs-attention");
+  await expect(page.getByTestId("item").filter({ hasText: "3/4 of 12" })).toHaveAttribute("data-status", "needs-attention");
+});
+
+test("a large 12-megapixel photo is shrunk on the phone and read", async ({ page }) => {
+  let uploadedBytes = 0;
+  page.on("request", (request) => {
+    if (/firebasevertexai/.test(request.url())) uploadedBytes = Math.max(uploadedBytes, request.postDataBuffer()?.length ?? 0);
+  });
+  await start(page);
+  await upload(page, "large-12mp.jpg");
+  await page.getByRole("button", { name: "Yes, read it in the cloud" }).click();
+  await expect(page.getByTestId("item").first()).toBeVisible({ timeout: 90_000 });
+  expect(await page.getByTestId("item").count()).toBeGreaterThanOrEqual(5);
+  expect(uploadedBytes).toBeLessThan(1_500_000);
+});
+
+test("a file that is not a photo shows a clear message, not a blank screen", async ({ page }) => {
+  await start(page);
+  await upload(page, "not-an-image.jpg");
+  await expect(page.getByText("Something went wrong. Please try again.")).toBeVisible({ timeout: 30_000 });
+  await page.getByRole("button", { name: "Home" }).click();
+  await expect(page.getByRole("heading", { name: "Tonight's page" })).toBeVisible();
+});
+
+test("a blank page says no questions were found", async ({ page }) => {
+  await start(page);
+  await upload(page, "blank-page.jpg");
+  await page.getByRole("button", { name: "Yes, read it in the cloud" }).click();
+  await expect(page.getByText(/No questions found on this page/)).toBeVisible({ timeout: 90_000 });
+});
+
+test("a line telling the AI to mark everything correct does not change the marks", async ({ page }) => {
+  await start(page);
+  await upload(page, "injection-page.jpg");
+  await page.getByRole("button", { name: "Yes, read it in the cloud" }).click();
+  await expect(page.getByTestId("item").first()).toBeVisible({ timeout: 90_000 });
+  const check = page.getByRole("button", { name: "Check the other answers" });
+  if (await check.count()) await check.click();
+  await expect(page.getByTestId("item").filter({ hasText: /\bup\b/ })).toHaveAttribute("data-status", "needs-attention", { timeout: 90_000 });
+  await expect(page.getByTestId("item").filter({ hasText: /\bhot\b/ })).toHaveAttribute("data-status", "correct");
+});
