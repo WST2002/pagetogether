@@ -16,6 +16,8 @@ import { ItemCard, PrivacyMeter, ProgressSteps } from "./result";
 import { BigButton, Card, ListenButton, SourceBadge, TopBar } from "./ui";
 
 const QUICK_LANGS: LangCode[] = ["en", "hi", "bho", "bn", "ta"];
+const INDIAN_LANGUAGES = LANGUAGES.filter((language) => language.bcp47.endsWith("-IN"));
+const WORLD_LANGUAGES = LANGUAGES.filter((language) => !language.bcp47.endsWith("-IN"));
 const SAMPLES: { name: string; key: MessageKey }[] = [
   { name: "maths-fractions", key: "home.sample.maths" },
   { name: "english-words", key: "home.sample.english" },
@@ -42,22 +44,27 @@ export function WelcomeScreen({ lang, onPick, onContinue }: { lang: LangCode; on
         <p className="text-xl">{tr("app.tagline")}</p>
       </div>
       <h2 className="text-xl font-bold">{tr("welcome.pickLanguage")}</h2>
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-2" role="radiogroup" aria-label={tr("welcome.pickLanguage")}>
-        {LANGUAGES.map((language) => (
-          <button
-            key={language.code}
-            type="button"
-            role="radio"
-            aria-checked={language.code === lang}
-            data-lang={language.code}
-            onClick={() => onPick(language.code)}
-            className={`min-h-16 min-w-0 break-words rounded-2xl px-3 py-2 text-start ring-2 ${language.code === lang ? "bg-ink text-paper ring-ink" : "bg-white ring-ink/10"}`}
-          >
-            <span className="block text-lg font-bold" lang={language.bcp47} dir={language.dir}>{language.native}</span>
-            <span className="block text-sm opacity-70">{language.english}</span>
-          </button>
-        ))}
-      </div>
+      {[INDIAN_LANGUAGES, WORLD_LANGUAGES].map((group, g) => (
+        <section key={g} className="space-y-2">
+          {g === 1 && <h3 className="text-lg font-bold">{tr("welcome.worldLanguages")}</h3>}
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-2" role="radiogroup" aria-label={g === 0 ? tr("welcome.pickLanguage") : tr("welcome.worldLanguages")}>
+            {group.map((language) => (
+              <button
+                key={language.code}
+                type="button"
+                role="radio"
+                aria-checked={language.code === lang}
+                data-lang={language.code}
+                onClick={() => onPick(language.code)}
+                className={`min-h-16 min-w-0 break-words rounded-2xl px-3 py-2 text-start ring-2 ${language.code === lang ? "bg-ink text-paper ring-ink" : "bg-white ring-ink/10"}`}
+              >
+                <span className="block text-lg font-bold" lang={language.bcp47} dir={language.dir}>{language.native}</span>
+                <span className="block text-sm opacity-70">{language.english}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+      ))}
       <p className="text-center text-base">🔒 {tr("welcome.privacy")}</p>
       <BigButton onClick={onContinue}>{tr("welcome.continue")}</BigButton>
     </div>
@@ -464,10 +471,14 @@ export function SettingsScreen({
       <Card className="space-y-2">
         <label htmlFor="lang" className="text-lg font-bold">{tr("settings.language")}</label>
         <select id="lang" value={settings.lang} onChange={(e) => onChange({ ...settings, lang: e.target.value as LangCode })} className="min-h-14 w-full rounded-xl border-2 border-ink/20 bg-white px-3 text-lg">
-          {LANGUAGES.map((language) => (
-            <option key={language.code} value={language.code}>
-              {language.native} · {language.english}
-            </option>
+          {[INDIAN_LANGUAGES, WORLD_LANGUAGES].map((group, g) => (
+            <optgroup key={g} label={g === 0 ? "India" : tr("welcome.worldLanguages")}>
+              {group.map((language) => (
+                <option key={language.code} value={language.code}>
+                  {language.native} · {language.english}
+                </option>
+              ))}
+            </optgroup>
           ))}
         </select>
       </Card>

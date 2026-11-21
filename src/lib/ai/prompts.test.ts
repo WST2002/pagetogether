@@ -67,6 +67,12 @@ describe("buildExplainPrompt", () => {
     expect(buildExplainPrompt(page, "hi")).not.toMatch(/base64|inlineData|image\/jpeg/);
   });
 
+  it("uses everyday things from the parent's own country for languages spoken outside India", () => {
+    const prompt = buildExplainPrompt(page, "fr");
+    expect(prompt).toMatch(/everyday home where French is spoken/);
+    expect(prompt).not.toMatch(/Indian home|rotis/);
+  });
+
   it("asks for plain words and an everyday Indian home example", () => {
     const prompt = buildExplainPrompt(page, "ta");
     expect(prompt).toMatch(/may not read well/i);

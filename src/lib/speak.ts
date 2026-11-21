@@ -5,7 +5,7 @@ export interface VoiceInfo {
   name: string;
 }
 
-const VOICE_FALLBACK: Record<string, string> = { bho: "hi-IN", mai: "hi-IN" };
+const VOICE_FALLBACK: Record<string, string> = { bho: "hi-IN", mai: "hi-IN", prs: "fa-IR", ht: "fr-FR" };
 
 const tag = (lang: string) => lang.toLowerCase().replace(/_/g, "-");
 

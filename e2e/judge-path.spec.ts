@@ -134,3 +134,18 @@ test("settings: language, mode and delete everything", async ({ page }) => {
   await page.getByRole("button", { name: "Yes, delete" }).click();
   await expect(page.getByRole("status")).toHaveText("Everything is deleted.");
 });
+
+test("a parent who reads Arabic gets the whole app right-to-left and the lesson in Arabic", async ({ page }) => {
+  await page.goto("/");
+  await page.locator('[data-lang="ar"]').click();
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await page.locator("main button").last().click();
+  await page.locator('[data-sample="maths-fractions"]').click();
+  await page.locator('[role="dialog"] button').first().click();
+  await expect(page.getByTestId("item").first()).toBeVisible({ timeout: 90_000 });
+  await page.locator("main button", { hasText: "💡" }).click();
+  const explanation = page.getByTestId("explanation");
+  await expect(explanation).toBeVisible({ timeout: 90_000 });
+  await expect(explanation.locator("p").first()).toContainText(/\p{Script=Arabic}/u);
+  await expect(explanation).not.toContainText(/rotis?\b|₹/i);
+});

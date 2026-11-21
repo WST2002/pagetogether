@@ -4,18 +4,19 @@ import { makeTranslator } from "./t";
 import { pickVoice } from "../lib/speak";
 
 describe("LANGUAGES", () => {
-  it("has English, the 22 scheduled languages and Bhojpuri", () => {
-    expect(LANGUAGES).toHaveLength(24);
+  it("has English, the 22 scheduled languages, Bhojpuri and 10 languages of the countries with the lowest adult literacy", () => {
+    expect(LANGUAGES).toHaveLength(34);
+    expect(LANGUAGES.slice(24).map((l) => l.code)).toEqual(["fr", "ar", "pt", "es", "ps", "prs", "am", "so", "ha", "ht"]);
     expect(LANGUAGES.slice(0, 5).map((l) => l.code)).toEqual(["en", "hi", "bho", "bn", "ta"]);
   });
 
-  it("marks Urdu, Kashmiri and Sindhi as right-to-left", () => {
+  it("marks Urdu, Kashmiri, Sindhi, Arabic, Pashto and Dari as right-to-left", () => {
     const rtl = LANGUAGES.filter((l) => l.dir === "rtl").map((l) => l.code).sort();
-    expect(rtl).toEqual(["ks", "sd", "ur"]);
+    expect(rtl).toEqual(["ar", "ks", "prs", "ps", "sd", "ur"]);
   });
 
   it("has unique codes and a native name for every language", () => {
-    expect(new Set(LANGUAGES.map((l) => l.code)).size).toBe(24);
+    expect(new Set(LANGUAGES.map((l) => l.code)).size).toBe(34);
     expect(LANGUAGES.every((l) => l.native.length > 0 && l.english.length > 0)).toBe(true);
   });
 

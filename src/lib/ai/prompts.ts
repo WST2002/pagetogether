@@ -6,7 +6,8 @@ const SCRIPTS: Partial<Record<LangCode, string>> = {
   brx: "Devanagari", doi: "Devanagari", kok: "Devanagari", bn: "Bengali", as: "Assamese (Bengali-Assamese)",
   ta: "Tamil", te: "Telugu", kn: "Kannada", ml: "Malayalam", gu: "Gujarati", pa: "Gurmukhi", or: "Odia",
   mni: "Meitei Mayek", sat: "Ol Chiki", ur: "Perso-Arabic (Urdu)", ks: "Perso-Arabic (Kashmiri)", sd: "Perso-Arabic (Sindhi)",
-  en: "Latin",
+  en: "Latin", fr: "Latin", pt: "Latin", es: "Latin", so: "Latin", ha: "Latin", ht: "Latin",
+  ar: "Arabic", ps: "Pashto (Arabic)", prs: "Dari Persian (Arabic)", am: "Ge'ez (Ethiopic)",
 };
 
 function languageLine(lang: LangCode): string {
@@ -55,6 +56,14 @@ export interface Explanation {
   teacherNoteMeaning: string;
 }
 
+// Examples come from the parent's own home: an Indian kitchen for Indian languages, a home where the language is spoken otherwise.
+function homeFor(lang: LangCode): string {
+  const language = languageByCode(lang);
+  return language.bcp47.endsWith("-IN")
+    ? "an everyday Indian home (rotis, mangoes, coins, laddoos, a market trip)"
+    : `an everyday home where ${language.english} is spoken (local food, fruit, coins, a market trip)`;
+}
+
 export function buildExplainPrompt(page: PageResult, lang: LangCode): string {
   return `You help a parent who may not read well, or who studied in a different way, understand their child's homework page.
 Write everything in ${languageLine(lang)}. Use short, plain sentences a parent can read aloud. No jargon, no English terms unless the page uses them.
@@ -62,7 +71,7 @@ Write everything in ${languageLine(lang)}. Use short, plain sentences a parent c
 From the page data below:
 - summary: what the child practised today, in 1-2 sentences.
 - method: how the school teaches this topic today, step by step, in at most 4 short sentences.
-- everydayExample: the same idea shown with things from an everyday Indian home (rotis, mangoes, coins, laddoos, a market trip).
+- everydayExample: the same idea shown with things from ${homeFor(lang)}.
 - questions: exactly 3 easy questions the parent can ask the child out loud to check understanding, each with its short answer so the parent can tell if the child is right. Do not reuse the page's own questions.
 - teacherNoteMeaning: what the teacher's note means and what the parent can do tonight; if there is no note, say so kindly.
 Items with status "needs-attention" were checked and are wrong (expected shows the right answer); "please-check" items were not checked. Never call the child careless or weak.

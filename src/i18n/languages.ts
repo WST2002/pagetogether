@@ -1,6 +1,7 @@
 export const LANG_CODES = [
   "en", "hi", "bho", "bn", "ta", "as", "brx", "doi", "gu", "kn", "ks", "kok",
   "mai", "ml", "mni", "mr", "ne", "or", "pa", "sa", "sat", "sd", "te", "ur",
+  "fr", "ar", "pt", "es", "ps", "prs", "am", "so", "ha", "ht",
 ] as const;
 
 export type LangCode = (typeof LANG_CODES)[number];
@@ -43,7 +44,24 @@ const REST: Language[] = [
   { code: "ur", english: "Urdu", native: "اردو", dir: "rtl", bcp47: "ur-IN" },
 ];
 
-export const LANGUAGES: Language[] = [...FIRST, ...REST];
+// Official languages of the countries where most adults cannot read (UNESCO data, adult literacy under 65%):
+// French (Chad, Niger, Mali, Guinea, Burkina Faso, Benin...), Arabic (Chad, Sudan, Somalia, Mauritania), Portuguese
+// (Mozambique, Guinea-Bissau), Pashto and Dari (Afghanistan), Amharic (Ethiopia), Somali, Hausa (Niger, Nigeria),
+// Haitian Creole; Spanish for the largest group of immigrant parents with limited English.
+const WORLD: Language[] = [
+  { code: "fr", english: "French", native: "Français", dir: "ltr", bcp47: "fr-FR" },
+  { code: "ar", english: "Arabic", native: "العربية", dir: "rtl", bcp47: "ar" },
+  { code: "pt", english: "Portuguese", native: "Português", dir: "ltr", bcp47: "pt-PT" },
+  { code: "es", english: "Spanish", native: "Español", dir: "ltr", bcp47: "es-US" },
+  { code: "ps", english: "Pashto", native: "پښتو", dir: "rtl", bcp47: "ps-AF" },
+  { code: "prs", english: "Dari", native: "دری", dir: "rtl", bcp47: "prs-AF" },
+  { code: "am", english: "Amharic", native: "አማርኛ", dir: "ltr", bcp47: "am-ET" },
+  { code: "so", english: "Somali", native: "Soomaali", dir: "ltr", bcp47: "so-SO" },
+  { code: "ha", english: "Hausa", native: "Hausa", dir: "ltr", bcp47: "ha-NG" },
+  { code: "ht", english: "Haitian Creole", native: "Kreyòl ayisyen", dir: "ltr", bcp47: "ht-HT" },
+];
+
+export const LANGUAGES: Language[] = [...FIRST, ...REST, ...WORLD];
 
 export function isLangCode(value: string): value is LangCode {
   return (LANG_CODES as readonly string[]).includes(value);
