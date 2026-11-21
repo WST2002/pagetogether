@@ -2,6 +2,8 @@
 import { useEffect, useState } from "react";
 import type { ObjectStoryScene } from "@/lib/objectStory";
 import { useI18n } from "./i18n";
+import { Icon } from "./icons";
+import { Thing } from "./things";
 import { ListenButton } from "./ui";
 
 const MAX_DRAWN = 24;
@@ -20,7 +22,7 @@ function Objects({ scene, step }: { scene: ObjectStoryScene; step: number }) {
             className={`flex min-w-16 flex-wrap justify-center gap-1 rounded-full border-4 p-3 transition ${step === 2 && p < takenPlates ? "border-saffron bg-saffron/10" : "border-ink/15 bg-white"}`}
           >
             {Array.from({ length: step === 0 ? first : perPlate }, (_, r) => (
-              <span key={r} className="text-3xl">🫓</span>
+              <Thing key={r} kind="roti" />
             ))}
           </div>
         ))}
@@ -34,7 +36,7 @@ function Objects({ scene, step }: { scene: ObjectStoryScene; step: number }) {
         {Array.from({ length: first }, (_, r) => (
           <div key={r} className="flex gap-1">
             {Array.from({ length: each }, (_, c) => (
-              <span key={c} className="text-2xl">🟠</span>
+              <Thing key={c} kind="laddoo" className="size-7" />
             ))}
           </div>
         ))}
@@ -42,17 +44,23 @@ function Objects({ scene, step }: { scene: ObjectStoryScene; step: number }) {
     );
   }
   if (scene.kind === "place-value") {
-    const groups: [number, string][] = [
-      [first, "💵 100"],
-      [second, "💵 10"],
-      [third, "🪙 1"],
+    const groups: [number, "note100" | "note10" | "coin"][] = [
+      [first, "note100"],
+      [second, "note10"],
+      [third, "coin"],
     ];
     return (
       <div className="grid grid-cols-3 gap-2 text-center" aria-hidden>
-        {groups.map(([count, label], g) => (
-          <div key={g} className={`rounded-2xl bg-white p-2 ${g <= step ? "pop-in" : "invisible"}`}>
-            <div className="text-sm font-bold">{label}</div>
-            <div className="text-2xl">{"▮".repeat(Math.min(count, 9)) || "–"}</div>
+        {groups.map(([count, kind], g) => (
+          <div
+            key={g}
+            className={`flex min-h-24 flex-wrap content-start justify-center gap-1 rounded-2xl bg-white p-2 ${g <= step ? "pop-in" : "invisible"}`}
+          >
+            {count === 0 ? (
+              <span className="self-center text-2xl font-bold text-ink/40">0</span>
+            ) : (
+              Array.from({ length: Math.min(count, 9) }, (_, i) => <Thing key={i} kind={kind} className="size-7" />)
+            )}
           </div>
         ))}
       </div>
@@ -64,8 +72,8 @@ function Objects({ scene, step }: { scene: ObjectStoryScene; step: number }) {
   return (
     <div className="flex flex-wrap justify-center gap-1" aria-hidden>
       {Array.from({ length: Math.min(shown, MAX_DRAWN) }, (_, i) => (
-        <span key={i} className={`text-3xl transition ${i >= shown - crossed ? "opacity-25 grayscale" : ""} ${scene.kind === "add" && step >= 1 && i >= first ? "pop-in" : ""}`}>
-          🥭
+        <span key={i} className={scene.kind === "add" && step >= 1 && i >= first ? "pop-in" : ""}>
+          <Thing kind="mango" faded={i >= shown - crossed} />
         </span>
       ))}
     </div>
@@ -83,7 +91,9 @@ export function ObjectStory({ scene, question }: { scene: ObjectStoryScene; ques
   const lines = scene.steps.map((s) => tr(s.key, s.vars));
   return (
     <div data-testid="object-story" data-kind={scene.kind} className="space-y-4 rounded-3xl bg-saffron/10 p-4">
-      <p className="text-center text-xl font-bold" dir="ltr">{question}</p>
+      <p className="text-center text-xl font-bold" dir="ltr">
+        {question}
+      </p>
       <Objects scene={scene} step={step} />
       <ol className="space-y-1">
         {lines.slice(0, step + 1).map((line, i) => (
@@ -94,8 +104,13 @@ export function ObjectStory({ scene, question }: { scene: ObjectStoryScene; ques
       </ol>
       <div className="flex flex-wrap gap-2">
         <ListenButton text={lines.join(". ")} />
-        <button type="button" className="min-h-12 rounded-full px-4 font-semibold underline underline-offset-4" onClick={() => setStep(0)}>
-          ↺ {tr("story.replay")}
+        <button
+          type="button"
+          className="inline-flex min-h-12 items-center gap-2 rounded-full px-4 font-semibold underline underline-offset-4"
+          onClick={() => setStep(0)}
+        >
+          <Icon name="replay" className="size-5" />
+          {tr("story.replay")}
         </button>
       </div>
     </div>

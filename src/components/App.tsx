@@ -402,7 +402,7 @@ export default function App() {
 
   return (
     <I18nProvider lang={settings.lang} voiceRate={settings.voiceRate}>
-      <main className="mx-auto min-h-dvh w-full max-w-xl px-4 pb-16 pt-4" inert={consent !== null}>
+      <main className="mx-auto min-h-dvh w-full max-w-xl px-4 pb-16 pt-4 md:max-w-3xl md:px-6 lg:max-w-6xl lg:px-10 lg:pt-8" inert={consent !== null}>
         {view}
       </main>
       {consent && (
