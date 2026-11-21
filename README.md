@@ -2,7 +2,7 @@
 
 **Photograph your child's homework page. It is read on your phone, checked, and explained in your own language.**
 
-Live app: **https://pagetogether-71998.web.app** · Works on any phone or laptop browser · 24 languages
+Live app: **https://pagetogether-71998.web.app** · Works on any phone or laptop browser · 34 languages
 
 ## Why I built this
 
@@ -20,7 +20,7 @@ So I built **PageTogether**. A parent takes a photo of the notebook, and the app
 
 - **Reads the page:** every question, the child's answer exactly as written, the teacher's note in red ink, and the homework due date.
 - **Checks the answers:** arithmetic is checked by exact code (fractions, decimals, remainders, Indian digit scripts, lakh commas). Open answers (spellings, opposites, matras) are judged in the cloud only when the parent taps "Check the other answers". The parent can fix any misread question or answer and the check runs again.
-- **Explains the lesson** in the parent's language: what was learned today, how school teaches it now, the same idea with things at home (rotis, mangoes, laddoos, rupee notes), and what the teacher's note means. Every card can be read aloud.
+- **Explains the lesson** in the parent's language (34 languages): what was learned today, how school teaches it now, the same idea with things at home (rotis, mangoes, laddoos, rupee notes), and what the teacher's note means. Every card can be read aloud.
 - **Shows the maths with real things:** "3/4 of 12" becomes 12 rotis shared on 4 plates, 3 plates taken.
 - **Ask your child:** three easy questions with their answers, so a parent who reads little can still check understanding.
 - **Write to the teacher:** the parent writes in their own language; a short, polite English note is ready to copy or send on WhatsApp.
@@ -33,7 +33,7 @@ So I built **PageTogether**. A parent takes a photo of the notebook, and the app
 | Reading the photo | **On the device** (Gemini Nano through Firebase AI Logic, `ONLY_ON_DEVICE`) | A child's notebook is private. When the phone can read it, the photo never leaves the phone. |
 | Reading the photo when the device cannot | **Cloud** (`ONLY_IN_CLOUD`), only after the parent agrees | The consent sheet says it plainly: the photo is sent once and not saved. Saying no sends nothing. |
 | Right or wrong for arithmetic | **Code** on the device | Exact and repeatable. No model guesses a mark. |
-| Judging open answers, explaining | **Cloud** (Gemini through Firebase AI Logic), text only | Explanations in 24 Indian languages need the larger model. Only the words of the page are sent, never the photo. |
+| Judging open answers, explaining | **Cloud** (Gemini through Firebase AI Logic), text only | Explanations in 34 languages need the larger model. Only the words of the page are sent, never the photo. |
 | Note to the teacher | **Cloud** when online; **on the device** (`ONLY_ON_DEVICE`) when offline, for words typed in Roman letters | Online, the larger model gives the best wording. With no network, Gemini Nano still writes the note on the phone, and the app says so. |
 
 Every result shows where it came from, using the SDK's real `inferenceSource`: "Page read on this phone" or "Page read in the cloud". A privacy card counts exactly what was sent: "Photo: stayed on this phone · Sent to the cloud: 312 letters of text".
@@ -53,7 +53,11 @@ Why not `PREFER_ON_DEVICE` for the photo: when the device model is missing, it f
 
 ## Languages
 
-English, Hindi, Bhojpuri, Bengali, Tamil, Assamese, Bodo, Dogri, Gujarati, Kannada, Kashmiri, Konkani, Maithili, Malayalam, Manipuri, Marathi, Nepali, Odia, Punjabi, Sanskrit, Santali, Sindhi, Telugu, Urdu. Urdu, Kashmiri and Sindhi switch the whole app to right-to-left.
+**India (24):** English, Hindi, Bhojpuri, Bengali, Tamil, Assamese, Bodo, Dogri, Gujarati, Kannada, Kashmiri, Konkani, Maithili, Malayalam, Manipuri, Marathi, Nepali, Odia, Punjabi, Sanskrit, Santali, Sindhi, Telugu, Urdu.
+
+**Where most adults cannot read (10):** the official languages of the countries with the lowest adult literacy in UNESCO data: French (Chad, Niger, Mali, Guinea, Burkina Faso, Benin), Arabic (Chad, Sudan, Somalia, Mauritania), Portuguese (Mozambique, Guinea-Bissau), Pashto and Dari (Afghanistan), Amharic (Ethiopia), Somali, Hausa (Niger, Nigeria) and Haitian Creole, plus Spanish for immigrant parents with limited English. Examples in the explanation come from a home where the language is spoken.
+
+Urdu, Kashmiri, Sindhi, Arabic, Pashto and Dari switch the whole app to right-to-left.
 
 ## Try it (about 2 minutes)
 
