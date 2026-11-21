@@ -281,11 +281,15 @@ export default function App() {
     }
   };
 
+  // After a reload the page and photo are gone from memory, but history still has those screens: show home instead of a blank page.
+  const missing = (["result", "explain", "ask"].includes(screen) && !session) || (screen === "reading" && !reading);
+  const shown: Screen = missing ? "home" : screen;
+
   if (!ready) return <main className="min-h-dvh" />;
 
   const back = () => history.back();
   const view = (() => {
-    switch (screen) {
+    switch (shown) {
       case "welcome":
         return (
           <WelcomeScreen

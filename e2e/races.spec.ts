@@ -81,3 +81,16 @@ test("saving an item without changing it keeps it exactly as it was", async ({ p
   await expect(page.getByTestId("item").filter({ hasText: "15 - 8" })).toHaveAttribute("data-status", "needs-attention");
   await expect(page.getByText("You corrected this")).toHaveCount(0);
 });
+
+test("after a reload, going back never shows a blank screen", async ({ page }) => {
+  await start(page);
+  await readSample(page, "maths-fractions");
+  await page.getByRole("button", { name: /Explain this to me/ }).click();
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Tonight's page" })).toBeVisible();
+  await page.goBack();
+  await expect(page.locator("main")).not.toBeEmpty();
+  await expect(page.getByRole("heading").first()).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole("heading").first()).toBeVisible();
+});
