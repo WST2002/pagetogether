@@ -5,28 +5,36 @@ import type { InferenceSourceLabel } from "@/lib/ai/models";
 import type { ItemStatus } from "@/lib/pageResult";
 import { speak, stopSpeaking } from "@/lib/speak";
 import { useI18n } from "./i18n";
+import { Icon, type IconName } from "./icons";
 
-type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "secondary" | "quiet" | "danger"; ref?: React.Ref<HTMLButtonElement> };
+type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
+  variant?: "primary" | "secondary" | "quiet" | "danger";
+  icon?: IconName;
+  ref?: React.Ref<HTMLButtonElement>;
+};
 
 const VARIANTS = {
-  primary: "bg-ink text-paper hover:bg-ink/90",
-  secondary: "bg-white text-ink border-2 border-ink/20 hover:border-ink/40",
+  primary: "bg-ink text-paper shadow-md shadow-ink/20 hover:bg-ink/90",
+  secondary: "bg-white text-ink ring-1 ring-ink/15 shadow-sm hover:ring-ink/35",
   quiet: "bg-transparent text-ink underline underline-offset-4 min-h-12",
   danger: "bg-alert text-white hover:bg-alert/90",
 };
 
-export function BigButton({ variant = "primary", className = "", ...props }: ButtonProps) {
+export function BigButton({ variant = "primary", icon, className = "", children, ...props }: ButtonProps) {
   return (
     <button
       type="button"
       {...props}
-      className={`min-h-14 w-full break-words rounded-2xl px-5 py-3 text-lg font-semibold transition disabled:opacity-50 focus-visible:outline-4 focus-visible:outline-saffron ${VARIANTS[variant]} ${className}`}
-    />
+      className={`inline-flex min-h-14 w-full items-center justify-center gap-3 break-words rounded-2xl px-5 py-3 text-lg font-semibold transition active:scale-[0.99] disabled:opacity-50 focus-visible:outline-4 focus-visible:outline-saffron ${VARIANTS[variant]} ${className}`}
+    >
+      {icon && <Icon name={icon} />}
+      <span className="min-w-0">{children}</span>
+    </button>
   );
 }
 
 export function Card({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  return <section className={`rounded-3xl bg-white p-5 shadow-sm ring-1 ring-ink/10 ${className}`}>{children}</section>;
+  return <section className={`rounded-3xl bg-white p-5 shadow-[0_1px_2px_rgba(30,42,90,0.06),0_8px_24px_-12px_rgba(30,42,90,0.18)] ring-1 ring-ink/10 ${className}`}>{children}</section>;
 }
 
 export function SourceBadge({ source, kind = "read" }: { source: InferenceSourceLabel; kind?: "read" | "explain" | "note" }) {
@@ -40,16 +48,16 @@ export function SourceBadge({ source, kind = "read" }: { source: InferenceSource
       data-source={source}
       className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-sm font-semibold ${onDevice ? "bg-good/10 text-good" : "bg-sky-100 text-sky-800"}`}
     >
-      <span aria-hidden>{onDevice ? "📱" : "☁️"}</span>
+      <Icon name={onDevice ? "phone" : "cloud"} className="size-4" />
       {text}
     </span>
   );
 }
 
-const STATUS_STYLE: Record<ItemStatus, { icon: string; className: string }> = {
-  correct: { icon: "✓", className: "bg-good text-white" },
-  "needs-attention": { icon: "!", className: "bg-warn text-white" },
-  "please-check": { icon: "?", className: "bg-slate-400 text-white" },
+const STATUS_STYLE: Record<ItemStatus, { icon: IconName; className: string }> = {
+  correct: { icon: "check", className: "bg-good text-white" },
+  "needs-attention": { icon: "alert", className: "bg-warn text-white" },
+  "please-check": { icon: "question", className: "bg-slate-500 text-white" },
 };
 
 export function StatusIcon({ status }: { status: ItemStatus }) {
@@ -59,9 +67,9 @@ export function StatusIcon({ status }: { status: ItemStatus }) {
     <span
       role="img"
       aria-label={tr(`result.status.${status}`)}
-      className={`grid size-10 shrink-0 place-items-center rounded-full text-xl font-bold ${style.className}`}
+      className={`grid size-10 shrink-0 place-items-center rounded-full ${style.className}`}
     >
-      {style.icon}
+      <Icon name={style.icon} className="size-6 stroke-[3]" />
     </span>
   );
 }
@@ -86,7 +94,7 @@ export function ListenButton({ text, lang }: { text: string; lang?: LangCode }) 
         setState(result === "no-voice" ? "none" : "idle");
       }}
     >
-      <span aria-hidden>{state === "speaking" ? "⏹" : "🔊"}</span>
+      <Icon name={state === "speaking" ? "stop" : "speaker"} className="size-5" />
       {state === "speaking" ? tr("voice.stop") : tr("voice.listen")}
     </button>
   );
@@ -97,8 +105,8 @@ export function TopBar({ title, onBack }: { title: string; onBack?: () => void }
   return (
     <header className="flex items-center gap-3 py-2">
       {onBack && (
-        <button type="button" onClick={onBack} className="grid size-12 place-items-center rounded-full bg-white text-2xl ring-1 ring-ink/10" aria-label={tr("nav.back")}>
-          <span aria-hidden className="rtl:rotate-180">←</span>
+        <button type="button" onClick={onBack} className="grid size-12 shrink-0 place-items-center rounded-full bg-white shadow-sm ring-1 ring-ink/10" aria-label={tr("nav.back")}>
+          <Icon name="back" className="size-6 rtl:rotate-180" />
         </button>
       )}
       <h1 className="text-2xl font-bold text-ink">{title}</h1>

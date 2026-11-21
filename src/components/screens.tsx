@@ -11,6 +11,7 @@ import { langForScript } from "@/lib/speak";
 import { clearLocalData, type SavedPage, type Settings } from "@/lib/store";
 import type { ReadingState, Session } from "./App";
 import { useI18n } from "./i18n";
+import { Icon } from "./icons";
 import { ObjectStory } from "./ObjectStory";
 import { ItemCard, PrivacyMeter, ProgressSteps } from "./result";
 import { BigButton, Card, ListenButton, SourceBadge, TopBar } from "./ui";
@@ -39,7 +40,8 @@ export function WelcomeScreen({ lang, onPick, onContinue }: { lang: LangCode; on
   return (
     <div className="space-y-6">
       <div className="space-y-2 pt-6 text-center">
-        <p className="text-5xl" aria-hidden>📖</p>
+        {/* eslint-disable-next-line @next/next/no-img-element -- static app icon */}
+        <img src="/icons/icon-192.png" alt="" width={72} height={72} className="mx-auto rounded-2xl shadow-md" />
         <h1 className="text-3xl font-bold">{tr("app.name")}</h1>
         <p className="text-xl">{tr("app.tagline")}</p>
       </div>
@@ -65,7 +67,10 @@ export function WelcomeScreen({ lang, onPick, onContinue }: { lang: LangCode; on
           </div>
         </section>
       ))}
-      <p className="text-center text-base">🔒 {tr("welcome.privacy")}</p>
+      <p className="flex items-center justify-center gap-2 text-center text-base">
+        <Icon name="lock" className="size-5 text-good" />
+        {tr("welcome.privacy")}
+      </p>
       <BigButton onClick={onContinue}>{tr("welcome.continue")}</BigButton>
     </div>
   );
@@ -96,29 +101,44 @@ export function HomeScreen({
   };
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between pt-2">
-        <div>
-          <p className="text-base font-semibold text-warn">{tr("app.name")}</p>
-          <h1 className="text-3xl font-bold">{tr("home.title")}</h1>
+      <div className="flex items-center justify-between gap-3 pt-2">
+        <div className="flex min-w-0 items-center gap-3">
+          {/* eslint-disable-next-line @next/next/no-img-element -- static app icon */}
+          <img src="/icons/icon-192.png" alt="" width={48} height={48} className="size-12 shrink-0 rounded-xl shadow-sm" />
+          <div className="min-w-0">
+            <p className="text-base font-semibold text-warn">{tr("app.name")}</p>
+            <h1 className="text-2xl font-bold leading-tight">{tr("home.title")}</h1>
+          </div>
         </div>
-        <button type="button" onClick={onSettings} aria-label={tr("home.settings")} className="grid size-14 place-items-center rounded-full bg-white text-2xl ring-1 ring-ink/10">
-          <span aria-hidden>⚙️</span>
+        <button type="button" onClick={onSettings} aria-label={tr("home.settings")} className="grid size-14 shrink-0 place-items-center rounded-full bg-white shadow-sm ring-1 ring-ink/10">
+          <Icon name="settings" />
         </button>
       </div>
       <input ref={camera} type="file" accept="image/*" capture="environment" className="hidden" onChange={pick} data-testid="camera-input" />
       <input ref={gallery} type="file" accept="image/*" className="hidden" onChange={pick} data-testid="gallery-input" />
       <div className="space-y-3">
-        <BigButton onClick={() => camera.current?.click()} className="min-h-20 text-xl">📷 {tr("home.takePhoto")}</BigButton>
-        <BigButton variant="secondary" onClick={() => gallery.current?.click()}>🖼️ {tr("home.choosePhoto")}</BigButton>
+        <BigButton icon="camera" onClick={() => camera.current?.click()} className="min-h-20 text-xl">{tr("home.takePhoto")}</BigButton>
+        <BigButton icon="image" variant="secondary" onClick={() => gallery.current?.click()}>{tr("home.choosePhoto")}</BigButton>
       </div>
-      <p className="text-base text-ink/80">🔒 {tr("home.privacy")}</p>
+      <p className="flex items-start gap-2 text-base text-ink/80">
+        <Icon name="lock" className="mt-0.5 size-5 text-good" />
+        {tr("home.privacy")}
+      </p>
       <Card className="space-y-3">
         <h2 className="text-xl font-bold">{tr("home.trySample")}</h2>
         <div className="grid gap-2">
           {SAMPLES.map((sample) => (
-            <BigButton key={sample.name} variant="secondary" data-sample={sample.name} onClick={() => onSample(sample.name)}>
-              {tr(sample.key)}
-            </BigButton>
+            <button
+              key={sample.name}
+              type="button"
+              data-sample={sample.name}
+              onClick={() => onSample(sample.name)}
+              className="flex min-h-16 w-full items-center gap-4 rounded-2xl bg-paper p-2 text-start ring-1 ring-ink/10 transition hover:ring-ink/30 focus-visible:outline-4 focus-visible:outline-saffron"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element -- small preview of the bundled sample page */}
+              <img src={`/demo/${sample.name}.jpg`} alt="" width={48} height={60} className="h-15 w-12 shrink-0 rounded-lg object-cover shadow-sm" />
+              <span className="min-w-0 text-lg font-semibold">{tr(sample.key)}</span>
+            </button>
           ))}
         </div>
       </Card>
@@ -212,9 +232,23 @@ export function ResultScreen({
       <div className="flex flex-wrap items-center gap-2">
         <SourceBadge source={session.source} />
       </div>
-      <p className="text-lg font-semibold" data-testid="counts">
+      <p className="sr-only" data-testid="counts">
         {tr("result.counts", { correct: count("correct"), wrong: count("needs-attention"), check: count("please-check") })}
       </p>
+      <div className="grid grid-cols-3 gap-2" aria-hidden>
+        {(
+          [
+            ["correct", "bg-good/10 text-good"],
+            ["needs-attention", "bg-warn/10 text-warn"],
+            ["please-check", "bg-slate-500/10 text-slate-700"],
+          ] as const
+        ).map(([status, style]) => (
+          <div key={status} className={`rounded-2xl px-2 py-3 text-center ${style}`}>
+            <div className="text-3xl font-bold leading-none">{count(status)}</div>
+            <div className="mt-1 text-sm font-semibold">{tr(`result.status.${status}`)}</div>
+          </div>
+        ))}
+      </div>
       <ul className="space-y-3">
         {page.items.map((item, index) => (
           <ItemCard key={`${session.id}-${index}-${item.question}-${item.childAnswer}`} item={item} index={index} onFix={(answer, question) => onFix(index, answer, question)} />
@@ -243,9 +277,9 @@ export function ResultScreen({
       </Card>
       {session.photoUrl && <PrivacyMeter photoSent={session.photoSent} textChars={session.textChars} />}
       <div className="grid gap-3">
-        <BigButton onClick={onExplain}>💡 {tr("result.explain")}</BigButton>
-        <BigButton variant="secondary" onClick={onAsk}>🗣️ {tr("result.ask")}</BigButton>
-        <BigButton variant="secondary" onClick={onTeacher}>✉️ {tr("result.teacher")}</BigButton>
+        <BigButton icon="lightbulb" data-action="explain" onClick={onExplain}>{tr("result.explain")}</BigButton>
+        <BigButton icon="chat" data-action="ask" variant="secondary" onClick={onAsk}>{tr("result.ask")}</BigButton>
+        <BigButton icon="mail" data-action="teacher" variant="secondary" onClick={onTeacher}>{tr("result.teacher")}</BigButton>
         <BigButton variant="quiet" onClick={onNewPage}>{tr("result.newPage")}</BigButton>
       </div>
     </div>
@@ -371,7 +405,7 @@ export function AskScreen({ session, busy, notice, onLoad, onBack }: { session: 
       )}
       {done && (
         <Card className="space-y-3 text-center">
-          <p className="text-5xl" aria-hidden>🌟</p>
+          <Icon name="star" className="mx-auto size-14 text-saffron" />
           <p className="text-2xl font-bold" data-testid="ask-done">{tr("ask.done", { n: right })}</p>
           <p className="text-lg">{tr("ask.doneHint")}</p>
           <BigButton onClick={onBack}>{tr("nav.back")}</BigButton>

@@ -143,7 +143,7 @@ test("a parent who reads Arabic gets the whole app right-to-left and the lesson 
   await page.locator('[data-sample="maths-fractions"]').click();
   await page.locator('[role="dialog"] button').first().click();
   await expect(page.getByTestId("item").first()).toBeVisible({ timeout: 90_000 });
-  await page.locator("main button", { hasText: "💡" }).click();
+  await page.locator("[data-action=explain]").click();
   const explanation = page.getByTestId("explanation");
   await expect(explanation).toBeVisible({ timeout: 90_000 });
   await expect(explanation.locator("p").first()).toContainText(/\p{Script=Arabic}/u);

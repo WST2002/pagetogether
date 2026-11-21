@@ -23,11 +23,11 @@ async function walk(page: Page) {
   await page.getByTestId("item").nth(1).locator("button").click();
   await noSidewaysScroll(page, "edit form");
   await page.getByTestId("item").nth(1).locator("form button").last().click();
-  await page.locator("main button", { hasText: "💡" }).click();
+  await page.locator("[data-action=explain]").click();
   await expect(page.getByTestId("explanation")).toBeVisible({ timeout: 90_000 });
   await noSidewaysScroll(page, "explain");
   await page.goBack();
-  await page.locator("main button", { hasText: "✉️" }).click();
+  await page.locator("[data-action=teacher]").click();
   await noSidewaysScroll(page, "teacher");
 }
 

@@ -2,14 +2,15 @@
 import { useEffect, useRef, useState } from "react";
 import type { PageItem } from "@/lib/pageResult";
 import { useI18n } from "./i18n";
+import { Icon } from "./icons";
 import { BigButton, Card, StatusIcon } from "./ui";
 
 export function PrivacyMeter({ photoSent, textChars }: { photoSent: boolean; textChars: number }) {
   const { tr } = useI18n();
   return (
     <div data-testid="privacy-meter" className="space-y-1 rounded-2xl bg-good/5 p-4 text-base ring-1 ring-good/20">
-      <p className="font-semibold">
-        <span aria-hidden>{photoSent ? "☁️ " : "🔒 "}</span>
+      <p className="flex items-center gap-2 font-semibold">
+        <Icon name={photoSent ? "cloud" : "lock"} className="size-5 text-good" />
         {photoSent ? tr("privacy.photoSent") : tr("privacy.photoStayed")}
       </p>
       {textChars > 0 ? (
@@ -30,8 +31,8 @@ export function ItemCard({ item, index, onFix }: { item: PageItem; index: number
     <li data-testid="item" data-status={item.status} className="pop-in rounded-2xl bg-white p-4 ring-1 ring-ink/10" style={{ animationDelay: `${index * 120}ms` }}>
       <div className="flex flex-wrap items-start gap-3">
         <StatusIcon status={item.status} />
-        <div className="min-w-0 flex-1 basis-[10rem] space-y-1">
-          <p className="break-words text-lg font-semibold" dir="auto">{item.question}</p>
+        <div className="min-w-0 flex-1 basis-[8rem] space-y-1">
+          <p className="break-words text-lg font-semibold" dir="auto">{item.question.replace(/\s*=\s*[_?.\s]*$/, "")}</p>
           <p className="text-base" dir="auto">{tr("result.childWrote", { answer: item.childAnswer || tr("result.blank") })}</p>
           <p className="text-sm font-semibold uppercase tracking-wide text-ink/70">{tr(`result.status.${item.status}`)}</p>
           {item.status === "needs-attention" && item.expected && (
@@ -63,7 +64,7 @@ export function ItemCard({ item, index, onFix }: { item: PageItem; index: number
             <span className="text-base font-semibold">{tr("result.editAnswer")}</span>
             <input value={answer} onChange={(e) => setAnswer(e.target.value)} dir="auto" className="mt-1 w-full rounded-xl border-2 border-ink/20 p-3 text-lg" autoFocus />
           </label>
-          <div className="flex gap-2">
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-2">
             <BigButton type="submit">{tr("result.save")}</BigButton>
             <BigButton
               variant="secondary"
