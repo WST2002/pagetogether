@@ -23,6 +23,44 @@ body {
   overflow-wrap: anywhere;
 }
 
+/* Soft colour light behind the frosted cards (saffron, indigo, green), on a fixed layer so it never seams when scrolling. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(60rem 40rem at -10% -10%, rgb(232 137 43 / 0.16), transparent 60%),
+    radial-gradient(50rem 40rem at 110% 0%, rgb(30 42 90 / 0.12), transparent 60%),
+    radial-gradient(45rem 35rem at 50% 115%, rgb(31 122 70 / 0.1), transparent 60%);
+}
+
+/* Frosted glass surface for cards and controls. */
+.glass {
+  background: rgb(255 255 255 / 0.72);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(18px) saturate(150%);
+  border: 1px solid rgb(255 255 255 / 0.75);
+  box-shadow:
+    0 1px 2px rgb(30 42 90 / 0.06),
+    0 12px 32px -16px rgb(30 42 90 / 0.28);
+}
+
+@keyframes screen-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+.screen-in {
+  animation: screen-in 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@media (hover: hover) {
+  .lift { transition: transform 0.18s ease, box-shadow 0.18s ease; }
+  .lift:hover { transform: translateY(-2px); box-shadow: 0 16px 32px -18px rgb(30 42 90 / 0.4); }
+}
+
 @keyframes scan {
   0% { top: 0%; }
   50% { top: calc(100% - 4px); }
@@ -43,5 +81,6 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .scan-line, .pop-in { animation: none; }
+  .scan-line, .pop-in, .screen-in { animation: none; }
+  .lift, .lift:hover { transition: none; transform: none; }
 }

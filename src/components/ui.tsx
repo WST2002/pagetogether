@@ -14,8 +14,8 @@ type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
 };
 
 const VARIANTS = {
-  primary: "bg-ink text-paper shadow-md shadow-ink/20 hover:bg-ink/90",
-  secondary: "bg-white text-ink ring-1 ring-ink/15 shadow-sm hover:ring-ink/35",
+  primary: "lift bg-ink text-paper shadow-md shadow-ink/25 hover:bg-ink/92",
+  secondary: "lift glass text-ink hover:ring-1 hover:ring-ink/20",
   quiet: "bg-transparent text-ink underline underline-offset-4 min-h-12",
   danger: "bg-alert text-white hover:bg-alert/90",
 };
@@ -34,7 +34,7 @@ export function BigButton({ variant = "primary", icon, className = "", children,
 }
 
 export function Card({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  return <section className={`rounded-3xl bg-white p-5 shadow-[0_1px_2px_rgba(30,42,90,0.06),0_8px_24px_-12px_rgba(30,42,90,0.18)] ring-1 ring-ink/10 ${className}`}>{children}</section>;
+  return <section className={`glass rounded-3xl p-5 ${className}`}>{children}</section>;
 }
 
 export function SourceBadge({ source, kind = "read" }: { source: InferenceSourceLabel; kind?: "read" | "explain" | "note" }) {
@@ -105,7 +105,7 @@ export function TopBar({ title, onBack }: { title: string; onBack?: () => void }
   return (
     <header className="flex items-center gap-3 py-2">
       {onBack && (
-        <button type="button" onClick={onBack} className="grid size-12 shrink-0 place-items-center rounded-full bg-white shadow-sm ring-1 ring-ink/10" aria-label={tr("nav.back")}>
+        <button type="button" onClick={onBack} className="lift glass grid size-12 shrink-0 place-items-center rounded-full" aria-label={tr("nav.back")}>
           <Icon name="back" className="size-6 rtl:rotate-180" />
         </button>
       )}

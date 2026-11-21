@@ -62,7 +62,7 @@ export function WelcomeScreen({ lang, onPick, onContinue }: { lang: LangCode; on
                 aria-checked={language.code === lang}
                 data-lang={language.code}
                 onClick={() => onPick(language.code)}
-                className={`min-h-16 min-w-0 break-words rounded-2xl px-3 py-2 text-start ring-2 ${language.code === lang ? "bg-ink text-paper ring-ink" : "bg-white ring-ink/10"}`}
+                className={`min-h-16 min-w-0 break-words rounded-2xl px-3 py-2 text-start ring-2 ${language.code === lang ? "bg-ink text-paper ring-ink" : "glass lift ring-transparent"}`}
               >
                 <span className="block text-lg font-bold" lang={language.bcp47} dir={language.dir}>
                   {language.native}
@@ -120,7 +120,7 @@ export function HomeScreen({
           type="button"
           onClick={onSettings}
           aria-label={tr("home.settings")}
-          className="grid size-14 shrink-0 place-items-center rounded-full bg-white shadow-sm ring-1 ring-ink/10"
+          className="lift glass grid size-14 shrink-0 place-items-center rounded-full"
         >
           <Icon name="settings" />
         </button>
@@ -177,7 +177,7 @@ export function HomeScreen({
                   type="button"
                   data-sample={sample.name}
                   onClick={() => onSample(sample.name)}
-                  className="flex min-h-16 w-full items-center gap-4 rounded-2xl bg-paper p-2 text-start ring-1 ring-ink/10 transition hover:ring-ink/30 focus-visible:outline-4 focus-visible:outline-saffron"
+                  className="lift flex min-h-16 w-full items-center gap-4 rounded-2xl bg-white/70 p-2 text-start ring-1 ring-ink/10 focus-visible:outline-4 focus-visible:outline-saffron"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element -- small preview of the bundled sample page */}
                   <img
@@ -203,7 +203,7 @@ export function HomeScreen({
                     <button
                       type="button"
                       onClick={() => onOpen(saved)}
-                      className="flex min-h-14 w-full items-center justify-between rounded-2xl bg-white px-4 py-2 text-start ring-1 ring-ink/10"
+                      className="lift glass flex min-h-14 w-full items-center justify-between rounded-2xl px-4 py-2 text-start"
                     >
                       <span className="font-semibold" dir="auto">
                         {[saved.page.subject, saved.page.topic].filter(Boolean).join(": ") || "—"}
@@ -431,7 +431,7 @@ export function ExplainScreen({
             data-lang-chip={code}
             aria-pressed={code === lang}
             onClick={() => setLang(code)}
-            className={`min-h-12 rounded-full px-4 text-base font-semibold ring-2 ${code === lang ? "bg-ink text-paper ring-ink" : "bg-white ring-ink/10"}`}
+            className={`min-h-12 rounded-full px-4 text-base font-semibold ring-2 ${code === lang ? "bg-ink text-paper ring-ink" : "glass lift ring-transparent"}`}
           >
             <span lang={languageByCode(code).bcp47}>{languageByCode(code).native}</span>
           </button>

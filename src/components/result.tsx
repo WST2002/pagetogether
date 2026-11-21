@@ -8,7 +8,7 @@ import { BigButton, Card, StatusIcon } from "./ui";
 export function PrivacyMeter({ photoSent, textChars }: { photoSent: boolean; textChars: number }) {
   const { tr } = useI18n();
   return (
-    <div data-testid="privacy-meter" className="space-y-1 rounded-2xl bg-good/5 p-4 text-base ring-1 ring-good/20">
+    <div data-testid="privacy-meter" className="glass space-y-1 rounded-2xl p-4 text-base">
       <p className="flex items-center gap-2 font-semibold">
         <Icon name={photoSent ? "cloud" : "lock"} className="size-5 text-good" />
         {photoSent ? tr("privacy.photoSent") : tr("privacy.photoStayed")}
@@ -28,7 +28,7 @@ export function ItemCard({ item, index, onFix }: { item: PageItem; index: number
   const [question, setQuestion] = useState(item.question);
   const [answer, setAnswer] = useState(item.childAnswer);
   return (
-    <li data-testid="item" data-status={item.status} className="pop-in rounded-2xl bg-white p-4 ring-1 ring-ink/10" style={{ animationDelay: `${index * 120}ms` }}>
+    <li data-testid="item" data-status={item.status} className="pop-in glass rounded-2xl p-4" style={{ animationDelay: `${index * 120}ms` }}>
       <div className="flex flex-wrap items-start gap-3">
         <StatusIcon status={item.status} />
         <div className="min-w-0 flex-1 basis-[8rem] space-y-1">
@@ -97,7 +97,7 @@ export function ConsentSheet({ deviceCanRead, onYes, onNo, onSetupDevice }: { de
     return () => removeEventListener("keydown", onKey);
   }, []);
   return (
-    <div role="dialog" aria-modal="true" aria-labelledby="consent-title" className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 p-3 sm:items-center">
+    <div role="dialog" aria-modal="true" aria-labelledby="consent-title" className="screen-in fixed inset-0 z-50 flex items-end justify-center bg-ink/35 p-3 backdrop-blur-sm sm:items-center">
       <Card className="max-h-[92dvh] w-full max-w-md space-y-4 overflow-y-auto">
         <h2 id="consent-title" className="text-2xl font-bold">{tr("consent.title")}</h2>
         {!deviceCanRead && <p className="text-base text-ink/70">{tr("consent.noDevice")}</p>}
