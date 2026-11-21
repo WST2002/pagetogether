@@ -20,7 +20,7 @@ export function BigButton({ variant = "primary", className = "", ...props }: But
     <button
       type="button"
       {...props}
-      className={`min-h-14 w-full rounded-2xl px-5 py-3 text-lg font-semibold transition disabled:opacity-50 focus-visible:outline-4 focus-visible:outline-saffron ${VARIANTS[variant]} ${className}`}
+      className={`min-h-14 w-full break-words rounded-2xl px-5 py-3 text-lg font-semibold transition disabled:opacity-50 focus-visible:outline-4 focus-visible:outline-saffron ${VARIANTS[variant]} ${className}`}
     />
   );
 }

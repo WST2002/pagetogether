@@ -19,6 +19,8 @@ body {
   color: var(--color-ink);
   font-family: var(--font-sans);
   -webkit-tap-highlight-color: transparent;
+  /* Long words (app name, long Indian-language words) wrap instead of widening the page at large text sizes. */
+  overflow-wrap: anywhere;
 }
 
 @keyframes scan {

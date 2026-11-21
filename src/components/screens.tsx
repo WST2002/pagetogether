@@ -42,7 +42,7 @@ export function WelcomeScreen({ lang, onPick, onContinue }: { lang: LangCode; on
         <p className="text-xl">{tr("app.tagline")}</p>
       </div>
       <h2 className="text-xl font-bold">{tr("welcome.pickLanguage")}</h2>
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3" role="radiogroup" aria-label={tr("welcome.pickLanguage")}>
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-2" role="radiogroup" aria-label={tr("welcome.pickLanguage")}>
         {LANGUAGES.map((language) => (
           <button
             key={language.code}
@@ -51,7 +51,7 @@ export function WelcomeScreen({ lang, onPick, onContinue }: { lang: LangCode; on
             aria-checked={language.code === lang}
             data-lang={language.code}
             onClick={() => onPick(language.code)}
-            className={`min-h-16 rounded-2xl px-3 py-2 text-start ring-2 ${language.code === lang ? "bg-ink text-paper ring-ink" : "bg-white ring-ink/10"}`}
+            className={`min-h-16 min-w-0 break-words rounded-2xl px-3 py-2 text-start ring-2 ${language.code === lang ? "bg-ink text-paper ring-ink" : "bg-white ring-ink/10"}`}
           >
             <span className="block text-lg font-bold" lang={language.bcp47} dir={language.dir}>{language.native}</span>
             <span className="block text-sm opacity-70">{language.english}</span>
@@ -352,7 +352,7 @@ export function AskScreen({ session, busy, notice, onLoad, onBack }: { session: 
           {shown ? (
             <>
               <p className="text-xl text-good">{tr("ask.answer", { answer: questions[index].answer })}</p>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-2">
                 <BigButton onClick={() => answer(true)}>✓ {tr("ask.right")}</BigButton>
                 <BigButton variant="secondary" onClick={() => answer(false)}>↺ {tr("ask.again")}</BigButton>
               </div>
@@ -418,7 +418,7 @@ export function TeacherScreen({ session, childName, onSent, onBack }: { session:
           <p className="text-lg leading-relaxed" lang="en" dir="ltr" data-testid="teacher-note">{note}</p>
           <SourceBadge source={noteSource} kind="note" />
           {noteSource === "on-device" && <p className="text-base text-warn">{tr("teacher.offlineCaution")}</p>}
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-2">
             <BigButton
               variant="secondary"
               onClick={async () => {
@@ -473,7 +473,7 @@ export function SettingsScreen({
       </Card>
       <Card className="space-y-2">
         <h2 className="text-lg font-bold">{tr("settings.voiceSpeed")}</h2>
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-2">
           {([[0.75, "settings.slow"], [0.95, "settings.normal"]] as const).map(([rate, key]) => (
             <BigButton key={key} variant={Math.abs(settings.voiceRate - rate) < 0.1 ? "primary" : "secondary"} aria-pressed={Math.abs(settings.voiceRate - rate) < 0.1} onClick={() => onChange({ ...settings, voiceRate: rate })}>
               {tr(key)}

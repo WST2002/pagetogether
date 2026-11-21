@@ -28,9 +28,9 @@ export function ItemCard({ item, index, onFix }: { item: PageItem; index: number
   const [answer, setAnswer] = useState(item.childAnswer);
   return (
     <li data-testid="item" data-status={item.status} className="pop-in rounded-2xl bg-white p-4 ring-1 ring-ink/10" style={{ animationDelay: `${index * 120}ms` }}>
-      <div className="flex items-start gap-3">
+      <div className="flex flex-wrap items-start gap-3">
         <StatusIcon status={item.status} />
-        <div className="min-w-0 flex-1 space-y-1">
+        <div className="min-w-0 flex-1 basis-[10rem] space-y-1">
           <p className="break-words text-lg font-semibold" dir="auto">{item.question}</p>
           <p className="text-base" dir="auto">{tr("result.childWrote", { answer: item.childAnswer || tr("result.blank") })}</p>
           <p className="text-sm font-semibold uppercase tracking-wide text-ink/70">{tr(`result.status.${item.status}`)}</p>
@@ -40,7 +40,7 @@ export function ItemCard({ item, index, onFix }: { item: PageItem; index: number
           {item.corrected && <p className="text-sm text-ink/70">{tr("result.corrected")}</p>}
         </div>
         {!editing && (
-          <button type="button" onClick={() => setEditing(true)} className="min-h-12 shrink-0 rounded-full px-3 text-base font-semibold underline underline-offset-4">
+          <button type="button" onClick={() => setEditing(true)} className="min-h-12 max-w-full rounded-full px-3 text-base font-semibold underline underline-offset-4">
             {tr("result.edit")}
           </button>
         )}
@@ -97,7 +97,7 @@ export function ConsentSheet({ deviceCanRead, onYes, onNo, onSetupDevice }: { de
   }, []);
   return (
     <div role="dialog" aria-modal="true" aria-labelledby="consent-title" className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 p-3 sm:items-center">
-      <Card className="w-full max-w-md space-y-4">
+      <Card className="max-h-[92dvh] w-full max-w-md space-y-4 overflow-y-auto">
         <h2 id="consent-title" className="text-2xl font-bold">{tr("consent.title")}</h2>
         {!deviceCanRead && <p className="text-base text-ink/70">{tr("consent.noDevice")}</p>}
         <p className="text-lg">{tr("consent.body")}</p>
