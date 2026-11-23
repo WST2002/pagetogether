@@ -25,7 +25,7 @@ export function BigButton({ variant = "primary", icon, className = "", children,
     <button
       type="button"
       {...props}
-      className={`inline-flex min-h-14 w-full items-center justify-center gap-3 break-words rounded-2xl px-5 py-3 text-lg font-semibold transition active:scale-[0.99] disabled:opacity-50 focus-visible:outline-4 focus-visible:outline-saffron ${VARIANTS[variant]} ${className}`}
+      className={`inline-flex min-h-14 w-full items-center justify-center gap-3 break-words rounded-2xl px-[16px] py-3 text-lg font-semibold transition active:scale-[0.99] disabled:opacity-50 focus-visible:outline-4 focus-visible:outline-saffron ${VARIANTS[variant]} ${className}`}
     >
       {icon && <Icon name={icon} />}
       <span className="min-w-0">{children}</span>
@@ -34,7 +34,7 @@ export function BigButton({ variant = "primary", icon, className = "", children,
 }
 
 export function Card({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  return <section className={`glass rounded-3xl p-5 ${className}`}>{children}</section>;
+  return <section className={`glass rounded-3xl p-[20px] ${className}`}>{children}</section>;
 }
 
 export function SourceBadge({ source, kind = "read" }: { source: InferenceSourceLabel; kind?: "read" | "explain" | "note" }) {

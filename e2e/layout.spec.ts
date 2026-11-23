@@ -10,8 +10,10 @@ async function noSidewaysScroll(page: Page, screen: string) {
   expect(overflow, screen).toEqual({ page: 0, worst: [] });
 }
 
-async function walk(page: Page) {
+async function walk(page: Page, afterLoad?: () => Promise<void>) {
   await page.goto("/");
+  await page.locator("[data-lang]").first().waitFor();
+  await afterLoad?.();
   await noSidewaysScroll(page, "welcome");
   await page.locator('[data-lang="ta"]').click();
   await page.locator("main button").last().click();
@@ -43,12 +45,10 @@ test.describe("phone in landscape", () => {
 
 test.describe("large text (200%)", () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  // Large text means long pages and several AI calls; give the walk more time.
+  test.setTimeout(300_000);
   test("every screen fits", async ({ page }) => {
-    await page.addInitScript(() => {
-      document.addEventListener("DOMContentLoaded", () => {
-        document.documentElement.style.fontSize = "36px";
-      });
-    });
-    await walk(page);
+    // Set after the app has started, the way a browser text-size setting applies (an early inline style breaks hydration).
+    await walk(page, () => page.evaluate(() => void (document.documentElement.style.fontSize = "36px")));
   });
 });
