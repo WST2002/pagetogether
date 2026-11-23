@@ -51,10 +51,11 @@ export function WelcomeScreen({ lang, onPick, onContinue }: { lang: LangCode; on
         {/* eslint-disable-next-line @next/next/no-img-element -- static app icon */}
         <img src="/icons/icon-192.png" alt="" width={80} height={80} className="mx-auto rounded-3xl shadow-lg" />
         <h1 className="text-4xl font-extrabold tracking-tight">{tr("app.name")}</h1>
-        <p className="mx-auto max-w-xl text-xl text-ink/80">{tr("app.tagline")}</p>
+        {/* Room for the longest translation, so picking a language never moves the list below. */}
+        <p className="mx-auto flex min-h-[4lh] max-w-xl items-center justify-center text-balance text-lg text-ink/80 sm:min-h-[2lh] sm:text-xl">{tr("app.tagline")}</p>
       </div>
       <div className="space-y-3">
-        <h2 className="text-xl font-bold">{tr("welcome.pickLanguage")}</h2>
+        <h2 className="flex min-h-[2lh] items-end text-lg font-bold sm:min-h-0 sm:text-xl">{tr("welcome.pickLanguage")}</h2>
         <label className="glass flex min-h-14 items-center gap-3 rounded-2xl px-[16px]">
           <Icon name="search" className="size-5 text-ink/70" />
           <span className="sr-only">{tr("welcome.search")}</span>
@@ -71,7 +72,7 @@ export function WelcomeScreen({ lang, onPick, onContinue }: { lang: LangCode; on
       {groups.map((group, g) =>
         group.length === 0 ? null : (
           <section key={g} className="space-y-2">
-            {g === 1 && <h3 className="text-lg font-bold">{tr("welcome.worldLanguages")}</h3>}
+            {g === 1 && <h3 className="flex items-end text-base font-bold max-[359px]:min-h-[2lh] sm:text-lg">{tr("welcome.worldLanguages")}</h3>}
             <div
               className="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-2"
               role="radiogroup"
@@ -85,7 +86,7 @@ export function WelcomeScreen({ lang, onPick, onContinue }: { lang: LangCode; on
                   aria-checked={language.code === lang}
                   data-lang={language.code}
                   onClick={() => onPick(language.code)}
-                  className={`min-h-16 min-w-0 break-words rounded-2xl px-3 py-2 text-start ring-2 transition ${language.code === lang ? "bg-ink text-paper ring-ink" : "glass lift ring-transparent"}`}
+                  className={`min-h-16 min-w-0 break-words rounded-2xl px-3 py-2 text-start ring-2 transition ${language.code === lang ? "border border-ink bg-ink text-paper ring-ink" : "glass lift ring-transparent"}`}
                 >
                   <span className="block text-lg font-bold" lang={language.bcp47} dir={language.dir}>
                     {language.native}
@@ -494,7 +495,7 @@ export function ExplainScreen({
             data-lang-chip={code}
             aria-pressed={code === lang}
             onClick={() => setLang(code)}
-            className={`min-h-12 rounded-full px-4 text-base font-semibold ring-2 ${code === lang ? "bg-ink text-paper ring-ink" : "glass lift ring-transparent"}`}
+            className={`min-h-12 rounded-full px-4 text-base font-semibold ring-2 ${code === lang ? "border border-ink bg-ink text-paper ring-ink" : "glass lift ring-transparent"}`}
           >
             <span lang={languageByCode(code).bcp47}>{languageByCode(code).native}</span>
           </button>
