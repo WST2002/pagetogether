@@ -153,5 +153,8 @@
   "how.title": "Sida uu u shaqeeyo",
   "how.step1": "Sawir qaado bogga buug-yaraha ee maanta",
   "how.step2": "Arag waxa sax ah iyo waxa caawimaad u baahan",
-  "how.step3": "Ku faham luqadaada, dabadeedna weydii ilmahaaga"
+  "how.step3": "Ku faham luqadaada, dabadeedna weydii ilmahaaga",
+  "trust.languages": "{n} luqadood",
+  "trust.free": "Bilaash, is-diwaan-gelin la'aan",
+  "home.subtitle": "Sawir ka qaad bogga buugga ilmahaaga. Ku arag afkaaga waxa saxan, waxa caawimo u baahan, iyo sababta."
 }

@@ -8,7 +8,7 @@ import { useI18n } from "./i18n";
 import { Icon, type IconName } from "./icons";
 
 type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
-  variant?: "primary" | "secondary" | "quiet" | "danger";
+  variant?: "primary" | "secondary" | "quiet" | "danger" | "light" | "onDark";
   icon?: IconName;
   ref?: React.Ref<HTMLButtonElement>;
 };
@@ -16,8 +16,10 @@ type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
 const VARIANTS = {
   primary: "lift border border-ink bg-ink text-paper shadow-md shadow-ink/25 hover:bg-ink/92",
   secondary: "lift glass text-ink hover:ring-1 hover:ring-ink/20",
-  quiet: "bg-transparent text-ink underline underline-offset-4 min-h-12",
+  quiet: "bg-transparent text-ink underline underline-offset-4 min-h-12 hover:bg-ink/5",
   danger: "bg-alert text-white hover:bg-alert/90",
+  light: "lift border border-white bg-white text-ink shadow-lg shadow-black/15 hover:bg-white/95",
+  onDark: "lift border border-white/35 bg-white/10 text-white hover:bg-white/15",
 };
 
 export function BigButton({ variant = "primary", icon, className = "", children, ...props }: ButtonProps) {
@@ -41,7 +43,13 @@ export function SourceBadge({ source, kind = "read" }: { source: InferenceSource
   const { tr } = useI18n();
   const onDevice = source === "on-device";
   const text =
-    kind === "note" ? tr(onDevice ? "source.noteDevice" : "source.noteCloud") : onDevice ? tr("source.onDevice") : kind === "explain" ? tr("source.explainCloud") : tr("source.cloud");
+    kind === "note"
+      ? tr(onDevice ? "source.noteDevice" : "source.noteCloud")
+      : onDevice
+        ? tr("source.onDevice")
+        : kind === "explain"
+          ? tr("source.explainCloud")
+          : tr("source.cloud");
   return (
     <span
       data-testid="source-badge"
@@ -82,7 +90,7 @@ export function ListenButton({ text, lang }: { text: string; lang?: LangCode }) 
   return (
     <button
       type="button"
-      className="inline-flex min-h-12 items-center gap-2 rounded-full bg-saffron/15 px-4 text-base font-semibold text-ink"
+      className="inline-flex min-h-12 items-center gap-2 rounded-full bg-saffron/15 px-4 text-base font-semibold text-ink transition hover:bg-saffron/30"
       onClick={async () => {
         if (state === "speaking") {
           stopSpeaking();
@@ -100,15 +108,24 @@ export function ListenButton({ text, lang }: { text: string; lang?: LangCode }) 
   );
 }
 
-export function TopBar({ title, onBack }: { title: string; onBack?: () => void }) {
+export function BackButton({ onClick }: { onClick: () => void }) {
   const { tr } = useI18n();
   return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="lift grid size-12 shrink-0 place-items-center rounded-full bg-white/80 ring-1 ring-ink/10"
+      aria-label={tr("nav.back")}
+    >
+      <Icon name="back" className="size-6 rtl:rotate-180" />
+    </button>
+  );
+}
+
+export function TopBar({ title, onBack }: { title: string; onBack?: () => void }) {
+  return (
     <header className="flex items-center gap-3 py-2">
-      {onBack && (
-        <button type="button" onClick={onBack} className="lift glass grid size-12 shrink-0 place-items-center rounded-full" aria-label={tr("nav.back")}>
-          <Icon name="back" className="size-6 rtl:rotate-180" />
-        </button>
-      )}
+      {onBack && <BackButton onClick={onBack} />}
       <h1 className="text-2xl font-bold text-ink">{title}</h1>
     </header>
   );

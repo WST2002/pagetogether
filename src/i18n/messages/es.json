@@ -153,5 +153,8 @@
   "how.title": "Cómo funciona",
   "how.step1": "Toma una foto de la página del cuaderno de hoy",
   "how.step2": "Mira qué está bien y qué necesita ayuda",
-  "how.step3": "Entiéndelo en tu idioma y luego pregúntale a tu hijo"
+  "how.step3": "Entiéndelo en tu idioma y luego pregúntale a tu hijo",
+  "trust.languages": "{n} idiomas",
+  "trust.free": "Gratis, sin registro",
+  "home.subtitle": "Toma una foto de la página del cuaderno de tu hijo. Mira qué está bien, qué necesita ayuda y por qué, en tu idioma."
 }

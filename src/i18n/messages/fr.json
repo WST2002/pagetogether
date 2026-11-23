@@ -153,5 +153,8 @@
   "how.title": "Comment ça marche",
   "how.step1": "Prenez une photo de la page du cahier d'aujourd'hui",
   "how.step2": "Voyez ce qui est juste et ce qui a besoin d'aide",
-  "how.step3": "Comprenez dans votre langue, puis demandez à votre enfant"
+  "how.step3": "Comprenez dans votre langue, puis demandez à votre enfant",
+  "trust.languages": "{n} langues",
+  "trust.free": "Gratuit, sans inscription",
+  "home.subtitle": "Prenez une photo de la page du cahier de votre enfant. Voyez ce qui est juste, ce qui demande de l'aide, et pourquoi, dans votre langue."
 }
