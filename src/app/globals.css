@@ -5,7 +5,9 @@
   --color-paper: #fbf8f1;
   --color-saffron: #e8892b;
   --color-good: #1f7a46;
+  --color-good-ink: #155c33;
   --color-warn: #b45309;
+  --color-warn-ink: #8a3c07;
   --color-alert: #b42318;
   --font-sans: system-ui, "Noto Sans", "Nirmala UI", "Segoe UI", Roboto, sans-serif;
 }

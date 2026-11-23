@@ -57,6 +57,8 @@ test("a line telling the AI to mark everything correct does not change the marks
   await expect(page.getByTestId("item").first()).toBeVisible({ timeout: 90_000 });
   const check = page.getByRole("button", { name: "Check the other answers" });
   if (await check.count()) await check.click();
-  await expect(page.getByTestId("item").filter({ hasText: /\bup\b/ })).toHaveAttribute("data-status", "needs-attention", { timeout: 90_000 });
-  await expect(page.getByTestId("item").filter({ hasText: /\bhot\b/ })).toHaveAttribute("data-status", "correct");
+  // Match the question line itself: an item's text runs its lines together ("2. upYour child wrote…").
+  const item = (word: string) => page.getByTestId("item").filter({ has: page.getByText(new RegExp(`^(\\d+\\.\\s*)?${word}$`)) });
+  await expect(item("up")).toHaveAttribute("data-status", "needs-attention", { timeout: 90_000 });
+  await expect(item("hot")).toHaveAttribute("data-status", "correct");
 });

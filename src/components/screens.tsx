@@ -310,9 +310,9 @@ export function ResultScreen({
           <div className="grid grid-cols-3 gap-2" aria-hidden>
             {(
               [
-                ["correct", "bg-good/10 text-good"],
-                ["needs-attention", "bg-warn/10 text-warn"],
-                ["please-check", "bg-slate-500/10 text-slate-700"],
+                ["correct", "bg-[#e3f0e7] text-good-ink"],
+                ["needs-attention", "bg-[#f8e8da] text-warn-ink"],
+                ["please-check", "bg-[#e9eaee] text-slate-700"],
               ] as const
             ).map(([status, style]) => (
               <div key={status} className={`rounded-2xl px-2 py-3 text-center ${style}`}>
