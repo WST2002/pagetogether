@@ -9,7 +9,7 @@
   --color-warn: #b45309;
   --color-warn-ink: #8a3c07;
   --color-alert: #b42318;
-  --font-sans: system-ui, "Noto Sans", "Nirmala UI", "Segoe UI", Roboto, sans-serif;
+  --font-sans: var(--font-jakarta), system-ui, "Noto Sans", "Nirmala UI", "Segoe UI", Roboto, sans-serif;
 }
 
 html {

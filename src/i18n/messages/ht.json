@@ -147,5 +147,11 @@
   "teacher.offlineCaution": "Ekri sou telefòn sa a san entènèt. Tanpri tcheke l, oswa fè l ankò lè ou sou entènèt pou yon pi bon nòt.",
   "welcome.worldLanguages": "Lang lòt peyi yo",
   "error.verify": "Navigatè sa a pa t pase tès sekirite a. Tanpri rafrechi paj la, oswa louvri l nan yon lòt navigatè.",
-  "error.notPhoto": "Fichye sa a se pa yon foto. Tanpri chwazi yon foto nan paj kaje a."
+  "error.notPhoto": "Fichye sa a se pa yon foto. Tanpri chwazi yon foto nan paj kaje a.",
+  "welcome.search": "Chèche lang ou",
+  "welcome.noMatch": "Nou pa jwenn lang sa a. Eseye ekri l yon lòt jan.",
+  "how.title": "Kijan li mache",
+  "how.step1": "Pran yon foto paj kayye jodi a",
+  "how.step2": "Gade sa ki bon ak sa ki bezwen èd",
+  "how.step3": "Konprann li nan lang ou, epi mande pitit ou a"
 }

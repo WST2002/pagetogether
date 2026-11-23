@@ -147,5 +147,11 @@
   "teacher.offlineCaution": "Escrita neste telemóvel sem internet. Por favor, verifica ou cria outra vez quando tiveres internet para uma nota melhor.",
   "welcome.worldLanguages": "Línguas de outros países",
   "error.verify": "Este navegador não passou no teste de segurança. Por favor, recarregue a página ou abra-a noutro navegador.",
-  "error.notPhoto": "Este ficheiro não é uma fotografia. Por favor, escolha uma fotografia da página do caderno."
+  "error.notPhoto": "Este ficheiro não é uma fotografia. Por favor, escolha uma fotografia da página do caderno.",
+  "welcome.search": "Procurar o seu idioma",
+  "welcome.noMatch": "Nenhum idioma encontrado. Tente outra grafia.",
+  "how.title": "Como funciona",
+  "how.step1": "Tire uma foto da página do caderno de hoje",
+  "how.step2": "Veja o que está certo e o que precisa de ajuda",
+  "how.step3": "Entenda no seu idioma e depois pergunte ao seu filho"
 }

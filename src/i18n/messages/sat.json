@@ -147,5 +147,11 @@
   "teacher.offlineCaution": "ᱱᱚᱣᱟ ᱫᱚ ᱤᱱᱴᱟᱨᱱᱮᱴ ᱵᱟᱹᱱᱩᱜ ᱚᱠᱛᱚᱨᱮ ᱱᱚᱣᱟ ᱯᱷᱳᱱᱨᱮ ᱚᱞ ᱟᱠᱟᱱᱟ᱾ ᱫᱟᱭᱟ ᱠᱟᱛᱮ ᱱᱚᱣᱟ ᱧᱮᱞ ᱯᱮ, ᱵᱟᱝᱠᱷᱟᱱ ᱱᱟᱯᱟᱭ ᱱᱳᱴ ᱞᱟᱹᱜᱤᱫ ᱤᱱᱴᱟᱨᱱᱮᱴ ᱛᱟᱦᱮᱸᱱ ᱚᱠᱛᱚᱨᱮ ᱟᱨᱦᱚᱸ ᱚᱞ ᱯᱮ᱾",
   "welcome.worldLanguages": "ᱮᱴᱟᱜ ᱫᱤᱥᱚᱢ ᱨᱮᱭᱟᱜ ᱯᱟᱹᱨᱥᱤ ᱠᱚ",
   "error.verify": "ᱱᱚᱣᱟ ᱵᱨᱟᱣᱡᱟᱨ ᱫᱚ ᱵᱟᱭ ᱯᱟᱨᱚᱢ ᱫᱟᱲᱮᱭᱟᱫ-ᱟ᱾ ᱫᱟᱭᱟᱠᱟᱛᱮ ᱨᱤᱞᱚᱰ ᱢᱮ, ᱵᱟᱝᱠᱷᱟᱱ ᱮᱴᱟᱜ ᱵᱨᱟᱣᱡᱟᱨ ᱨᱮ ᱡᱷᱤᱡ ᱢᱮ᱾",
-  "error.notPhoto": "ᱱᱚᱣᱟ ᱫᱚ ᱪᱤᱠᱤ ᱠᱟᱜᱚᱡ ᱨᱮᱱᱟᱜ ᱪᱤᱛᱟᱹᱨ ᱵᱟᱝᱠᱟᱱᱟ᱾ ᱫᱟᱭᱟᱠᱟᱛᱮ ᱢᱤᱫᱴᱟᱹᱝ ᱪᱤᱛᱟᱹᱨ ᱵᱟᱪᱷᱟᱣ ᱢᱮ᱾"
+  "error.notPhoto": "ᱱᱚᱣᱟ ᱫᱚ ᱪᱤᱠᱤ ᱠᱟᱜᱚᱡ ᱨᱮᱱᱟᱜ ᱪᱤᱛᱟᱹᱨ ᱵᱟᱝᱠᱟᱱᱟ᱾ ᱫᱟᱭᱟᱠᱟᱛᱮ ᱢᱤᱫᱴᱟᱹᱝ ᱪᱤᱛᱟᱹᱨ ᱵᱟᱪᱷᱟᱣ ᱢᱮ᱾",
+  "welcome.search": "Amed ge laej me",
+  "welcome.noMatch": "Banu ge. Arko ti ror me.",
+  "how.title": "Olka leka kaea",
+  "how.step1": "Inreko khata paea photo ghal me",
+  "how.step2": "Jahage reni bano, oni nel me",
+  "how.step3": "Amed ge laej re bujhau me, teo hopon kul me"
 }

@@ -147,5 +147,11 @@
   "teacher.offlineCaution": "Written on this phone without internet. Please check it, or make it again when you are online for a better note.",
   "welcome.worldLanguages": "Languages of other countries",
   "error.verify": "This browser could not pass the safety check. Please reload the page, or open it in another browser.",
-  "error.notPhoto": "This file is not a photo. Please choose a photo of the notebook page."
+  "error.notPhoto": "This file is not a photo. Please choose a photo of the notebook page.",
+  "welcome.search": "Search for your language",
+  "welcome.noMatch": "No language found. Try another spelling.",
+  "how.title": "How it works",
+  "how.step1": "Take a photo of today's notebook page",
+  "how.step2": "See what is right and what needs help",
+  "how.step3": "Understand it in your language, then ask your child"
 }

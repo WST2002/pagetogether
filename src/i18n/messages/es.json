@@ -147,5 +147,11 @@
   "teacher.offlineCaution": "Escrita en este teléfono sin internet. Revísala o hazla de nuevo cuando estés en línea para obtener una mejor nota.",
   "welcome.worldLanguages": "Idiomas de otros paises",
   "error.verify": "Este navegador no pudo pasar la revisión de seguridad. Vuelve a cargar la página o ábrela en otro navegador.",
-  "error.notPhoto": "Este archivo no es una foto. Elige una foto de la página del cuaderno."
+  "error.notPhoto": "Este archivo no es una foto. Elige una foto de la página del cuaderno.",
+  "welcome.search": "Busca tu idioma",
+  "welcome.noMatch": "No se encontró el idioma. Prueba con otra ortografía.",
+  "how.title": "Cómo funciona",
+  "how.step1": "Toma una foto de la página del cuaderno de hoy",
+  "how.step2": "Mira qué está bien y qué necesita ayuda",
+  "how.step3": "Entiéndelo en tu idioma y luego pregúntale a tu hijo"
 }
