@@ -14,7 +14,7 @@ type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
 };
 
 const VARIANTS = {
-  primary: "lift bg-ink text-paper shadow-md shadow-ink/25 hover:bg-ink/92",
+  primary: "lift border border-ink bg-ink text-paper shadow-md shadow-ink/25 hover:bg-ink/92",
   secondary: "lift glass text-ink hover:ring-1 hover:ring-ink/20",
   quiet: "bg-transparent text-ink underline underline-offset-4 min-h-12",
   danger: "bg-alert text-white hover:bg-alert/90",
