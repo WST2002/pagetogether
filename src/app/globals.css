@@ -39,6 +39,25 @@ body::before {
 }
 
 /* Frosted glass surface for cards and controls. */
+/* Deep indigo hero with warm and cool light. */
+.hero {
+  background:
+    radial-gradient(36rem 26rem at 100% 0%, rgb(232 137 43 / 0.32), transparent 60%),
+    radial-gradient(30rem 24rem at 0% 100%, rgb(76 110 220 / 0.4), transparent 60%),
+    linear-gradient(135deg, #1e2a5a, #28377c);
+  box-shadow: 0 30px 60px -30px rgb(30 42 90 / 0.55);
+}
+
+/* Solid white surface for content panels. */
+.panel {
+  background: rgb(255 255 255 / 0.9);
+  border-radius: 1.5rem;
+  box-shadow:
+    0 0 0 1px rgb(30 42 90 / 0.06),
+    0 1px 2px rgb(30 42 90 / 0.05),
+    0 18px 36px -24px rgb(30 42 90 / 0.3);
+}
+
 .glass {
   background: rgb(255 255 255 / 0.72);
   -webkit-backdrop-filter: blur(18px) saturate(150%);
