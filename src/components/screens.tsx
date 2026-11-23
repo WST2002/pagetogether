@@ -15,7 +15,7 @@ import { HeroArt } from "./HeroArt";
 import { Icon, type IconName } from "./icons";
 import { ObjectStory } from "./ObjectStory";
 import { ItemCard, PrivacyMeter, ProgressSteps } from "./result";
-import { BigButton, Card, ListenButton, SourceBadge, TopBar } from "./ui";
+import { BackButton, BigButton, Card, ListenButton, SourceBadge, TopBar } from "./ui";
 
 const QUICK_LANGS: LangCode[] = ["en", "hi", "bho", "bn", "ta"];
 const INDIAN_LANGUAGES = LANGUAGES.filter((language) => language.bcp47.endsWith("-IN"));
@@ -36,7 +36,17 @@ function Notice({ messageKey }: { messageKey: MessageKey | null }) {
   );
 }
 
-export function WelcomeScreen({ lang, onPick, onContinue }: { lang: LangCode; onPick: (lang: LangCode) => void; onContinue: () => void }) {
+export function WelcomeScreen({
+  lang,
+  onPick,
+  onContinue,
+  onBack,
+}: {
+  lang: LangCode;
+  onPick: (lang: LangCode) => void;
+  onContinue: () => void;
+  onBack?: () => void;
+}) {
   const { tr } = useI18n();
   const [query, setQuery] = useState("");
   const anchor = useRef<{ code: LangCode; top: number } | null>(null);
@@ -63,11 +73,12 @@ export function WelcomeScreen({ lang, onPick, onContinue }: { lang: LangCode; on
     <div className="mx-auto max-w-5xl space-y-8 pb-32">
       <header className="flex items-center justify-between gap-3 pt-2">
         <div className="flex min-w-0 items-center gap-3">
+          {onBack && <BackButton onClick={onBack} />}
           {/* eslint-disable-next-line @next/next/no-img-element -- static app icon */}
           <img src="/icons/icon-192.png" alt="" width={40} height={40} className="size-10 shrink-0 rounded-xl shadow-sm" />
-          <span className="text-lg font-extrabold tracking-tight">{tr("app.name")}</span>
+          <span className="whitespace-nowrap text-lg font-extrabold tracking-tight">{tr("app.name")}</span>
         </div>
-        <span className="inline-flex min-w-0 items-center gap-2 rounded-full bg-white/80 px-3 py-1.5 text-sm font-semibold ring-1 ring-ink/10">
+        <span className="hidden items-center gap-2 whitespace-nowrap rounded-full bg-white/80 px-3 py-1.5 text-sm font-semibold ring-1 ring-ink/10 sm:inline-flex">
           <Icon name="globe" className="size-4" />
           <span lang={current.bcp47} dir={current.dir}>
             {current.native}
@@ -207,6 +218,24 @@ function HowItWorks() {
   );
 }
 
+function LanguageButton({ onClick }: { onClick: () => void }) {
+  const { tr, lang } = useI18n();
+  const current = languageByCode(lang);
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={tr("settings.language")}
+      className="lift inline-flex min-h-12 items-center gap-2 rounded-full bg-white/80 px-4 text-base font-semibold ring-1 ring-ink/10"
+    >
+      <Icon name="globe" className="size-5" />
+      <span lang={current.bcp47} dir={current.dir} className="max-sm:sr-only">
+        {current.native}
+      </span>
+    </button>
+  );
+}
+
 export function HomeScreen({
   recent,
   week,
@@ -214,6 +243,7 @@ export function HomeScreen({
   onSample,
   onOpen,
   onSettings,
+  onLanguage,
 }: {
   recent: SavedPage[];
   week: { strong: string[]; weak: string[] };
@@ -221,6 +251,7 @@ export function HomeScreen({
   onSample: (name: string) => void;
   onOpen: (page: SavedPage) => void;
   onSettings: () => void;
+  onLanguage: () => void;
 }) {
   const { tr } = useI18n();
   const camera = useRef<HTMLInputElement>(null);
@@ -236,16 +267,19 @@ export function HomeScreen({
         <div className="flex min-w-0 items-center gap-3">
           {/* eslint-disable-next-line @next/next/no-img-element -- static app icon */}
           <img src="/icons/icon-192.png" alt="" width={40} height={40} className="size-10 shrink-0 rounded-xl shadow-sm" />
-          <span className="text-lg font-extrabold tracking-tight">{tr("app.name")}</span>
+          <span className="truncate text-lg font-extrabold tracking-tight">{tr("app.name")}</span>
         </div>
-        <button
-          type="button"
-          onClick={onSettings}
-          aria-label={tr("home.settings")}
-          className="lift grid size-12 shrink-0 place-items-center rounded-full bg-white/80 ring-1 ring-ink/10"
-        >
-          <Icon name="settings" />
-        </button>
+        <div className="flex shrink-0 items-center gap-2">
+          <LanguageButton onClick={onLanguage} />
+          <button
+            type="button"
+            onClick={onSettings}
+            aria-label={tr("home.settings")}
+            className="lift grid size-12 shrink-0 place-items-center rounded-full bg-white/80 ring-1 ring-ink/10"
+          >
+            <Icon name="settings" />
+          </button>
+        </div>
       </header>
       <input
         ref={camera}
@@ -371,32 +405,35 @@ export function ReadingScreen({
   const steps = [tr("steps.preparing"), reading, tr("steps.checking")];
   const current = state.phase === "preparing" ? 0 : state.phase === "checking" ? 2 : 1;
   return (
-    <div className="mx-auto max-w-2xl space-y-5 md:grid md:max-w-5xl md:grid-cols-2 md:items-center md:gap-10 md:space-y-0">
-      <div className="glass relative mx-auto max-h-[45vh] overflow-hidden rounded-3xl md:max-h-[75vh]">
-        {/* eslint-disable-next-line @next/next/no-img-element -- local object URL, never uploaded */}
-        <img src={state.photoUrl} alt="" className="mx-auto max-h-[45vh] w-auto object-contain md:max-h-[75vh]" />
-        {!state.error && <div className="scan-line absolute inset-x-0 h-1 bg-saffron shadow-[0_0_24px_6px] shadow-saffron/60" />}
-      </div>
-      <div className="space-y-5">
-        {state.error ? (
-          <div className="space-y-3">
-            <p role="alert" className="rounded-2xl bg-alert/10 p-4 text-lg font-semibold text-alert">
-              {tr(state.error.key)}
-            </p>
-            {state.error.canTryCloud && <BigButton onClick={onTryCloud}>{tr("error.tryCloud")}</BigButton>}
-            <BigButton variant="secondary" onClick={onHome}>
-              {tr("nav.home")}
-            </BigButton>
-          </div>
-        ) : (
-          <>
-            <ProgressSteps steps={steps} current={current} />
-            {state.phase === "reading-device" && <p className="text-base text-ink/70">{tr("steps.slowHint")}</p>}
-            <BigButton variant="quiet" onClick={onCancel}>
-              {tr("steps.cancel")}
-            </BigButton>
-          </>
-        )}
+    <div className="space-y-4">
+      {!state.error && <BackButton onClick={onCancel} />}
+      <div className="mx-auto max-w-2xl space-y-5 md:grid md:max-w-5xl md:grid-cols-2 md:items-center md:gap-10 md:space-y-0">
+        <div className="glass relative mx-auto max-h-[45vh] overflow-hidden rounded-3xl md:max-h-[75vh]">
+          {/* eslint-disable-next-line @next/next/no-img-element -- local object URL, never uploaded */}
+          <img src={state.photoUrl} alt="" className="mx-auto max-h-[45vh] w-auto object-contain md:max-h-[75vh]" />
+          {!state.error && <div className="scan-line absolute inset-x-0 h-1 bg-saffron shadow-[0_0_24px_6px] shadow-saffron/60" />}
+        </div>
+        <div className="space-y-5">
+          {state.error ? (
+            <div className="space-y-3">
+              <p role="alert" className="rounded-2xl bg-alert/10 p-4 text-lg font-semibold text-alert">
+                {tr(state.error.key)}
+              </p>
+              {state.error.canTryCloud && <BigButton onClick={onTryCloud}>{tr("error.tryCloud")}</BigButton>}
+              <BigButton variant="secondary" onClick={onHome}>
+                {tr("nav.home")}
+              </BigButton>
+            </div>
+          ) : (
+            <>
+              <ProgressSteps steps={steps} current={current} />
+              {state.phase === "reading-device" && <p className="text-base text-ink/70">{tr("steps.slowHint")}</p>}
+              <BigButton variant="quiet" onClick={onCancel}>
+                {tr("steps.cancel")}
+              </BigButton>
+            </>
+          )}
+        </div>
       </div>
     </div>
   );
@@ -835,7 +872,7 @@ export function SettingsScreen({
           id="lang"
           value={settings.lang}
           onChange={(e) => onChange({ ...settings, lang: e.target.value as LangCode })}
-          className="glass min-h-14 w-full rounded-xl px-3 text-lg outline-none focus:ring-2 focus:ring-saffron"
+          className="glass min-h-14 w-full rounded-xl px-3 text-lg outline-none transition hover:ring-1 hover:ring-ink/25 focus:ring-2 focus:ring-saffron"
         >
           {[INDIAN_LANGUAGES, WORLD_LANGUAGES].map((group, g) => (
             <optgroup key={g} label={g === 0 ? "India" : tr("welcome.worldLanguages")}>
@@ -877,7 +914,7 @@ export function SettingsScreen({
           {tr("settings.readMode")}
         </h2>
         {(["on-device", "cloud"] as const).map((mode) => (
-          <label key={mode} className="flex min-h-14 items-center gap-3 rounded-xl px-2 text-lg">
+          <label key={mode} className="flex min-h-14 items-center gap-3 rounded-xl px-2 text-lg transition hover:bg-ink/5">
             <input
               type="radio"
               name="mode"

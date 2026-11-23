@@ -16,6 +16,9 @@ import { AskScreen, ExplainScreen, HomeScreen, ReadingScreen, ResultScreen, Sett
 
 export type Screen = "welcome" | "home" | "reading" | "result" | "explain" | "ask" | "teacher" | "settings";
 
+// Where Back goes when there is no app history behind the screen (after a reload or an opened link).
+const PARENT: Partial<Record<Screen, Screen>> = { welcome: "home", result: "home", explain: "result", ask: "result", teacher: "result", settings: "home" };
+
 export interface Session {
   id: string;
   createdAt: number;
@@ -106,7 +109,9 @@ export default function App() {
   const go = useCallback((next: Screen, replace = false) => {
     screenRef.current = next;
     setScreen(next);
-    if (typeof history !== "undefined") (replace ? history.replaceState : history.pushState).call(history, { screen: next }, "");
+    // depth = how many app screens are behind this one, so Back never leaves the app.
+    const depth = (history.state?.depth ?? 0) + (replace ? 0 : 1);
+    if (typeof history !== "undefined") (replace ? history.replaceState : history.pushState).call(history, { screen: next, depth }, "");
   }, []);
 
   // Stops any reading in progress: its result, error or consent request will be ignored.
@@ -128,7 +133,7 @@ export default function App() {
       const first: Screen = stored.chosenLanguage ? "home" : "welcome";
       screenRef.current = first;
       setScreen(first);
-      history.replaceState({ screen: first }, "");
+      history.replaceState({ screen: first, depth: 0 }, "");
       setReady(true);
       const idle = (callback: () => void) => ("requestIdleCallback" in window ? requestIdleCallback(callback) : setTimeout(callback, 1500));
       idle(() => void warmAiCode().catch(() => undefined));
@@ -287,7 +292,11 @@ export default function App() {
 
   if (!ready) return <main className="min-h-dvh" />;
 
-  const back = () => history.back();
+  // With app history behind us, use the browser's Back (keeps it in step); otherwise go to the parent screen.
+  const back = () => {
+    if ((history.state?.depth ?? 0) > 0) history.back();
+    else go(PARENT[screenRef.current] ?? "home", true);
+  };
   const view = (() => {
     switch (shown) {
       case "welcome":
@@ -295,7 +304,9 @@ export default function App() {
           <WelcomeScreen
             lang={settings.lang}
             onPick={(lang) => void updateSettings({ lang })}
+            onBack={settings.chosenLanguage ? back : undefined}
             onContinue={() => {
+              if (settings.chosenLanguage) return back();
               void updateSettings({ chosenLanguage: true });
               go("home", true);
             }}
@@ -395,6 +406,7 @@ export default function App() {
               go("result");
             }}
             onSettings={() => go("settings")}
+            onLanguage={() => go("welcome")}
           />
         );
     }
