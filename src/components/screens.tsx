@@ -11,7 +11,7 @@ import { langForScript } from "@/lib/speak";
 import { clearLocalData, type SavedPage, type Settings } from "@/lib/store";
 import type { ReadingState, Session } from "./App";
 import { useI18n } from "./i18n";
-import { Icon } from "./icons";
+import { Icon, type IconName } from "./icons";
 import { ObjectStory } from "./ObjectStory";
 import { ItemCard, PrivacyMeter, ProgressSteps } from "./result";
 import { BigButton, Card, ListenButton, SourceBadge, TopBar } from "./ui";
@@ -37,48 +37,108 @@ function Notice({ messageKey }: { messageKey: MessageKey | null }) {
 
 export function WelcomeScreen({ lang, onPick, onContinue }: { lang: LangCode; onPick: (lang: LangCode) => void; onContinue: () => void }) {
   const { tr } = useI18n();
+  const [query, setQuery] = useState("");
+  const needle = query.trim().toLowerCase();
+  const matches = (language: (typeof LANGUAGES)[number]) =>
+    !needle ||
+    language.english.toLowerCase().includes(needle) ||
+    language.native.toLowerCase().includes(needle) ||
+    language.code === needle;
+  const groups = [INDIAN_LANGUAGES, WORLD_LANGUAGES].map((group) => group.filter(matches));
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
-      <div className="space-y-2 pt-6 text-center">
+    <div className="mx-auto max-w-4xl space-y-6 pb-24">
+      <div className="space-y-3 pt-6 text-center">
         {/* eslint-disable-next-line @next/next/no-img-element -- static app icon */}
-        <img src="/icons/icon-192.png" alt="" width={72} height={72} className="mx-auto rounded-2xl shadow-md" />
-        <h1 className="text-3xl font-bold">{tr("app.name")}</h1>
-        <p className="text-xl">{tr("app.tagline")}</p>
+        <img src="/icons/icon-192.png" alt="" width={80} height={80} className="mx-auto rounded-3xl shadow-lg" />
+        <h1 className="text-4xl font-extrabold tracking-tight">{tr("app.name")}</h1>
+        <p className="mx-auto max-w-xl text-xl text-ink/80">{tr("app.tagline")}</p>
       </div>
-      <h2 className="text-xl font-bold">{tr("welcome.pickLanguage")}</h2>
-      {[INDIAN_LANGUAGES, WORLD_LANGUAGES].map((group, g) => (
-        <section key={g} className="space-y-2">
-          {g === 1 && <h3 className="text-lg font-bold">{tr("welcome.worldLanguages")}</h3>}
-          <div
-            className="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-2"
-            role="radiogroup"
-            aria-label={g === 0 ? tr("welcome.pickLanguage") : tr("welcome.worldLanguages")}
-          >
-            {group.map((language) => (
-              <button
-                key={language.code}
-                type="button"
-                role="radio"
-                aria-checked={language.code === lang}
-                data-lang={language.code}
-                onClick={() => onPick(language.code)}
-                className={`min-h-16 min-w-0 break-words rounded-2xl px-3 py-2 text-start ring-2 ${language.code === lang ? "bg-ink text-paper ring-ink" : "glass lift ring-transparent"}`}
-              >
-                <span className="block text-lg font-bold" lang={language.bcp47} dir={language.dir}>
-                  {language.native}
-                </span>
-                <span className="block text-sm opacity-70">{language.english}</span>
-              </button>
-            ))}
-          </div>
-        </section>
-      ))}
+      <div className="space-y-3">
+        <h2 className="text-xl font-bold">{tr("welcome.pickLanguage")}</h2>
+        <label className="glass flex min-h-14 items-center gap-3 rounded-2xl px-[16px]">
+          <Icon name="search" className="size-5 text-ink/70" />
+          <span className="sr-only">{tr("welcome.search")}</span>
+          <input
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder={tr("welcome.search")}
+            className="min-w-0 flex-1 bg-transparent py-3 text-lg outline-none placeholder:text-ink/60"
+          />
+        </label>
+      </div>
+      {groups.every((group) => group.length === 0) && <p className="text-center text-lg text-ink/70">{tr("welcome.noMatch")}</p>}
+      {groups.map((group, g) =>
+        group.length === 0 ? null : (
+          <section key={g} className="space-y-2">
+            {g === 1 && <h3 className="text-lg font-bold">{tr("welcome.worldLanguages")}</h3>}
+            <div
+              className="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-2"
+              role="radiogroup"
+              aria-label={g === 0 ? tr("welcome.pickLanguage") : tr("welcome.worldLanguages")}
+            >
+              {group.map((language) => (
+                <button
+                  key={language.code}
+                  type="button"
+                  role="radio"
+                  aria-checked={language.code === lang}
+                  data-lang={language.code}
+                  onClick={() => onPick(language.code)}
+                  className={`min-h-16 min-w-0 break-words rounded-2xl px-3 py-2 text-start ring-2 transition ${language.code === lang ? "bg-ink text-paper ring-ink" : "glass lift ring-transparent"}`}
+                >
+                  <span className="block text-lg font-bold" lang={language.bcp47} dir={language.dir}>
+                    {language.native}
+                  </span>
+                  <span className="block text-sm opacity-70">{language.english}</span>
+                </button>
+              ))}
+            </div>
+          </section>
+        ),
+      )}
       <p className="flex items-center justify-center gap-2 text-center text-base">
         <Icon name="lock" className="size-5 text-good" />
         {tr("welcome.privacy")}
       </p>
-      <BigButton onClick={onContinue}>{tr("welcome.continue")}</BigButton>
+      <HowItWorks />
+      <div className="fixed inset-x-0 bottom-0 z-20 bg-gradient-to-t from-paper via-paper/95 to-transparent px-[16px] pb-[max(16px,env(safe-area-inset-bottom))] pt-8">
+        <div className="mx-auto max-w-md">
+          <BigButton onClick={onContinue} className="shadow-xl">
+            {tr("welcome.continue")}
+          </BigButton>
+        </div>
+      </div>
     </div>
+  );
+}
+
+function HowItWorks() {
+  const { tr } = useI18n();
+  const steps: [IconName, MessageKey][] = [
+    ["camera", "how.step1"],
+    ["check", "how.step2"],
+    ["lightbulb", "how.step3"],
+  ];
+  return (
+    <section aria-labelledby="how-title" className="space-y-3">
+      <h2 id="how-title" className="text-lg font-bold">
+        {tr("how.title")}
+      </h2>
+      <ol className="grid gap-3 sm:grid-cols-3">
+        {steps.map(([icon, key], i) => (
+          <li key={key} className="glass flex items-center gap-3 rounded-2xl p-[14px] sm:flex-col sm:items-start">
+            <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-ink text-paper">
+              <Icon name={icon} />
+            </span>
+            <span className="text-base font-semibold leading-snug">
+              <span className="me-1 text-warn-ink">{i + 1}.</span>
+              {tr(key)}
+            </span>
+          </li>
+        ))}
+      </ol>
+    </section>
   );
 }
 
@@ -149,6 +209,7 @@ export function HomeScreen({
             <Icon name="lock" className="mt-0.5 size-5 text-good" />
             {tr("home.privacy")}
           </p>
+          <HowItWorks />
           {(week.strong.length > 0 || week.weak.length > 0) && (
             <Card className="space-y-2">
               <h2 className="text-xl font-bold">{tr("week.title")}</h2>
@@ -237,31 +298,33 @@ export function ReadingScreen({
   const steps = [tr("steps.preparing"), reading, tr("steps.checking")];
   const current = state.phase === "preparing" ? 0 : state.phase === "checking" ? 2 : 1;
   return (
-    <div className="mx-auto max-w-2xl space-y-5">
-      <div className="relative mx-auto max-h-[45vh] overflow-hidden rounded-3xl ring-1 ring-ink/10">
+    <div className="mx-auto max-w-2xl space-y-5 md:grid md:max-w-5xl md:grid-cols-2 md:items-center md:gap-10 md:space-y-0">
+      <div className="glass relative mx-auto max-h-[45vh] overflow-hidden rounded-3xl md:max-h-[75vh]">
         {/* eslint-disable-next-line @next/next/no-img-element -- local object URL, never uploaded */}
-        <img src={state.photoUrl} alt="" className="mx-auto max-h-[45vh] w-auto object-contain" />
+        <img src={state.photoUrl} alt="" className="mx-auto max-h-[45vh] w-auto object-contain md:max-h-[75vh]" />
         {!state.error && <div className="scan-line absolute inset-x-0 h-1 bg-saffron shadow-[0_0_24px_6px] shadow-saffron/60" />}
       </div>
-      {state.error ? (
-        <div className="space-y-3">
-          <p role="alert" className="rounded-2xl bg-alert/10 p-4 text-lg font-semibold text-alert">
-            {tr(state.error.key)}
-          </p>
-          {state.error.canTryCloud && <BigButton onClick={onTryCloud}>{tr("error.tryCloud")}</BigButton>}
-          <BigButton variant="secondary" onClick={onHome}>
-            {tr("nav.home")}
-          </BigButton>
-        </div>
-      ) : (
-        <>
-          <ProgressSteps steps={steps} current={current} />
-          {state.phase === "reading-device" && <p className="text-base text-ink/70">{tr("steps.slowHint")}</p>}
-          <BigButton variant="quiet" onClick={onCancel}>
-            {tr("steps.cancel")}
-          </BigButton>
-        </>
-      )}
+      <div className="space-y-5">
+        {state.error ? (
+          <div className="space-y-3">
+            <p role="alert" className="rounded-2xl bg-alert/10 p-4 text-lg font-semibold text-alert">
+              {tr(state.error.key)}
+            </p>
+            {state.error.canTryCloud && <BigButton onClick={onTryCloud}>{tr("error.tryCloud")}</BigButton>}
+            <BigButton variant="secondary" onClick={onHome}>
+              {tr("nav.home")}
+            </BigButton>
+          </div>
+        ) : (
+          <>
+            <ProgressSteps steps={steps} current={current} />
+            {state.phase === "reading-device" && <p className="text-base text-ink/70">{tr("steps.slowHint")}</p>}
+            <BigButton variant="quiet" onClick={onCancel}>
+              {tr("steps.cancel")}
+            </BigButton>
+          </>
+        )}
+      </div>
     </div>
   );
 }
@@ -520,7 +583,17 @@ export function AskScreen({
       )}
       {current && !done && (
         <Card className="space-y-4">
-          <p className="text-base font-semibold text-ink/70">{tr("ask.progress", { n: index + 1 })}</p>
+          <div className="flex items-center gap-3">
+            <div className="flex gap-1.5" aria-hidden>
+              {questions.map((_, i) => (
+                <span
+                  key={i}
+                  className={`h-2.5 rounded-full transition-all ${i < index ? "w-2.5 bg-good" : i === index ? "w-8 bg-ink" : "w-2.5 bg-ink/20"}`}
+                />
+              ))}
+            </div>
+            <p className="text-base font-semibold text-ink/70">{tr("ask.progress", { n: index + 1 })}</p>
+          </div>
           <p className="text-2xl font-bold leading-snug" data-testid="ask-question">
             {questions[index].ask}
           </p>
@@ -590,62 +663,70 @@ export function TeacherScreen({
     }
   };
   return (
-    <div className="mx-auto max-w-2xl space-y-5">
+    <div className="mx-auto max-w-2xl space-y-5 lg:max-w-5xl">
       <TopBar title={tr("teacher.title")} onBack={onBack} />
-      <p className="text-lg">{tr("teacher.hint")}</p>
-      <label className="block">
-        <span className="sr-only">{tr("teacher.title")}</span>
-        <textarea
-          value={words}
-          onChange={(e) => setWords(e.target.value)}
-          rows={4}
-          dir="auto"
-          placeholder={tr("teacher.placeholder")}
-          className="w-full rounded-2xl border-2 border-ink/20 p-4 text-lg"
-        />
-      </label>
-      <label className="block">
-        <span className="text-base font-semibold">{tr("teacher.childName")}</span>
-        <input
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          dir="auto"
-          className="mt-1 w-full rounded-xl border-2 border-ink/20 p-3 text-lg"
-        />
-      </label>
-      <BigButton onClick={make} disabled={!words.trim() || state === "making"}>
-        {state === "making" ? tr("teacher.making") : tr("teacher.make")}
-      </BigButton>
-      <Notice messageKey={error} />
-      {note && (
-        <Card className="space-y-3">
-          <p className="text-lg leading-relaxed" lang="en" dir="ltr" data-testid="teacher-note">
-            {note}
-          </p>
-          <SourceBadge source={noteSource} kind="note" />
-          {noteSource === "on-device" && <p className="text-base text-warn">{tr("teacher.offlineCaution")}</p>}
-          <div className="grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-2">
-            <BigButton
-              variant="secondary"
-              onClick={async () => {
-                await navigator.clipboard?.writeText(note).catch(() => undefined);
-                setState("copied");
-              }}
-            >
-              {state === "copied" ? tr("teacher.copied") : tr("teacher.copy")}
-            </BigButton>
-            <a
-              href={`https://wa.me/?text=${encodeURIComponent(note)}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="grid min-h-14 place-items-center rounded-2xl bg-good px-4 text-lg font-semibold text-white"
-            >
-              {tr("teacher.whatsapp")}
-            </a>
-          </div>
-        </Card>
-      )}
-      {session?.photoUrl && <PrivacyMeter photoSent={session.photoSent} textChars={session.textChars} />}
+      <div className="space-y-5 lg:grid lg:grid-cols-2 lg:items-start lg:gap-8 lg:space-y-0">
+        <div className="space-y-5">
+          <p className="text-lg">{tr("teacher.hint")}</p>
+          <label className="block">
+            <span className="sr-only">{tr("teacher.title")}</span>
+            <textarea
+              value={words}
+              onChange={(e) => setWords(e.target.value)}
+              rows={4}
+              dir="auto"
+              placeholder={tr("teacher.placeholder")}
+              className="glass w-full rounded-2xl p-4 text-lg outline-none focus:ring-2 focus:ring-saffron"
+            />
+          </label>
+          <label className="block">
+            <span className="text-base font-semibold">{tr("teacher.childName")}</span>
+            <input
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              dir="auto"
+              className="glass mt-1 w-full rounded-xl p-3 text-lg outline-none focus:ring-2 focus:ring-saffron"
+            />
+          </label>
+          <BigButton onClick={make} disabled={!words.trim() || state === "making"}>
+            {state === "making" ? tr("teacher.making") : tr("teacher.make")}
+          </BigButton>
+          <Notice messageKey={error} />
+        </div>
+        <div className="space-y-5">
+          {note && (
+            <Card className="pop-in space-y-3">
+              <p className="text-lg leading-relaxed" lang="en" dir="ltr" data-testid="teacher-note">
+                {note}
+              </p>
+              <SourceBadge source={noteSource} kind="note" />
+              {noteSource === "on-device" && <p className="text-base text-warn">{tr("teacher.offlineCaution")}</p>}
+              <div className="grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-2">
+                <BigButton
+                  variant="secondary"
+                  icon="copy"
+                  onClick={async () => {
+                    await navigator.clipboard?.writeText(note).catch(() => undefined);
+                    setState("copied");
+                  }}
+                >
+                  {state === "copied" ? tr("teacher.copied") : tr("teacher.copy")}
+                </BigButton>
+                <a
+                  href={`https://wa.me/?text=${encodeURIComponent(note)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="lift inline-flex min-h-14 items-center justify-center gap-3 rounded-2xl bg-good px-4 text-lg font-semibold text-white"
+                >
+                  <Icon name="chat" />
+                  {tr("teacher.whatsapp")}
+                </a>
+              </div>
+            </Card>
+          )}
+          {session?.photoUrl && <PrivacyMeter photoSent={session.photoSent} textChars={session.textChars} />}
+        </div>
+      </div>
     </div>
   );
 }
@@ -673,14 +754,15 @@ export function SettingsScreen({
     <div className="mx-auto max-w-2xl space-y-5">
       <TopBar title={tr("settings.title")} onBack={onBack} />
       <Card className="space-y-2">
-        <label htmlFor="lang" className="text-lg font-bold">
+        <label htmlFor="lang" className="flex items-center gap-2 text-lg font-bold">
+          <Icon name="globe" className="size-5" />
           {tr("settings.language")}
         </label>
         <select
           id="lang"
           value={settings.lang}
           onChange={(e) => onChange({ ...settings, lang: e.target.value as LangCode })}
-          className="min-h-14 w-full rounded-xl border-2 border-ink/20 bg-white px-3 text-lg"
+          className="glass min-h-14 w-full rounded-xl px-3 text-lg outline-none focus:ring-2 focus:ring-saffron"
         >
           {[INDIAN_LANGUAGES, WORLD_LANGUAGES].map((group, g) => (
             <optgroup key={g} label={g === 0 ? "India" : tr("welcome.worldLanguages")}>
@@ -694,7 +776,10 @@ export function SettingsScreen({
         </select>
       </Card>
       <Card className="space-y-2">
-        <h2 className="text-lg font-bold">{tr("settings.voiceSpeed")}</h2>
+        <h2 className="flex items-center gap-2 text-lg font-bold">
+          <Icon name="speaker" className="size-5" />
+          {tr("settings.voiceSpeed")}
+        </h2>
         <div className="grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-2">
           {(
             [
@@ -714,13 +799,16 @@ export function SettingsScreen({
         </div>
       </Card>
       <Card className="space-y-2">
-        <h2 className="text-lg font-bold">{tr("settings.readMode")}</h2>
+        <h2 className="flex items-center gap-2 text-lg font-bold">
+          <Icon name="phone" className="size-5" />
+          {tr("settings.readMode")}
+        </h2>
         {(["on-device", "cloud"] as const).map((mode) => (
           <label key={mode} className="flex min-h-14 items-center gap-3 rounded-xl px-2 text-lg">
             <input
               type="radio"
               name="mode"
-              className="size-6"
+              className="size-6 accent-ink"
               checked={settings.readMode === mode}
               onChange={() => onChange({ ...settings, readMode: mode })}
             />
