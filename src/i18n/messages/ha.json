@@ -153,5 +153,8 @@
   "how.title": "Yadda yake aiki",
   "how.step1": "Ɗauki hoton shafin littafin yau",
   "how.step2": "Ga abin da yake daidai da abin da yake buƙatar taimako",
-  "how.step3": "Gane shi da harshenka, sannan tambayi yaronka"
+  "how.step3": "Gane shi da harshenka, sannan tambayi yaronka",
+  "trust.languages": "Harsuna {n}",
+  "trust.free": "Kyauta, ba sai ka yi rajista ba",
+  "home.subtitle": "Ɗauki hoton shafin littafin yaronka. Ka gani abin da yake daidai, inda ke buƙatar taimako, da kuma dalili, a harshenka."
 }

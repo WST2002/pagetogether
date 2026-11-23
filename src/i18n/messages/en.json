@@ -153,5 +153,8 @@
   "how.title": "How it works",
   "how.step1": "Take a photo of today's notebook page",
   "how.step2": "See what is right and what needs help",
-  "how.step3": "Understand it in your language, then ask your child"
+  "how.step3": "Understand it in your language, then ask your child",
+  "trust.languages": "{n} languages",
+  "trust.free": "Free, no sign-up",
+  "home.subtitle": "Take a photo of your child's notebook page. See what is right, what needs help, and why, in your language."
 }

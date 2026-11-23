@@ -153,5 +153,8 @@
   "how.title": "Kijan li mache",
   "how.step1": "Pran yon foto paj kayye jodi a",
   "how.step2": "Gade sa ki bon ak sa ki bezwen èd",
-  "how.step3": "Konprann li nan lang ou, epi mande pitit ou a"
+  "how.step3": "Konprann li nan lang ou, epi mande pitit ou a",
+  "trust.languages": "{n} lang",
+  "trust.free": "Gratis, pa bezwen enskri",
+  "home.subtitle": "Fè yon foto paj kaye pitit ou a. Gade sa ki bon, sa ki bezwen èd, ak poukisa, nan lang pa ou."
 }
