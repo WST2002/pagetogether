@@ -1,4 +1,4 @@
-export type AiErrorKind = "not-json" | "empty" | "timeout" | "no-model" | "busy" | "offline";
+export type AiErrorKind = "not-json" | "empty" | "timeout" | "no-model" | "busy" | "offline" | "verify";
 
 export class AiError extends Error {
   constructor(
@@ -88,6 +88,12 @@ function attempt<T>(run: (model: string) => Promise<T>, model: string, partner: 
 }
 
 const NETWORK = /failed to fetch|network/i;
+// The safety check (App Check / reCAPTCHA) refused this browser: retrying will not help, the parent needs a clear next step.
+const VERIFY = /app ?check|\[40[13] ?\]|unauthenticated|permission[_ ]denied/i;
+const asAiError = (error: unknown): unknown =>
+  error instanceof Error && !(error instanceof AiError) && VERIFY.test(error.message)
+    ? new AiError("verify", "This browser could not pass the safety check: reload the page or open it in another browser.")
+    : error;
 const busyError = () => new AiError("busy", "The AI service is busy right now: please try again in a minute.");
 
 const browserOnline = () => typeof navigator === "undefined" || navigator.onLine !== false;
@@ -119,7 +125,7 @@ export async function withFallback<T>(
       for (const { model: failed, error } of outcome.failures) {
         lastError = error;
         if (error instanceof AiError && error.kind === "busy") throw error;
-        if (!isRetryable(error)) throw error;
+        if (!isRetryable(error)) throw asAiError(error);
         if (error instanceof Error && !(error instanceof AiError) && SKIP_MODEL.test(error.message)) {
           exhausted.set(failed, now() + skipFor(error.message));
           if (failed === model) skipped = true;

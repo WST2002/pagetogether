@@ -145,5 +145,7 @@
   "source.noteDevice": "Note written on this phone",
   "source.noteCloud": "Note written in the cloud",
   "teacher.offlineCaution": "Written on this phone without internet. Please check it, or make it again when you are online for a better note.",
-  "welcome.worldLanguages": "Languages of other countries"
+  "welcome.worldLanguages": "Languages of other countries",
+  "error.verify": "This browser could not pass the safety check. Please reload the page, or open it in another browser.",
+  "error.notPhoto": "This file is not a photo. Please choose a photo of the notebook page."
 }

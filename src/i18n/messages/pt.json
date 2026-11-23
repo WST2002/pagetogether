@@ -145,5 +145,7 @@
   "source.noteDevice": "Nota escrita neste telemóvel",
   "source.noteCloud": "Nota escrita na nuvem",
   "teacher.offlineCaution": "Escrita neste telemóvel sem internet. Por favor, verifica ou cria outra vez quando tiveres internet para uma nota melhor.",
-  "welcome.worldLanguages": "Línguas de outros países"
+  "welcome.worldLanguages": "Línguas de outros países",
+  "error.verify": "Este navegador não passou no teste de segurança. Por favor, recarregue a página ou abra-a noutro navegador.",
+  "error.notPhoto": "Este ficheiro não é uma fotografia. Por favor, escolha uma fotografia da página do caderno."
 }

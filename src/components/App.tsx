@@ -202,7 +202,7 @@ export default function App() {
       const prepared = await prepareImage(file);
       image = { base64: prepared.base64, mimeType: prepared.mimeType };
     } catch {
-      if (run === runId.current) setReading({ photoUrl, phase: "preparing", error: { key: "error.generic", canTryCloud: false } });
+      if (run === runId.current) setReading({ photoUrl, phase: "preparing", error: { key: "error.notPhoto", canTryCloud: false } });
       return;
     }
     if (run !== runId.current) return;

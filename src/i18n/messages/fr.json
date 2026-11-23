@@ -145,5 +145,7 @@
   "source.noteDevice": "Mot écrit sur ce téléphone",
   "source.noteCloud": "Mot écrit dans le cloud",
   "teacher.offlineCaution": "Écrit sur ce téléphone sans internet. Veuillez le vérifier, ou le recréer lorsque vous êtes en ligne pour obtenir un meilleur message.",
-  "welcome.worldLanguages": "Langues d'autres pays"
+  "welcome.worldLanguages": "Langues d'autres pays",
+  "error.verify": "Ce navigateur n'a pas pu réussir le contrôle de sécurité. Veuillez recharger la page ou l'ouvrir dans un autre navigateur.",
+  "error.notPhoto": "Ce fichier n'est pas une photo. Veuillez choisir une photo de la page du cahier."
 }

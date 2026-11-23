@@ -145,5 +145,7 @@
   "source.noteDevice": "An rubuta saƙo a kan wannan wayar",
   "source.noteCloud": "An rubuta saƙo a Intanet",
   "teacher.offlineCaution": "An rubuta a kan wannan wayar ba tare da Intanet ba. Don Allah duba shi, ko sake yin sa idan kana da Intanet don samun ingantaccen saƙo.",
-  "welcome.worldLanguages": "Harsunan sauran ƙasashe"
+  "welcome.worldLanguages": "Harsunan sauran ƙasashe",
+  "error.verify": "Wannan burauza bai wuce gwajin tsaro ba. Don Allah sake loda shafin, ko buɗe shi a wani burauza daban.",
+  "error.notPhoto": "Wannan fayil ɗin ba hoto bane. Don Allah zaɓi hoton shafin littafin rubutu."
 }

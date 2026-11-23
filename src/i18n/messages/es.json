@@ -145,5 +145,7 @@
   "source.noteDevice": "Nota escrita en este teléfono",
   "source.noteCloud": "Nota escrita en la nube",
   "teacher.offlineCaution": "Escrita en este teléfono sin internet. Revísala o hazla de nuevo cuando estés en línea para obtener una mejor nota.",
-  "welcome.worldLanguages": "Idiomas de otros paises"
+  "welcome.worldLanguages": "Idiomas de otros paises",
+  "error.verify": "Este navegador no pudo pasar la revisión de seguridad. Vuelve a cargar la página o ábrela en otro navegador.",
+  "error.notPhoto": "Este archivo no es una foto. Elige una foto de la página del cuaderno."
 }

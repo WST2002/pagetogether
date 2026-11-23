@@ -145,5 +145,7 @@
   "source.noteDevice": "Nòt ki ekri sou telefòn sa a",
   "source.noteCloud": "Nòt ki ekri nan nwaj la",
   "teacher.offlineCaution": "Ekri sou telefòn sa a san entènèt. Tanpri tcheke l, oswa fè l ankò lè ou sou entènèt pou yon pi bon nòt.",
-  "welcome.worldLanguages": "Lang lòt peyi yo"
+  "welcome.worldLanguages": "Lang lòt peyi yo",
+  "error.verify": "Navigatè sa a pa t pase tès sekirite a. Tanpri rafrechi paj la, oswa louvri l nan yon lòt navigatè.",
+  "error.notPhoto": "Fichye sa a se pa yon foto. Tanpri chwazi yon foto nan paj kaje a."
 }

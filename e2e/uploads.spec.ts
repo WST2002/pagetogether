@@ -38,7 +38,7 @@ test("a large 12-megapixel photo is shrunk on the phone and read", async ({ page
 test("a file that is not a photo shows a clear message, not a blank screen", async ({ page }) => {
   await start(page);
   await upload(page, "not-an-image.jpg");
-  await expect(page.getByText("Something went wrong. Please try again.")).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText("This file is not a photo. Please choose a photo of the notebook page.")).toBeVisible({ timeout: 30_000 });
   await page.getByRole("button", { name: "Home" }).click();
   await expect(page.getByRole("heading", { name: "Tonight's page" })).toBeVisible();
 });

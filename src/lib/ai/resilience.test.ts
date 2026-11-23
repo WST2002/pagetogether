@@ -120,9 +120,9 @@ describe("withFallback", () => {
     await expect(
       withFallback(["a", "b"], (model) => {
         tried.push(model);
-        return Promise.reject(new Error("[403 ] App Check token is invalid"));
+        return Promise.reject(new Error("[400 ] Invalid argument: bad request"));
       }, opts()),
-    ).rejects.toThrow("App Check");
+    ).rejects.toThrow("Invalid argument");
     expect(tried).toEqual(["a"]);
   });
 
@@ -206,6 +206,16 @@ describe("withFallback", () => {
       { ...opts(), retries: 0, hedgeAfterMs: 20 },
     );
     expect(result.model).toBe("c");
+  });
+
+  it("turns a failed safety check (App Check) into a clear verify error, without retrying", async () => {
+    const tried: string[] = [];
+    const error = await withFallback(["a", "b"], (model) => {
+      tried.push(model);
+      return Promise.reject(new Error("[401 ] Unable to obtain a valid App Check token"));
+    }, opts()).catch((e) => e);
+    expect(error).toMatchObject({ kind: "verify" });
+    expect(tried).toEqual(["a"]);
   });
 
   it("is an AiError so screens can tell the kinds apart", async () => {
