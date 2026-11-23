@@ -123,7 +123,7 @@ export function WelcomeScreen({
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder={tr("welcome.search")}
-              className="min-w-0 flex-1 bg-transparent py-2.5 text-base outline-none placeholder:text-ink/55"
+              className="min-w-0 flex-1 bg-transparent py-2.5 text-base outline-none placeholder:text-ink/65"
             />
           </label>
         </div>
@@ -131,7 +131,7 @@ export function WelcomeScreen({
         {groups.map((group, g) =>
           group.length === 0 ? null : (
             <div key={g} className="space-y-3">
-              {g === 1 && <h3 className="pt-2 text-sm font-bold text-ink/60">{tr("welcome.worldLanguages")}</h3>}
+              {g === 1 && <h3 className="pt-2 text-sm font-bold text-ink/75">{tr("welcome.worldLanguages")}</h3>}
               <div
                 className="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-2.5"
                 role="radiogroup"
@@ -154,7 +154,7 @@ export function WelcomeScreen({
                       <span className="block pe-5 text-lg font-bold" lang={language.bcp47} dir={language.dir}>
                         {language.native}
                       </span>
-                      <span className="block text-sm text-ink/65">{language.english}</span>
+                      <span className="block text-sm text-ink/75">{language.english}</span>
                       {chosen && (
                         <span className="absolute end-2 top-2 grid size-5 place-items-center rounded-full bg-ink text-white">
                           <Icon name="check" className="size-3.5 stroke-[3]" />
