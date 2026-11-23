@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { LANGUAGES, languageByCode, type LangCode } from "@/i18n/languages";
 import type { MessageKey } from "@/i18n/messages";
 import { buildTeacherNotePrompt } from "@/lib/ai/prompts";
@@ -11,6 +11,7 @@ import { langForScript } from "@/lib/speak";
 import { clearLocalData, type SavedPage, type Settings } from "@/lib/store";
 import type { ReadingState, Session } from "./App";
 import { useI18n } from "./i18n";
+import { HeroArt } from "./HeroArt";
 import { Icon, type IconName } from "./icons";
 import { ObjectStory } from "./ObjectStory";
 import { ItemCard, PrivacyMeter, ProgressSteps } from "./result";
@@ -38,6 +39,7 @@ function Notice({ messageKey }: { messageKey: MessageKey | null }) {
 export function WelcomeScreen({ lang, onPick, onContinue }: { lang: LangCode; onPick: (lang: LangCode) => void; onContinue: () => void }) {
   const { tr } = useI18n();
   const [query, setQuery] = useState("");
+  const anchor = useRef<{ code: LangCode; top: number } | null>(null);
   const needle = query.trim().toLowerCase();
   const matches = (language: (typeof LANGUAGES)[number]) =>
     !needle ||
@@ -45,68 +47,130 @@ export function WelcomeScreen({ lang, onPick, onContinue }: { lang: LangCode; on
     language.native.toLowerCase().includes(needle) ||
     language.code === needle;
   const groups = [INDIAN_LANGUAGES, WORLD_LANGUAGES].map((group) => group.filter(matches));
+  const current = languageByCode(lang);
+  // The screen switches to the picked language at once; keep the tapped button under the finger even if the texts above change length.
+  useLayoutEffect(() => {
+    const held = anchor.current;
+    anchor.current = null;
+    const button = held && document.querySelector<HTMLElement>(`[data-lang="${held.code}"]`);
+    if (held && button) window.scrollBy(0, button.getBoundingClientRect().top - held.top);
+  }, [lang]);
+  const pick = (code: LangCode, button: HTMLElement) => {
+    anchor.current = { code, top: button.getBoundingClientRect().top };
+    onPick(code);
+  };
   return (
-    <div className="mx-auto max-w-4xl space-y-6 pb-24">
-      <div className="space-y-3 pt-6 text-center">
-        {/* eslint-disable-next-line @next/next/no-img-element -- static app icon */}
-        <img src="/icons/icon-192.png" alt="" width={80} height={80} className="mx-auto rounded-3xl shadow-lg" />
-        <h1 className="text-4xl font-extrabold tracking-tight">{tr("app.name")}</h1>
-        {/* Room for the longest translation, so picking a language never moves the list below. */}
-        <p className="mx-auto flex min-h-[4lh] max-w-xl items-center justify-center text-balance text-lg text-ink/80 sm:min-h-[2lh] sm:text-xl">{tr("app.tagline")}</p>
-      </div>
-      <div className="space-y-3">
-        <h2 className="flex min-h-[2lh] items-end text-lg font-bold sm:min-h-0 sm:text-xl">{tr("welcome.pickLanguage")}</h2>
-        <label className="glass flex min-h-14 items-center gap-3 rounded-2xl px-[16px]">
-          <Icon name="search" className="size-5 text-ink/70" />
-          <span className="sr-only">{tr("welcome.search")}</span>
-          <input
-            type="search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder={tr("welcome.search")}
-            className="min-w-0 flex-1 bg-transparent py-3 text-lg outline-none placeholder:text-ink/60"
-          />
-        </label>
-      </div>
-      {groups.every((group) => group.length === 0) && <p className="text-center text-lg text-ink/70">{tr("welcome.noMatch")}</p>}
-      {groups.map((group, g) =>
-        group.length === 0 ? null : (
-          <section key={g} className="space-y-2">
-            {g === 1 && <h3 className="flex items-end text-base font-bold max-[359px]:min-h-[2lh] sm:text-lg">{tr("welcome.worldLanguages")}</h3>}
-            <div
-              className="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-2"
-              role="radiogroup"
-              aria-label={g === 0 ? tr("welcome.pickLanguage") : tr("welcome.worldLanguages")}
-            >
-              {group.map((language) => (
-                <button
-                  key={language.code}
-                  type="button"
-                  role="radio"
-                  aria-checked={language.code === lang}
-                  data-lang={language.code}
-                  onClick={() => onPick(language.code)}
-                  className={`min-h-16 min-w-0 break-words rounded-2xl px-3 py-2 text-start ring-2 transition ${language.code === lang ? "border border-ink bg-ink text-paper ring-ink" : "glass lift ring-transparent"}`}
-                >
-                  <span className="block text-lg font-bold" lang={language.bcp47} dir={language.dir}>
-                    {language.native}
-                  </span>
-                  <span className="block text-sm opacity-70">{language.english}</span>
-                </button>
-              ))}
+    <div className="mx-auto max-w-5xl space-y-8 pb-32">
+      <header className="flex items-center justify-between gap-3 pt-2">
+        <div className="flex min-w-0 items-center gap-3">
+          {/* eslint-disable-next-line @next/next/no-img-element -- static app icon */}
+          <img src="/icons/icon-192.png" alt="" width={40} height={40} className="size-10 shrink-0 rounded-xl shadow-sm" />
+          <span className="text-lg font-extrabold tracking-tight">{tr("app.name")}</span>
+        </div>
+        <span className="inline-flex min-w-0 items-center gap-2 rounded-full bg-white/80 px-3 py-1.5 text-sm font-semibold ring-1 ring-ink/10">
+          <Icon name="globe" className="size-4" />
+          <span lang={current.bcp47} dir={current.dir}>
+            {current.native}
+          </span>
+        </span>
+      </header>
+      <section className="hero relative overflow-hidden rounded-[2rem] px-[24px] py-[28px] text-white sm:px-[40px] sm:py-[40px] lg:grid lg:min-h-[26rem] lg:grid-cols-[1.15fr_1fr] lg:items-center lg:gap-6">
+        <HeroArt className="mx-auto mb-2 w-full max-w-[13rem] sm:mb-4 sm:max-w-[20rem] lg:order-2 lg:mb-0 lg:max-w-none" />
+        <div className="space-y-6">
+          <h1 className="text-balance text-[1.7rem] font-extrabold leading-[1.15] tracking-tight sm:text-5xl sm:leading-[1.1]">
+            {tr("app.tagline")}
+          </h1>
+          <ul className="flex flex-wrap gap-2">
+            {(
+              [
+                ["lock", tr("welcome.privacy")],
+                ["globe", tr("trust.languages", { n: LANGUAGES.length })],
+                ["check", tr("trust.free")],
+              ] as [IconName, string][]
+            ).map(([icon, text]) => (
+              <li
+                key={icon}
+                className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-[0.8rem] font-semibold ring-1 ring-white/20 sm:text-sm"
+              >
+                <Icon name={icon} className="size-4 text-saffron" />
+                {text}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+      <section aria-labelledby="pick-title" className="panel space-y-5 p-[20px] sm:p-[28px]">
+        <div className="space-y-3 sm:flex sm:items-center sm:justify-between sm:gap-6 sm:space-y-0">
+          <h2 id="pick-title" className="text-xl font-bold sm:text-2xl">
+            {tr("welcome.pickLanguage")}
+          </h2>
+          <label className="flex min-h-12 items-center gap-3 rounded-2xl bg-paper px-[14px] ring-1 ring-ink/10 focus-within:ring-2 focus-within:ring-saffron sm:w-80">
+            <Icon name="search" className="size-5 text-ink/60" />
+            <span className="sr-only">{tr("welcome.search")}</span>
+            <input
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder={tr("welcome.search")}
+              className="min-w-0 flex-1 bg-transparent py-2.5 text-base outline-none placeholder:text-ink/55"
+            />
+          </label>
+        </div>
+        {groups.every((group) => group.length === 0) && <p className="py-6 text-center text-lg text-ink/70">{tr("welcome.noMatch")}</p>}
+        {groups.map((group, g) =>
+          group.length === 0 ? null : (
+            <div key={g} className="space-y-3">
+              {g === 1 && <h3 className="pt-2 text-sm font-bold text-ink/60">{tr("welcome.worldLanguages")}</h3>}
+              <div
+                className="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-2.5"
+                role="radiogroup"
+                // Same order in every language: an RTL pick must not mirror the list under the finger.
+                dir="ltr"
+                aria-label={g === 0 ? tr("welcome.pickLanguage") : tr("welcome.worldLanguages")}
+              >
+                {group.map((language) => {
+                  const chosen = language.code === lang;
+                  return (
+                    <button
+                      key={language.code}
+                      type="button"
+                      role="radio"
+                      aria-checked={chosen}
+                      data-lang={language.code}
+                      onClick={(event) => pick(language.code, event.currentTarget)}
+                      className={`relative min-h-16 min-w-0 break-words rounded-2xl px-[14px] py-2.5 text-start transition focus-visible:outline-4 focus-visible:outline-saffron ${chosen ? "bg-ink/[0.06] ring-2 ring-ink" : "bg-paper/70 ring-1 ring-ink/10 hover:bg-white hover:ring-ink/30"}`}
+                    >
+                      <span className="block pe-5 text-lg font-bold" lang={language.bcp47} dir={language.dir}>
+                        {language.native}
+                      </span>
+                      <span className="block text-sm text-ink/65">{language.english}</span>
+                      {chosen && (
+                        <span className="absolute end-2 top-2 grid size-5 place-items-center rounded-full bg-ink text-white">
+                          <Icon name="check" className="size-3.5 stroke-[3]" />
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-          </section>
-        ),
-      )}
-      <p className="flex items-center justify-center gap-2 text-center text-base">
-        <Icon name="lock" className="size-5 text-good" />
-        {tr("welcome.privacy")}
-      </p>
+          ),
+        )}
+      </section>
       <HowItWorks />
-      <div className="fixed inset-x-0 bottom-0 z-20 bg-gradient-to-t from-paper via-paper/95 to-transparent px-[16px] pb-[max(16px,env(safe-area-inset-bottom))] pt-8">
-        <div className="mx-auto max-w-md">
-          <BigButton onClick={onContinue} className="shadow-xl">
-            {tr("welcome.continue")}
+      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-ink/10 bg-paper/85 px-[16px] pb-[max(12px,env(safe-area-inset-bottom))] pt-3 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-5xl items-center gap-4">
+          <p className="hidden min-w-0 items-center gap-2 text-base text-ink/70 sm:flex">
+            <Icon name="globe" className="size-5" />
+            <span className="font-bold text-ink" lang={current.bcp47} dir={current.dir}>
+              {current.native}
+            </span>
+          </p>
+          <BigButton onClick={onContinue} className="sm:ms-auto sm:w-auto sm:min-w-72">
+            <span className="inline-flex items-center gap-2">
+              {tr("welcome.continue")}
+              <Icon name="arrow" className="size-5 rtl:rotate-180" />
+            </span>
           </BigButton>
         </div>
       </div>
@@ -122,20 +186,20 @@ function HowItWorks() {
     ["lightbulb", "how.step3"],
   ];
   return (
-    <section aria-labelledby="how-title" className="space-y-3">
-      <h2 id="how-title" className="text-lg font-bold">
+    <section aria-labelledby="how-title" className="space-y-4">
+      <h2 id="how-title" className="text-xl font-bold">
         {tr("how.title")}
       </h2>
       <ol className="grid gap-3 sm:grid-cols-3">
         {steps.map(([icon, key], i) => (
-          <li key={key} className="glass flex items-center gap-3 rounded-2xl p-[14px] sm:flex-col sm:items-start">
-            <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-ink text-paper">
+          <li key={key} className="panel flex items-start gap-4 p-[18px] sm:flex-col">
+            <span className="relative grid size-12 shrink-0 place-items-center rounded-2xl bg-saffron/15 text-warn-ink">
               <Icon name={icon} />
+              <span className="absolute -end-1.5 -top-1.5 grid size-6 place-items-center rounded-full bg-ink text-xs font-bold text-white">
+                {i + 1}
+              </span>
             </span>
-            <span className="text-base font-semibold leading-snug">
-              <span className="me-1 text-warn-ink">{i + 1}.</span>
-              {tr(key)}
-            </span>
+            <span className="text-base font-semibold leading-snug">{tr(key)}</span>
           </li>
         ))}
       </ol>
@@ -167,25 +231,22 @@ export function HomeScreen({
     if (file) onPhoto(file);
   };
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between gap-3 pt-2">
+    <div className="mx-auto max-w-5xl space-y-8">
+      <header className="flex items-center justify-between gap-3 pt-2">
         <div className="flex min-w-0 items-center gap-3">
           {/* eslint-disable-next-line @next/next/no-img-element -- static app icon */}
-          <img src="/icons/icon-192.png" alt="" width={48} height={48} className="size-12 shrink-0 rounded-xl shadow-sm" />
-          <div className="min-w-0">
-            <p className="text-base font-semibold text-warn">{tr("app.name")}</p>
-            <h1 className="text-2xl font-bold leading-tight">{tr("home.title")}</h1>
-          </div>
+          <img src="/icons/icon-192.png" alt="" width={40} height={40} className="size-10 shrink-0 rounded-xl shadow-sm" />
+          <span className="text-lg font-extrabold tracking-tight">{tr("app.name")}</span>
         </div>
         <button
           type="button"
           onClick={onSettings}
           aria-label={tr("home.settings")}
-          className="lift glass grid size-14 shrink-0 place-items-center rounded-full"
+          className="lift grid size-12 shrink-0 place-items-center rounded-full bg-white/80 ring-1 ring-ink/10"
         >
           <Icon name="settings" />
         </button>
-      </div>
+      </header>
       <input
         ref={camera}
         type="file"
@@ -196,88 +257,99 @@ export function HomeScreen({
         data-testid="camera-input"
       />
       <input ref={gallery} type="file" accept="image/*" className="hidden" onChange={pick} data-testid="gallery-input" />
-      <div className="space-y-6 lg:grid lg:grid-cols-2 lg:items-start lg:gap-10 lg:space-y-0">
+      <section className="hero relative overflow-hidden rounded-[2rem] px-[24px] py-[28px] text-white sm:px-[40px] sm:py-[40px] lg:grid lg:grid-cols-[1.5fr_1fr] lg:items-center lg:gap-6">
         <div className="space-y-6">
           <div className="space-y-3">
-            <BigButton icon="camera" onClick={() => camera.current?.click()} className="min-h-20 text-xl">
+            <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{tr("home.title")}</h1>
+            <p className="max-w-xl text-lg text-white/85">{tr("home.subtitle")}</p>
+          </div>
+          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <BigButton icon="camera" variant="light" className="sm:w-auto" onClick={() => camera.current?.click()}>
               {tr("home.takePhoto")}
             </BigButton>
-            <BigButton icon="image" variant="secondary" onClick={() => gallery.current?.click()}>
+            <BigButton icon="image" variant="onDark" className="sm:w-auto" onClick={() => gallery.current?.click()}>
               {tr("home.choosePhoto")}
             </BigButton>
           </div>
-          <p className="flex items-start gap-2 text-base text-ink/80">
-            <Icon name="lock" className="mt-0.5 size-5 text-good" />
+          <p className="flex items-start gap-2 text-sm text-white/80">
+            <Icon name="lock" className="mt-0.5 size-4 text-saffron" />
             {tr("home.privacy")}
           </p>
-          <HowItWorks />
-          {(week.strong.length > 0 || week.weak.length > 0) && (
-            <Card className="space-y-2">
-              <h2 className="text-xl font-bold">{tr("week.title")}</h2>
-              {week.strong.length > 0 && (
-                <p className="flex items-start gap-2 text-lg">
-                  <Icon name="check" className="mt-1 size-5 text-good" />
-                  {tr("week.strong", { topics: week.strong.join(", ") })}
-                </p>
-              )}
-              {week.weak.length > 0 && (
-                <p className="flex items-start gap-2 text-lg">
-                  <Icon name="alert" className="mt-1 size-5 text-warn" />
-                  {tr("week.weak", { topics: week.weak.join(", ") })}
-                </p>
-              )}
-            </Card>
+        </div>
+        <HeroArt className="hidden w-full lg:block" />
+      </section>
+      {(week.strong.length > 0 || week.weak.length > 0) && (
+        <section className="panel space-y-2 p-[20px]">
+          <h2 className="text-xl font-bold">{tr("week.title")}</h2>
+          {week.strong.length > 0 && (
+            <p className="flex items-start gap-2 text-lg">
+              <Icon name="check" className="mt-1 size-5 text-good" />
+              {tr("week.strong", { topics: week.strong.join(", ") })}
+            </p>
           )}
+          {week.weak.length > 0 && (
+            <p className="flex items-start gap-2 text-lg">
+              <Icon name="alert" className="mt-1 size-5 text-warn" />
+              {tr("week.weak", { topics: week.weak.join(", ") })}
+            </p>
+          )}
+        </section>
+      )}
+      <section className="space-y-4">
+        <h2 className="text-xl font-bold">{tr("home.trySample")}</h2>
+        <div className="grid gap-3 sm:grid-cols-3">
+          {SAMPLES.map((sample) => (
+            <button
+              key={sample.name}
+              type="button"
+              data-sample={sample.name}
+              onClick={() => onSample(sample.name)}
+              className="panel lift group flex items-center gap-4 overflow-hidden p-[10px] text-start focus-visible:outline-4 focus-visible:outline-saffron sm:flex-col sm:items-stretch sm:p-0"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element -- small preview of the bundled sample page */}
+              <img
+                src={`/demo/${sample.name}.jpg`}
+                alt=""
+                width={240}
+                height={160}
+                className="h-16 w-14 shrink-0 rounded-xl object-cover object-top sm:h-36 sm:w-full sm:rounded-none"
+              />
+              <span className="flex min-w-0 flex-1 items-center justify-between gap-2 sm:px-[16px] sm:pb-[14px]">
+                <span className="text-lg font-semibold">{tr(sample.key)}</span>
+                <Icon name="arrow" className="size-5 text-ink/50 transition group-hover:translate-x-0.5 rtl:rotate-180" />
+              </span>
+            </button>
+          ))}
         </div>
-        <div className="space-y-6">
-          <Card className="space-y-3">
-            <h2 className="text-xl font-bold">{tr("home.trySample")}</h2>
-            <div className="grid gap-2">
-              {SAMPLES.map((sample) => (
-                <button
-                  key={sample.name}
-                  type="button"
-                  data-sample={sample.name}
-                  onClick={() => onSample(sample.name)}
-                  className="lift flex min-h-16 w-full items-center gap-4 rounded-2xl bg-white/70 p-2 text-start ring-1 ring-ink/10 focus-visible:outline-4 focus-visible:outline-saffron"
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element -- small preview of the bundled sample page */}
-                  <img
-                    src={`/demo/${sample.name}.jpg`}
-                    alt=""
-                    width={48}
-                    height={60}
-                    className="h-15 w-12 shrink-0 rounded-lg object-cover shadow-sm"
-                  />
-                  <span className="min-w-0 text-lg font-semibold">{tr(sample.key)}</span>
-                </button>
+      </section>
+      <div className="grid gap-8 lg:grid-cols-[1.4fr_1fr]">
+        <HowItWorks />
+        <section className="space-y-4">
+          <h2 className="text-xl font-bold">{tr("home.recent")}</h2>
+          {recent.length === 0 ? (
+            <p className="panel flex items-center gap-3 p-[18px] text-base text-ink/70">
+              <Icon name="book" className="size-5" />
+              {tr("home.noRecent")}
+            </p>
+          ) : (
+            <ul className="panel divide-y divide-ink/10 overflow-hidden">
+              {recent.slice(0, 10).map((saved) => (
+                <li key={saved.id}>
+                  <button
+                    type="button"
+                    onClick={() => onOpen(saved)}
+                    className="flex min-h-14 w-full items-center justify-between gap-3 px-[18px] py-2 text-start hover:bg-ink/[0.03]"
+                  >
+                    <span className="font-semibold" dir="auto">
+                      {[saved.page.subject, saved.page.topic].filter(Boolean).join(": ") || "—"}
+                    </span>
+                    <span className="shrink-0 text-sm text-ink/70">{new Date(saved.createdAt).toLocaleDateString()}</span>
+                  </button>
+                </li>
               ))}
-            </div>
-          </Card>
-          <section className="space-y-2">
-            <h2 className="text-xl font-bold">{tr("home.recent")}</h2>
-            {recent.length === 0 ? (
-              <p className="text-base text-ink/70">{tr("home.noRecent")}</p>
-            ) : (
-              <ul className="space-y-2">
-                {recent.slice(0, 10).map((saved) => (
-                  <li key={saved.id}>
-                    <button
-                      type="button"
-                      onClick={() => onOpen(saved)}
-                      className="lift glass flex min-h-14 w-full items-center justify-between rounded-2xl px-4 py-2 text-start"
-                    >
-                      <span className="font-semibold" dir="auto">
-                        {[saved.page.subject, saved.page.topic].filter(Boolean).join(": ") || "—"}
-                      </span>
-                      <span className="text-sm text-ink/70">{new Date(saved.createdAt).toLocaleDateString()}</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-        </div>
+            </ul>
+          )}
+        </section>
       </div>
     </div>
   );
