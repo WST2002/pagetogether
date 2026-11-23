@@ -8,6 +8,8 @@ import { pageFromModelText, READ_PROMPT, type ReadMode } from "./route";
 
 const ON_DEVICE_TIMEOUT_MS = 180_000;
 const CLOUD_TIMEOUT_MS = 30_000;
+// A page usually reads in 3-8 s; a slow model gets a partner after this long.
+const READ_HEDGE_MS = 12_000;
 
 export async function readPage(
   image: { base64: string; mimeType: string },
@@ -43,7 +45,9 @@ export async function readPage(
     }
   }
 
-  const { value } = await withFallback(await cloudModels(), (model) => withTimeout(run(model, InferenceMode.ONLY_IN_CLOUD), CLOUD_TIMEOUT_MS));
+  const { value } = await withFallback(await cloudModels(), (model) => withTimeout(run(model, InferenceMode.ONLY_IN_CLOUD), CLOUD_TIMEOUT_MS), {
+    hedgeAfterMs: READ_HEDGE_MS,
+  });
   return { ...value, ms: Date.now() - started };
 }
 

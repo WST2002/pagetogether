@@ -19,6 +19,8 @@ import {
 import { AiError, withFallback, withTimeout } from "./resilience";
 
 const CLOUD_TIMEOUT_MS = 30_000;
+// Most answers come in 2-5 s; if one model is slow, the next one starts alongside it (see withFallback).
+const TEXT_HEDGE_MS = 8_000;
 
 // Text-only cloud call. A bad answer from one model counts as retryable, so the next model gets a turn.
 async function askCloud<T>(prompt: string, schema: object | undefined, parse: (text: string) => T): Promise<{ value: T; source: InferenceSourceLabel }> {
@@ -39,7 +41,7 @@ async function askCloud<T>(prompt: string, schema: object | undefined, parse: (t
       throw new AiError("not-json", (error as Error).message);
     }
     return { value: parsed, source: toSourceLabel(result.response.inferenceSource) };
-  });
+  }, { hedgeAfterMs: TEXT_HEDGE_MS });
   return value;
 }
 

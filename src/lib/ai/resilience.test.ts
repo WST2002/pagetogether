@@ -177,6 +177,37 @@ describe("withFallback", () => {
     expect(memory.has("a")).toBe(false);
   });
 
+  it("starts the next model too when the first is slow, and takes whichever answers first", async () => {
+    const started = Date.now();
+    const calls: string[] = [];
+    const result = await withFallback(
+      ["slow", "fast", "never"],
+      (model) => {
+        calls.push(model);
+        return new Promise((resolve) => setTimeout(() => resolve(model), model === "slow" ? 400 : 20));
+      },
+      { ...opts(), hedgeAfterMs: 50 },
+    );
+    expect(result).toEqual({ value: "fast", model: "fast" });
+    expect(calls).toEqual(["slow", "fast"]);
+    expect(Date.now() - started).toBeLessThan(300);
+  });
+
+  it("does not start a second model when the first answers in time", async () => {
+    const calls: string[] = [];
+    await withFallback(["a", "b"], (model) => (calls.push(model), Promise.resolve(model)), { ...opts(), hedgeAfterMs: 50 });
+    expect(calls).toEqual(["a"]);
+  });
+
+  it("keeps going down the list when both hedged models fail", async () => {
+    const result = await withFallback(
+      ["a", "b", "c"],
+      (model) => (model === "c" ? Promise.resolve("c") : new Promise((_, reject) => setTimeout(() => reject(new Error("[503 ] high demand")), 80))),
+      { ...opts(), retries: 0, hedgeAfterMs: 20 },
+    );
+    expect(result.model).toBe("c");
+  });
+
   it("is an AiError so screens can tell the kinds apart", async () => {
     const error = await withFallback(["a"], fail("[503 ] high demand"), { ...opts(), retries: 0 }).catch((e) => e);
     expect(error).toBeInstanceOf(AiError);
