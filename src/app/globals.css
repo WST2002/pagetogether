@@ -16,6 +16,22 @@ html {
   font-size: 18px;
 }
 
+/* Tailwind 4 leaves buttons with the arrow cursor; anything clickable shows the hand. */
+button:not(:disabled),
+[role="button"],
+[role="radio"],
+a[href],
+label:has(input[type="radio"]),
+label:has(input[type="checkbox"]),
+select,
+summary {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
 body {
   background: var(--color-paper);
   color: var(--color-ink);
@@ -38,34 +54,42 @@ body::before {
     radial-gradient(45rem 35rem at 50% 115%, rgb(31 122 70 / 0.1), transparent 60%);
 }
 
-/* Frosted glass surface for cards and controls. */
-/* Deep indigo hero with warm and cool light. */
-.hero {
-  background:
-    radial-gradient(36rem 26rem at 100% 0%, rgb(232 137 43 / 0.32), transparent 60%),
-    radial-gradient(30rem 24rem at 0% 100%, rgb(76 110 220 / 0.4), transparent 60%),
-    linear-gradient(135deg, #1e2a5a, #28377c);
-  box-shadow: 0 30px 60px -30px rgb(30 42 90 / 0.55);
-}
+/* Surfaces live in the components layer, so hover, focus and ring utilities on an element still apply over them. */
+@layer components {
+  /* Deep indigo hero with warm and cool light. */
+  .hero {
+    background:
+      radial-gradient(36rem 26rem at 100% 0%, rgb(232 137 43 / 0.32), transparent 60%),
+      radial-gradient(30rem 24rem at 0% 100%, rgb(76 110 220 / 0.4), transparent 60%),
+      linear-gradient(135deg, #1e2a5a, #28377c);
+    box-shadow: 0 30px 60px -30px rgb(30 42 90 / 0.55);
+  }
 
-/* Solid white surface for content panels. */
-.panel {
-  background: rgb(255 255 255 / 0.9);
-  border-radius: 1.5rem;
-  box-shadow:
-    0 0 0 1px rgb(30 42 90 / 0.06),
-    0 1px 2px rgb(30 42 90 / 0.05),
-    0 18px 36px -24px rgb(30 42 90 / 0.3);
-}
+  /* Solid white surface for content panels. */
+  .panel {
+    background: rgb(255 255 255 / 0.9);
+    border-radius: 1.5rem;
+    box-shadow:
+      0 0 0 1px rgb(30 42 90 / 0.06),
+      0 1px 2px rgb(30 42 90 / 0.05),
+      0 18px 36px -24px rgb(30 42 90 / 0.3);
+  }
 
-.glass {
-  background: rgb(255 255 255 / 0.72);
-  -webkit-backdrop-filter: blur(18px) saturate(150%);
-  backdrop-filter: blur(18px) saturate(150%);
-  border: 1px solid rgb(255 255 255 / 0.75);
-  box-shadow:
-    0 1px 2px rgb(30 42 90 / 0.06),
-    0 12px 32px -16px rgb(30 42 90 / 0.28);
+  /* Frosted glass surface for cards and controls. */
+  .glass {
+    background: rgb(255 255 255 / 0.72);
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
+    backdrop-filter: blur(18px) saturate(150%);
+    border: 1px solid rgb(255 255 255 / 0.75);
+    box-shadow:
+      0 1px 2px rgb(30 42 90 / 0.06),
+      0 12px 32px -16px rgb(30 42 90 / 0.28);
+  }
+
+  @media (hover: hover) {
+    .lift { transition: transform 0.18s ease, box-shadow 0.18s ease; }
+    .lift:hover { transform: translateY(-2px); box-shadow: 0 16px 32px -18px rgb(30 42 90 / 0.4); }
+  }
 }
 
 @keyframes screen-in {
@@ -75,11 +99,6 @@ body::before {
 
 .screen-in {
   animation: screen-in 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-}
-
-@media (hover: hover) {
-  .lift { transition: transform 0.18s ease, box-shadow 0.18s ease; }
-  .lift:hover { transform: translateY(-2px); box-shadow: 0 16px 32px -18px rgb(30 42 90 / 0.4); }
 }
 
 @keyframes scan {
