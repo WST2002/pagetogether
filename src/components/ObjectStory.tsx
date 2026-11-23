@@ -106,7 +106,7 @@ export function ObjectStory({ scene, question }: { scene: ObjectStoryScene; ques
         <ListenButton text={lines.join(". ")} />
         <button
           type="button"
-          className="inline-flex min-h-12 items-center gap-2 rounded-full px-4 font-semibold underline underline-offset-4"
+          className="inline-flex min-h-12 items-center gap-2 rounded-full px-4 font-semibold underline underline-offset-4 transition hover:bg-ink/5"
           onClick={() => setStep(0)}
         >
           <Icon name="replay" className="size-5" />
