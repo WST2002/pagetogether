@@ -147,5 +147,11 @@
   "teacher.offlineCaution": "Écrit sur ce téléphone sans internet. Veuillez le vérifier, ou le recréer lorsque vous êtes en ligne pour obtenir un meilleur message.",
   "welcome.worldLanguages": "Langues d'autres pays",
   "error.verify": "Ce navigateur n'a pas pu réussir le contrôle de sécurité. Veuillez recharger la page ou l'ouvrir dans un autre navigateur.",
-  "error.notPhoto": "Ce fichier n'est pas une photo. Veuillez choisir une photo de la page du cahier."
+  "error.notPhoto": "Ce fichier n'est pas une photo. Veuillez choisir une photo de la page du cahier.",
+  "welcome.search": "Chercher votre langue",
+  "welcome.noMatch": "Langue non trouvée. Essayez une autre orthographe.",
+  "how.title": "Comment ça marche",
+  "how.step1": "Prenez une photo de la page du cahier d'aujourd'hui",
+  "how.step2": "Voyez ce qui est juste et ce qui a besoin d'aide",
+  "how.step3": "Comprenez dans votre langue, puis demandez à votre enfant"
 }

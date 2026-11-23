@@ -147,5 +147,11 @@
   "teacher.offlineCaution": "Waxaa lagu qoray telefoonkan adoon haysan internet. Fadlan hubi, ama mar kale samee markaad internet haysato si aad u hesho fariin fiican.",
   "welcome.worldLanguages": "Luqadaha waddamada kale",
   "error.verify": "Boggan ma awoodin inuu dhaafo baaritaanka amniga. Fadlan dib u soo rar bogga, ama ka fur bog kale.",
-  "error.notPhoto": "Faylkani ma aha sawir. Fadlan dooro sawir laga soo qaaday bogga buug-yaraha."
+  "error.notPhoto": "Faylkani ma aha sawir. Fadlan dooro sawir laga soo qaaday bogga buug-yaraha.",
+  "welcome.search": "Raadi luqaddaada",
+  "welcome.noMatch": "Luuqad lama helin. Ku day goo kale.",
+  "how.title": "Sida uu u shaqeeyo",
+  "how.step1": "Sawir qaado bogga buug-yaraha ee maanta",
+  "how.step2": "Arag waxa sax ah iyo waxa caawimaad u baahan",
+  "how.step3": "Ku faham luqadaada, dabadeedna weydii ilmahaaga"
 }

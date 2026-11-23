@@ -147,5 +147,11 @@
   "teacher.offlineCaution": "ई बिना इंटरनेट के इहे फोन पर लिखल गइल बा। कृपया एकरा के देख लीं, या नीक नोट खातिर जब इंटरनेट चालू होखे तब फेर से बना लीं।",
   "welcome.worldLanguages": "दूसर देसवन के भाषा",
   "error.verify": "इ browser सुरक्षा जाँच में पास ना भइल। फेर से पेज के रीलोड करीं, या दूसर ब्राउज़र में खोलीं।",
-  "error.notPhoto": "ई फाइल फोटो ना हवे। कृपया कापी के पन्ना के एगो फोटो चुनीं।"
+  "error.notPhoto": "ई फाइल फोटो ना हवे। कृपया कापी के पन्ना के एगो फोटो चुनीं।",
+  "welcome.search": "Apni bhasha khoji",
+  "welcome.noMatch": "Kehu bhasha na milal. Dusra tarika se likh ke dekhi.",
+  "how.title": "E kaise kaam karela",
+  "how.step1": "Aaj ke copy ke panna ke photo khichi",
+  "how.step2": "Dekhi ki kavan sahi ba aur kavan me madad chahi",
+  "how.step3": "Apne bhasha me samjhi, fir apan bachha se puohi"
 }

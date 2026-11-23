@@ -147,5 +147,11 @@
   "teacher.offlineCaution": "An rubuta a kan wannan wayar ba tare da Intanet ba. Don Allah duba shi, ko sake yin sa idan kana da Intanet don samun ingantaccen saƙo.",
   "welcome.worldLanguages": "Harsunan sauran ƙasashe",
   "error.verify": "Wannan burauza bai wuce gwajin tsaro ba. Don Allah sake loda shafin, ko buɗe shi a wani burauza daban.",
-  "error.notPhoto": "Wannan fayil ɗin ba hoto bane. Don Allah zaɓi hoton shafin littafin rubutu."
+  "error.notPhoto": "Wannan fayil ɗin ba hoto bane. Don Allah zaɓi hoton shafin littafin rubutu.",
+  "welcome.search": "Nemi harshenka",
+  "welcome.noMatch": "Ba a sami harshe ba. Gwada wani rubutun.",
+  "how.title": "Yadda yake aiki",
+  "how.step1": "Ɗauki hoton shafin littafin yau",
+  "how.step2": "Ga abin da yake daidai da abin da yake buƙatar taimako",
+  "how.step3": "Gane shi da harshenka, sannan tambayi yaronka"
 }
