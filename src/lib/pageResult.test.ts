@@ -115,6 +115,13 @@ describe("applyCorrection", () => {
 });
 
 describe("applyCloudVerdicts", () => {
+  it("leaves an unsure item as please-check for the parent, and does not send it to the cloud again", () => {
+    const page = applyCloudVerdicts(parsePageResult(nanoOutput), [{ index: 2, correct: false, unsure: true }]);
+    expect(page.items[2]).toMatchObject({ status: "please-check", source: "cloud" });
+    expect(page.items[2].expected).toBeUndefined();
+    expect(page.needsCloud).toEqual([]);
+  });
+
   it("records the cloud's verdict and clears it from the cloud list", () => {
     const page = applyCloudVerdicts(parsePageResult(nanoOutput), [{ index: 2, correct: false, expected: "cold or cool" }]);
     expect(page.items[2]).toMatchObject({ status: "needs-attention", source: "cloud", expected: "cold or cool" });

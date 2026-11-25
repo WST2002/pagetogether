@@ -47,6 +47,8 @@ export interface CloudVerdict {
   index: number;
   correct: boolean;
   expected?: string;
+  // The judge could not tell (question incomplete, blank answer, answer belongs elsewhere): the parent checks it.
+  unsure?: boolean;
 }
 
 const text = (value: unknown): string =>
@@ -130,6 +132,7 @@ export function applyCloudVerdicts(page: PageResult, verdicts: CloudVerdict[]): 
   const items = page.items.map((item, index): PageItem => {
     const verdict = byIndex.get(index);
     if (!verdict || item.source === "code") return item;
+    if (verdict.unsure) return { ...item, status: "please-check", source: "cloud", expected: undefined };
     return verdict.correct
       ? { ...item, status: "correct", source: "cloud", expected: undefined }
       : { ...item, status: "needs-attention", source: "cloud", expected: verdict.expected };
