@@ -135,6 +135,7 @@
   "story.place.ones": "Monedas de 1: {n}",
   "result.checkOthers": "Revisar las otras respuestas",
   "result.checkOthersHint": "Solo se envían las palabras a la nube, no la foto.",
+  "result.deviceNote": "Esta página se leyó en este teléfono. A veces la escritura a mano se lee mal. Si algo se ve mal, revise la página en la nube.",
   "settings.progressNote": "Para el resumen semanal, los nombres de los temas y las cantidades (sin nombres, sin fotos) se guardan en la nube.",
   "story.replay": "Jugar de nuevo",
   "settings.nano.get": "Configurar lectura en este teléfono (descarga única)",
