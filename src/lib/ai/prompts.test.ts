@@ -164,9 +164,18 @@ describe("judging open answers", () => {
     expect(requireVerdicts(raw, page)).toEqual([{ index: 2, correct: false, unsure: true }]);
   });
 
+  it("treats a wrong verdict whose answer is 'it depends' as unsure", () => {
+    for (const expected of ["depends on the rope length", "Cannot be determined", "not enough information", "not given"]) {
+      const raw = JSON.stringify({ verdicts: [{ index: 2, correct: false, expected }] });
+      expect(parseVerdicts(raw, page)).toEqual([{ index: 2, correct: false, unsure: true }]);
+    }
+    expect(parseVerdicts(JSON.stringify({ verdicts: [{ index: 2, correct: false, expected: "cold" }] }), page)).toEqual([{ index: 2, correct: false, expected: "cold" }]);
+  });
+
   it("asks the judge to say unsure instead of guessing a wrong verdict", () => {
     const prompt = buildJudgePrompt(page);
     expect(prompt).toContain("unsure");
+    expect(prompt).toContain('would be "it depends"');
     expect(prompt).not.toContain("If you cannot tell, mark it correct=false");
   });
 
