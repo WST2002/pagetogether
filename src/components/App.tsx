@@ -343,6 +343,15 @@ export default function App() {
             onTeacher={() => go("teacher")}
             onNewPage={() => go("home")}
             onBack={back}
+            onReadInCloud={
+              // A page opened from "Earlier pages" has no photo (photos are never saved).
+              session.photoUrl
+                ? () => {
+                    const last = lastImage.current;
+                    if (last && last.photoUrl === session.photoUrl && last.run === runId.current) setConsent(last);
+                  }
+                : undefined
+            }
           />
         ) : null;
       case "explain":
