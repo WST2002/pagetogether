@@ -135,6 +135,7 @@
   "story.place.ones": "Pièces de 1 : {n}",
   "result.checkOthers": "Vérifier les autres réponses",
   "result.checkOthersHint": "Seuls les mots sont envoyés dans le cloud, pas la photo.",
+  "result.deviceNote": "Cette page a été lue sur ce téléphone. L'écriture à la main est parfois mal lue. Si quelque chose semble faux, vérifiez la page dans le cloud.",
   "settings.progressNote": "Pour le résumé hebdomadaire, les noms des sujets et les totaux (sans noms, sans photos) sont conservés dans le cloud.",
   "story.replay": "Rejouer",
   "settings.nano.get": "Configurer la lecture sur ce téléphone (téléchargement unique)",

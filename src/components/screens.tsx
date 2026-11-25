@@ -450,6 +450,7 @@ export function ResultScreen({
   onTeacher,
   onNewPage,
   onBack,
+  onReadInCloud,
 }: {
   session: Session;
   busy: ReadonlySet<string>;
@@ -461,6 +462,8 @@ export function ResultScreen({
   onTeacher: () => void;
   onNewPage: () => void;
   onBack: () => void;
+  // Set while the photo is still here, so an on-device read can be checked again in the cloud.
+  onReadInCloud?: () => void;
 }) {
   const { tr } = useI18n();
   const { page } = session;
@@ -477,6 +480,16 @@ export function ResultScreen({
           <div className="flex flex-wrap items-center gap-2">
             <SourceBadge source={session.source} />
           </div>
+          {session.source === "on-device" && (
+            <Card className="space-y-3">
+              <p className="text-base">{tr("result.deviceNote")}</p>
+              {onReadInCloud && (
+                <BigButton variant="secondary" onClick={onReadInCloud}>
+                  {tr("error.tryCloud")}
+                </BigButton>
+              )}
+            </Card>
+          )}
           <p className="sr-only" data-testid="counts">
             {tr("result.counts", { correct: count("correct"), wrong: count("needs-attention"), check: count("please-check") })}
           </p>

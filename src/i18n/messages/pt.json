@@ -135,6 +135,7 @@
   "story.place.ones": "Moedas de 1: {n}",
   "result.checkOthers": "Verificar as outras respostas",
   "result.checkOthersHint": "Apenas as palavras são enviadas para a nuvem, não a foto.",
+  "result.deviceNote": "Esta página foi lida neste telemóvel. Às vezes a escrita à mão é lida mal. Se algo parecer errado, veja a página na nuvem.",
   "settings.progressNote": "Para o resumo semanal, os nomes dos tópicos e contagens (sem nomes, sem fotos) ficam guardados na nuvem.",
   "story.replay": "Jogar outra vez",
   "settings.nano.get": "Configurar leitura neste telemóvel (descarregar uma vez)",
