@@ -2,6 +2,7 @@ import { getGenerativeModel, InferenceMode } from "firebase/ai";
 import { cloudModels } from "@/lib/cloudData";
 import { getFirebase } from "@/lib/firebase";
 import { PAGE_SCHEMA, type PageResult } from "@/lib/pageResult";
+import { looksUnreliable } from "@/lib/readQuality";
 import { CLOUD_MODELS, toSourceLabel, type InferenceSourceLabel } from "./models";
 import { AiError, withFallback, withTimeout } from "./resilience";
 import { pageFromModelText, READ_PROMPT, type ReadMode } from "./route";
@@ -38,6 +39,8 @@ export async function readPage(
   if (mode === "on-device") {
     try {
       const { page, source } = await withTimeout(run(CLOUD_MODELS[0], InferenceMode.ONLY_ON_DEVICE), ON_DEVICE_TIMEOUT_MS);
+      // A muddled on-device read is never shown as the page: the parent is offered the cloud instead.
+      if (looksUnreliable(page)) throw new AiError("no-model", "The on-device read of this page was not clear. You can check it with the cloud instead.");
       return { page, source, ms: Date.now() - started };
     } catch (error) {
       if (error instanceof AiError) throw error;
