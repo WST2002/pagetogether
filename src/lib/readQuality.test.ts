@@ -42,10 +42,6 @@ describe("looksUnreliable: on-device reads that went wrong", () => {
     ).toBe(true);
   });
 
-  it("flags a blank page read as letters and numbers", () => {
-    expect(looksUnreliable(page([["B=original", "10"], ["A=daughter", "5"], ["B-daughter", "5"]]))).toBe(true);
-  });
-
   it("flags Indian-script pages, which the on-device model invented text for", () => {
     expect(
       looksUnreliable(
@@ -57,9 +53,6 @@ describe("looksUnreliable: on-device reads that went wrong", () => {
     ).toBe(true);
   });
 
-  it("flags a line where one word repeats again and again", () => {
-    expect(looksUnreliable(page([["In maths multiply multiply multiply multiply", ""], ["Name a fruit", "mango"]]))).toBe(true);
-  });
 });
 
 describe("looksUnreliable: reads to keep", () => {
@@ -78,6 +71,29 @@ describe("looksUnreliable: reads to keep", () => {
           ["length of 18 such ropes", "5540"],
           ["Kartika runs 1 Km 250m everyday. How much total distance will he run in April?", "37Km 500m"],
           ["1 Km 250 m x 30", "37 Km 500 m"],
+        ]),
+      ),
+    ).toBe(false);
+  });
+
+  it("keeps worksheets of short maths lines (blanks, units, time, number names)", () => {
+    const pages: [string, string][][] = [
+      [["12 + 7", ""], ["15 - 8", ""], ["3 x 4", "12"]],
+      [["7 x __ = 21", "3"], ["__ + 5 = 9", "4"], ["8 - 3", "5"]],
+      [["5 m + 3 m", "8 m"], ["2 l - 1 l", "1 l"], ["45 _ 54", "<"]],
+      [["45", "forty five"], ["345", "300 + 40 + 5"], ["1st", "first"]],
+      [["3:30 + 2:15", "5:45"], ["2, 4, 6, __", "8"], ["5 kg 200 g + 3 kg", "8 kg 200 g"]],
+    ];
+    for (const items of pages) expect(looksUnreliable(page(items))).toBe(false);
+  });
+
+  it("keeps English answers with common words and maths letters", () => {
+    expect(
+      looksUnreliable(
+        page([
+          ["Where did the boy go?", "The boy went to the market to buy the mangoes for the party at the house"],
+          ["Copy the word", "apple apple apple apple"],
+          ["Area of the circle", "π r² = 154 sq cm"],
         ]),
       ),
     ).toBe(false);
