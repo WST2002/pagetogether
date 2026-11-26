@@ -158,5 +158,18 @@
   "how.step3": "Konprann li nan lang ou, epi mande pitit ou a",
   "trust.languages": "{n} lang",
   "trust.free": "Gratis, pa bezwen enskri",
-  "home.subtitle": "Fè yon foto paj kaye pitit ou a. Gade sa ki bon, sa ki bezwen èd, ak poukisa, nan lang pa ou."
+  "home.subtitle": "Fè yon foto paj kaye pitit ou a. Gade sa ki bon, sa ki bezwen èd, ak poukisa, nan lang pa ou.",
+  "tour.hello": "Bonjou, mwen se Pagey! Kite m moutre w paj sa a nan kèk ti pa rapid.",
+  "tour.counts": "Ti bwat sa yo konte repons yo: kòrèk, ki bezwen atansyon, ak sa ki poko tcheke.",
+  "tour.fix": "Èske nou te li yon bagay mal? Tape sou \"Korije sa nou te li\" epi chanje l.",
+  "tour.check": "Tape isit la pou w tcheke repons ki an mo yo tou. Son mo yo sèlman yo voye, yo pa janm voye foto a.",
+  "tour.explain": "Tape isit la pou w konprann leson jodi a nan lang ou. Ou ka koute tout pati yo.",
+  "tour.ask": "Mande pitit ou a twa kesyon fasil, oswa ekri yon ti nòt ki poli pou pwofesè a.",
+  "tour.step": "Etap {n} sou {total}",
+  "tour.next": "Sivivan",
+  "tour.back": "Tounen",
+  "tour.skip": "Sote gid sa a",
+  "tour.done": "Mwen konprann",
+  "settings.tour": "Montre gid la ankò",
+  "settings.tourAgain": "Gid la ap kòmanse sou pwochen paj rezilta ou a."
 }

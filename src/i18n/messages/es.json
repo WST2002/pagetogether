@@ -158,5 +158,18 @@
   "how.step3": "Entiéndelo en tu idioma y luego pregúntale a tu hijo",
   "trust.languages": "{n} idiomas",
   "trust.free": "Gratis, sin registro",
-  "home.subtitle": "Toma una foto de la página del cuaderno de tu hijo. Mira qué está bien, qué necesita ayuda y por qué, en tu idioma."
+  "home.subtitle": "Toma una foto de la página del cuaderno de tu hijo. Mira qué está bien, qué necesita ayuda y por qué, en tu idioma.",
+  "tour.hello": "Hola, soy Pagey. Te muestro esta página en pocos pasos.",
+  "tour.counts": "Estas cajas cuentan las respuestas: bien, necesitan atención y sin revisar.",
+  "tour.fix": "¿Leímos mal algo? Toca \"Arreglar lo que leímos\" y corrígelo.",
+  "tour.check": "Toca aquí para revisar también las respuestas de palabras. Solo se envían las palabras, nunca la foto.",
+  "tour.explain": "Toca aquí para entender la lección de hoy en tu idioma. Puedes escuchar cada parte.",
+  "tour.ask": "Hazle tres preguntas fáciles a tu hijo, o escribe una nota corta y amable para el maestro.",
+  "tour.step": "Paso {n} de {total}",
+  "tour.next": "Siguiente",
+  "tour.back": "Atrás",
+  "tour.skip": "Saltar esta guia",
+  "tour.done": "Entendido",
+  "settings.tour": "Mostrar la guia otra vez",
+  "settings.tourAgain": "La guia empezara en su siguiente pagina de resultados."
 }

@@ -158,5 +158,18 @@
   "how.step3": "Gane shi da harshenka, sannan tambayi yaronka",
   "trust.languages": "Harsuna {n}",
   "trust.free": "Kyauta, ba sai ka yi rajista ba",
-  "home.subtitle": "Ɗauki hoton shafin littafin yaronka. Ka gani abin da yake daidai, inda ke buƙatar taimako, da kuma dalili, a harshenka."
+  "home.subtitle": "Ɗauki hoton shafin littafin yaronka. Ka gani abin da yake daidai, inda ke buƙatar taimako, da kuma dalili, a harshenka.",
+  "tour.hello": "Sannu, ni Pagey ne! Bari in nuna muku wannan shafin da sauri.",
+  "tour.counts": "Wadannan akwatunan na lissafa amsoshi: madaidaiciya, wacce take bukatan kulawa, da wacce ba a duba ba tukuna.",
+  "tour.fix": "Mun karanta wani abu ba daidai ba ne? Danna \"Gyara abin da muka karanta\" ka gyara shi.",
+  "tour.check": "Danna nan domin duba amsoshin kalmomi ma. Kalmomin kadai ake turawa, ba a tura hoton ba ko kusa.",
+  "tour.explain": "Danna nan domin fahimtar darasin yau a harshenka. Za ka iya sauraron kowane bangare.",
+  "tour.ask": "Tambayi yaronka tambayoyi uku masu sauki, ko ka rubuta dan takaitaccen sako mai dadi ga malamin.",
+  "tour.step": "Mataki na {n} na {total}",
+  "tour.next": "Na gaba",
+  "tour.back": "Baya",
+  "tour.skip": "Tsallake wannan jagora",
+  "tour.done": "Na gane",
+  "settings.tour": "Nuna jagorar kuma",
+  "settings.tourAgain": "Jagorar za ta fara a shafin da zai biyo baya na sakamakon ka."
 }

@@ -158,5 +158,18 @@
   "how.step3": "Understand it in your language, then ask your child",
   "trust.languages": "{n} languages",
   "trust.free": "Free, no sign-up",
-  "home.subtitle": "Take a photo of your child's notebook page. See what is right, what needs help, and why, in your language."
+  "home.subtitle": "Take a photo of your child's notebook page. See what is right, what needs help, and why, in your language.",
+  "tour.hello": "Hi, I'm Pagey! Let me show you this page in a few quick steps.",
+  "tour.counts": "These boxes count the answers: right, need attention, and not checked yet.",
+  "tour.fix": "Did we read something wrong? Tap \"Fix what we read\" and correct it.",
+  "tour.check": "Tap here to check the word answers too. Only the words are sent, never the photo.",
+  "tour.explain": "Tap here to understand today's lesson in your language. You can listen to every part.",
+  "tour.ask": "Ask your child three easy questions, or write a short, polite note to the teacher.",
+  "tour.step": "Step {n} of {total}",
+  "tour.next": "Next",
+  "tour.back": "Back",
+  "tour.skip": "Skip this guide",
+  "tour.done": "Got it",
+  "settings.tour": "Show the guide again",
+  "settings.tourAgain": "The guide will start on your next result page."
 }

@@ -10,9 +10,11 @@ import { progressFromPage, weekSummary } from "@/lib/progress";
 import { prepareImage } from "@/lib/image";
 import { applyCloudVerdicts, applyCorrection, type CloudVerdict, type PageResult } from "@/lib/pageResult";
 import { DEFAULT_SETTINGS, getSettings, listPages, savePage, saveSettings, type SavedPage, type Settings } from "@/lib/store";
+import { setTourDone, tourDone } from "@/lib/tour";
 import { I18nProvider } from "./i18n";
 import { ConsentSheet } from "./result";
 import { AskScreen, ExplainScreen, HomeScreen, ReadingScreen, ResultScreen, SettingsScreen, TeacherScreen, WelcomeScreen } from "./screens";
+import { Tour } from "./Tour";
 
 export type Screen = "welcome" | "home" | "reading" | "result" | "explain" | "ask" | "teacher" | "settings";
 
@@ -289,6 +291,19 @@ export default function App() {
   // After a reload the page and photo are gone from memory, but history still has those screens: show home instead of a blank page.
   const missing = (["result", "explain", "ask"].includes(screen) && !session) || (screen === "reading" && !reading);
   const shown: Screen = missing ? "home" : screen;
+  const [touring, setTouring] = useState(false);
+
+  // The first result screen gets the tour, once the answer cards have finished sliding in.
+  useEffect(() => {
+    if (shown !== "result" || !session || tourDone()) return;
+    const timer = setTimeout(() => setTouring(true), 900);
+    return () => clearTimeout(timer);
+  }, [shown, session]);
+
+  const endTour = useCallback(() => {
+    setTourDone(true);
+    setTouring(false);
+  }, []);
 
   if (!ready) return <main className="min-h-dvh" />;
 
@@ -387,6 +402,7 @@ export default function App() {
               }
             }}
             onChange={(next) => void updateSettings(next)}
+            onTourAgain={() => setTourDone(false)}
             onDeleted={async () => {
               releasePhoto();
               setSession(null);
@@ -428,6 +444,7 @@ export default function App() {
           {view}
         </div>
       </main>
+      {touring && shown === "result" && !consent && <Tour onDone={endTour} />}
       {consent && (
         <ConsentSheet
           deviceCanRead={nano === "available"}

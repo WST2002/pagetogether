@@ -493,7 +493,7 @@ export function ResultScreen({
           <p className="sr-only" data-testid="counts">
             {tr("result.counts", { correct: count("correct"), wrong: count("needs-attention"), check: count("please-check") })}
           </p>
-          <div className="grid grid-cols-3 gap-2" aria-hidden>
+          <div className="grid grid-cols-3 gap-2" aria-hidden data-tour="counts">
             {(
               [
                 ["correct", "bg-[#e3f0e7] text-good-ink"],
@@ -518,7 +518,7 @@ export function ResultScreen({
             ))}
           </ul>
           {page.needsCloud.length > 0 && (
-            <Card className="space-y-2">
+            <Card className="space-y-2" data-tour="check">
               <BigButton onClick={onCheckOthers} disabled={busy.has("judge")}>
                 {busy.has("judge") ? tr("result.checkingOthers") : tr("result.checkOthers")}
               </BigButton>
@@ -551,12 +551,14 @@ export function ResultScreen({
             <BigButton icon="lightbulb" data-action="explain" onClick={onExplain}>
               {tr("result.explain")}
             </BigButton>
-            <BigButton icon="chat" data-action="ask" variant="secondary" onClick={onAsk}>
-              {tr("result.ask")}
-            </BigButton>
-            <BigButton icon="mail" data-action="teacher" variant="secondary" onClick={onTeacher}>
-              {tr("result.teacher")}
-            </BigButton>
+            <div className="grid gap-3" data-tour="actions">
+              <BigButton icon="chat" data-action="ask" variant="secondary" onClick={onAsk}>
+                {tr("result.ask")}
+              </BigButton>
+              <BigButton icon="mail" data-action="teacher" variant="secondary" onClick={onTeacher}>
+                {tr("result.teacher")}
+              </BigButton>
+            </div>
             <BigButton variant="quiet" onClick={onNewPage}>
               {tr("result.newPage")}
             </BigButton>
@@ -860,6 +862,7 @@ export function SettingsScreen({
   onSetupDevice,
   onChange,
   onDeleted,
+  onTourAgain,
   onBack,
 }: {
   settings: Settings;
@@ -867,10 +870,12 @@ export function SettingsScreen({
   onSetupDevice: (onProgress: (fraction: number) => void) => Promise<boolean>;
   onChange: (settings: Settings) => void;
   onDeleted: () => void;
+  onTourAgain: () => void;
   onBack: () => void;
 }) {
   const { tr } = useI18n();
   const [confirm, setConfirm] = useState(false);
+  const [tourAgain, setTourAgain] = useState(false);
   const [deleted, setDeleted] = useState<"done" | "cloud-failed" | null>(null);
   const [download, setDownload] = useState<number | "failed" | null>(null);
   return (
@@ -961,6 +966,22 @@ export function SettingsScreen({
               </p>
             )}
           </>
+        )}
+      </Card>
+      <Card className="space-y-2">
+        <BigButton
+          variant="secondary"
+          onClick={() => {
+            onTourAgain();
+            setTourAgain(true);
+          }}
+        >
+          {tr("settings.tour")}
+        </BigButton>
+        {tourAgain && (
+          <p className="text-base text-ink/70" role="status">
+            {tr("settings.tourAgain")}
+          </p>
         )}
       </Card>
       <Card className="space-y-3">

@@ -158,5 +158,18 @@
   "how.step3": "Ku faham luqadaada, dabadeedna weydii ilmahaaga",
   "trust.languages": "{n} luqadood",
   "trust.free": "Bilaash, is-diwaan-gelin la'aan",
-  "home.subtitle": "Sawir ka qaad bogga buugga ilmahaaga. Ku arag afkaaga waxa saxan, waxa caawimo u baahan, iyo sababta."
+  "home.subtitle": "Sawir ka qaad bogga buugga ilmahaaga. Ku arag afkaaga waxa saxan, waxa caawimo u baahan, iyo sababta.",
+  "tour.hello": "Haye, waxaan ahay Pagey! Aan ku tuso boggan dhowr tallaabo oo degdeg ah.",
+  "tour.counts": "Sanduuqyadani waxay tiriyaan jawaabaha: sax, u baahan fiiro gaar ah, iyo aan weli la hubin.",
+  "tour.fix": "Ma aqrinnay wax qaldan? Taabo \"Toos wixii aan aqrinnay\" oo sax.",
+  "tour.check": "Halkan taabo si aad u hubiso jawaabaha erayada sidoo kale. Erayada oo keliya ayaa la diraa, sawirka marnaba.",
+  "tour.explain": "Halkan taabo si aad u fahamto casharka maanta ee luqadaada. Waad dhageysan kartaa qayb kasta.",
+  "tour.ask": "U yeer ilmahaaga saddex su'aalood oo fudud, ama qor qoraal gaaban oo edeb leh oo ku socda macallinka.",
+  "tour.step": "Talaabada {n} ee {total}",
+  "tour.next": "Kan xiga",
+  "tour.back": "Dib u noqo",
+  "tour.skip": "Ka bood tilmaantan",
+  "tour.done": "Waan helay",
+  "settings.tour": "Tus tilmaanta mar kale",
+  "settings.tourAgain": "Tilmaantu waxay bilaaban doontaa boggaaga xiga ee natiijada."
 }

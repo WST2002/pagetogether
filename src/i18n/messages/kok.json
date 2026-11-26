@@ -158,5 +158,18 @@
   "how.step3": "तुमच्या भाशेंत समजून घेयात, उपरांत भुरग्याक विचारात",
   "trust.languages": "{n} bhasa",
   "trust.free": "Fukat, kay noko sign-up",
-  "home.subtitle": "Tumcheya bhurgiyacheya vahicho ek photo kadat. Kay borem asa, kay sudharunk zai ani kiteak, tumche bhasent dixta."
+  "home.subtitle": "Tumcheya bhurgiyacheya vahicho ek photo kadat. Kay borem asa, kay sudharunk zai ani kiteak, tumche bhasent dixta.",
+  "tour.hello": "नमसकार, हांव पेजाय! हांव तुका थोड्याच पावलांनी हे पान दाखयता.",
+  "tour.counts": "हे डबे जाप मोजतात: बरो, लक्ष दिवपाची गरज आनी आनीक तपासूंक नाशिल्ले.",
+  "tour.fix": "आमी कितें तरी चुकून वाचलें? \"आमी वाचिल्लें दुरुस्त करात\" हाचेर दाबा आनी सुदारून घेयात.",
+  "tour.check": "उतरांक लेक पळोवंक हांगा टीप करा. फकत उतरां सादताय, फोटो कदीच ना.",
+  "tour.explain": "आयकपा खातीर हांगा दाबा. तुमी दर एका भागाचे आयकुंक शकतात.",
+  "tour.ask": "आपल्या भुरग्याक तीन सोपे प्रस्न विचारात, वा शिक्षकाक एक ल्हान, बरो बरो मेसेज चडय्यात.",
+  "tour.step": "पावले {n} चे {total}",
+  "tour.next": "फुडें",
+  "tour.back": "फमा",
+  "tour.skip": "हे मार्गदर्शन नकाको",
+  "tour.done": "समजले",
+  "settings.tour": "मार्गदर्शन परत दाखवा",
+  "settings.tourAgain": "तुमच्या पुढच्या निकालाच्या पानाव्हर मार्गदर्शन सुरू होईल."
 }
