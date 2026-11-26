@@ -930,7 +930,7 @@ export function SettingsScreen({
       </Card>
       <Card className="space-y-2">
         <h2 className="flex items-center gap-2 text-lg font-bold">
-          <Icon name="phone" className="size-5" />
+          <Icon name="device" className="size-5" />
           {tr("settings.readMode")}
         </h2>
         {(["on-device", "cloud"] as const).map((mode) => (
