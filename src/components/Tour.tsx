@@ -92,7 +92,7 @@ export function Tour({ onDone }: { onDone: () => void }) {
       )}
       <div ref={card} className="pop-in fixed overflow-y-auto rounded-3xl bg-paper p-4 shadow-2xl ring-1 ring-ink/10" style={cardStyle} key={index}>
         <div className="flex items-start gap-3">
-          <Helper className="size-16 shrink-0" />
+          <Helper className="size-20 shrink-0" />
           <div className="min-w-0 flex-1 space-y-2">
             <p className="text-sm font-semibold text-ink/70">{tr("tour.step", { n: index + 1, total: steps.length })}</p>
             <p id="tour-text" className="text-lg font-semibold leading-snug">
