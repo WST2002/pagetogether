@@ -43,7 +43,7 @@ export function ItemCard({ item, index, onFix }: { item: PageItem; index: number
           {item.corrected && <p className="text-sm text-ink/70">{tr("result.corrected")}</p>}
         </div>
         {!editing && (
-          <button type="button" onClick={() => setEditing(true)} className="min-h-12 max-w-full rounded-full px-3 text-base font-semibold underline underline-offset-4 transition hover:bg-ink/5">
+          <button type="button" data-tour="fix" onClick={() => setEditing(true)} className="min-h-12 max-w-full rounded-full px-3 text-base font-semibold underline underline-offset-4 transition hover:bg-ink/5">
             {tr("result.edit")}
           </button>
         )}

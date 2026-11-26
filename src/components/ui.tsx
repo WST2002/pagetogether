@@ -35,8 +35,12 @@ export function BigButton({ variant = "primary", icon, className = "", children,
   );
 }
 
-export function Card({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  return <section className={`glass rounded-3xl p-[20px] ${className}`}>{children}</section>;
+export function Card({ children, className = "", ...rest }: React.HTMLAttributes<HTMLElement> & { "data-tour"?: string }) {
+  return (
+    <section className={`glass rounded-3xl p-[20px] ${className}`} {...rest}>
+      {children}
+    </section>
+  );
 }
 
 export function SourceBadge({ source, kind = "read" }: { source: InferenceSourceLabel; kind?: "read" | "explain" | "note" }) {
