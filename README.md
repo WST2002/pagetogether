@@ -1,6 +1,6 @@
 # PageTogether
 
-**Photograph your child's homework page. It is read on your phone, checked, and explained in your own language.**
+**Photograph your child's homework page. It is read on your device when possible, the maths is checked, and every answer is explained in your own language.**
 
 Live app: **https://pagetogether-71998.web.app** · Works on any phone or laptop browser · 34 languages
 
@@ -19,7 +19,7 @@ So I built **PageTogether**. A parent takes a photo of the notebook, and the app
 ## What it does
 
 - **Reads the page:** every question, the child's answer exactly as written, the teacher's note in red ink, and the homework due date.
-- **Checks the answers:** arithmetic is checked by exact code (fractions, decimals, remainders, Indian digit scripts, lakh commas). Open answers (spellings, opposites, matras) are judged in the cloud only when the parent taps "Check the other answers". The parent can fix any misread question or answer and the check runs again.
+- **Checks the answers:** arithmetic is checked by exact code (fractions, decimals, remainders, Indian digit scripts, lakh commas). Open answers (spellings, opposites, matras) are judged in the cloud only when the parent taps "Check the other answers". When the page itself is incomplete (a blank answer that may be on the next page, a question that starts on the previous page), the judge says it cannot tell and leaves the answer for the parent instead of marking it wrong. The parent can fix any misread question or answer and the check runs again.
 - **Explains the lesson** in the parent's language (34 languages): what was learned today, how school teaches it now, the same idea with things at home (rotis, mangoes, laddoos, rupee notes), and what the teacher's note means. Every card can be read aloud.
 - **Shows the maths with real things:** "3/4 of 12" becomes 12 rotis shared on 4 plates, 3 plates taken.
 - **Ask your child:** three easy questions with their answers, so a parent who reads little can still check understanding.
@@ -30,7 +30,8 @@ So I built **PageTogether**. A parent takes a photo of the notebook, and the app
 
 | Step | Where | Why |
 |---|---|---|
-| Reading the photo | **On the device** (Gemini Nano through Firebase AI Logic, `ONLY_ON_DEVICE`) | A child's notebook is private. When the phone can read it, the photo never leaves the phone. |
+| Reading the photo | **On the device** (Gemini Nano through Firebase AI Logic, `ONLY_ON_DEVICE`) | A child's notebook is private. When the device can read it, the photo never leaves the device. |
+| Checking the on-device read | **Code** on the device | Handwriting is hard for a small model. If the read comes back in scraps of working or in a script the device model reads poorly, the app does not show it and offers the cloud instead. Every on-device result says that handwriting is sometimes read wrongly, with a one-tap "Read it in the cloud instead". |
 | Reading the photo when the device cannot | **Cloud** (`ONLY_IN_CLOUD`), only after the parent agrees | The consent sheet says it plainly: the photo is sent once and not saved. Saying no sends nothing. |
 | Right or wrong for arithmetic | **Code** on the device | Exact and repeatable. No model guesses a mark. |
 | Judging open answers, explaining | **Cloud** (Gemini through Firebase AI Logic), text only | Explanations in 34 languages need the larger model. Only the words of the page are sent, never the photo. |
@@ -76,6 +77,7 @@ Urdu, Kashmiri, Sindhi, Arabic, Pashto and Dari switch the whole app to right-to
 - **End-to-end tests (Playwright)** on a phone and a laptop screen, against the live site with real App Check: read → fix → explain → ask → teacher note; open answers judged only on request; saying no to the cloud sends no request; offline behaviour; right-to-left Urdu; settings and delete-all.
 - **Accessibility:** every main screen passes axe WCAG 2.1 AA checks. Lighthouse: Accessibility 100, Best Practices 100, SEO 100.
 - **On-device:** the full flow was run in Chrome with Gemini Nano: the sample page was read on the device with every answer marked correctly.
+- **Real notebook pages:** eight photos of a child's real notebook (Class 4 maths with units, Hindi question-and-answer pages, a school diary, a nearly blank page), each read on the device and in the cloud through the live app. The results shaped the on-device read check and the judge's "cannot tell" rule above. In the cloud, the division and multiplication answers with kilometres, metres and centimetres were judged correctly, and the nearly blank page gave a clear "No questions found" message.
 
 ## Run it yourself
 
