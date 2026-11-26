@@ -28,7 +28,7 @@ test("a correction made while the cloud is still checking is kept", async ({ pag
   await slowAi(page, 6000);
   await page.getByRole("button", { name: "Check the other answers" }).click();
   const up = page.getByTestId("item").filter({ hasText: "up" });
-  await up.getByRole("button", { name: "Fix this" }).click();
+  await up.getByRole("button", { name: "Fix what we read" }).click();
   await up.getByLabel("Child's answer").fill("down");
   await up.getByRole("button", { name: "Save" }).click();
   await expect(page.getByRole("button", { name: "Check the other answers" })).toBeEnabled({ timeout: 90_000 });
@@ -76,7 +76,7 @@ test("saving an item without changing it keeps it exactly as it was", async ({ p
   await start(page);
   await readSample(page, "maths-fractions");
   const item = page.getByTestId("item").filter({ hasText: "15 - 8" });
-  await item.getByRole("button", { name: "Fix this" }).click();
+  await item.getByRole("button", { name: "Fix what we read" }).click();
   await item.getByRole("button", { name: "Save" }).click();
   await expect(page.getByTestId("item").filter({ hasText: "15 - 8" })).toHaveAttribute("data-status", "needs-attention");
   await expect(page.getByText("You corrected this")).toHaveCount(0);

@@ -28,7 +28,7 @@ describe("message files", () => {
 describe("loadMessages and t", () => {
   it("loads a language on demand and fills numbers into placeholders", async () => {
     const { loadMessages, t } = await import("./messages");
-    expect(t("hi", "result.counts", { correct: 3, wrong: 1, check: 0 })).toBe("3 right · 1 need attention · 0 to check");
+    expect(t("hi", "result.counts", { correct: 3, wrong: 1, check: 0 })).toBe("3 right · 1 need attention · 0 not checked yet");
     await loadMessages("hi");
     expect(t("hi", "result.counts", { correct: 3, wrong: 1, check: 0 })).toMatch(/^3 सही/);
   });
