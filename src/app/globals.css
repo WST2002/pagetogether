@@ -120,7 +120,28 @@ body::before {
   animation: pop-in 0.35s ease-out both;
 }
 
+/* Pagey, the tour helper, bobs gently and blinks now and then. */
+@keyframes helper-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+@keyframes helper-blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  96% { transform: scaleY(0.1); }
+}
+
+.helper-bob {
+  animation: helper-bob 2.6s ease-in-out infinite;
+}
+
+.helper-blink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: helper-blink 4s infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .scan-line, .pop-in, .screen-in { animation: none; }
+  .scan-line, .pop-in, .screen-in, .helper-bob, .helper-blink { animation: none; }
   .lift, .lift:hover { transition: none; transform: none; }
 }
