@@ -221,6 +221,16 @@ export default function App() {
     else setConsent({ image, photoUrl, run });
   };
 
+  const openSaved = (saved: SavedPage) => {
+    runId.current++;
+    releasePhoto();
+    const explanations = Object.fromEntries(
+      Object.entries(saved.explanations ?? {}).map(([lang, explanation]) => [lang, { explanation, source: "cloud" as const }]),
+    );
+    setSession({ id: saved.id, createdAt: saved.createdAt, photoUrl: "", page: saved.page, source: saved.source, photoSent: false, textChars: 0, explanations });
+    go("result");
+  };
+
   const trySample = async (name: string) => {
     const blob = await (await fetch(`/demo/${name}.jpg`)).blob();
     await startWithPhoto(blob);
@@ -402,7 +412,13 @@ export default function App() {
               }
             }}
             onChange={(next) => void updateSettings(next)}
-            onTourAgain={() => setTourDone(false)}
+            onTourAgain={() => {
+              setTourDone(false);
+              if (session) go("result");
+              else if (recent[0]) openSaved(recent[0]);
+              else return false;
+              return true;
+            }}
             onDeleted={async () => {
               releasePhoto();
               setSession(null);
@@ -421,15 +437,7 @@ export default function App() {
             week={week}
             onPhoto={startWithPhoto}
             onSample={trySample}
-            onOpen={(saved) => {
-              runId.current++;
-              releasePhoto();
-              const explanations = Object.fromEntries(
-                Object.entries(saved.explanations ?? {}).map(([lang, explanation]) => [lang, { explanation, source: "cloud" as const }]),
-              );
-              setSession({ id: saved.id, createdAt: saved.createdAt, photoUrl: "", page: saved.page, source: saved.source, photoSent: false, textChars: 0, explanations });
-              go("result");
-            }}
+            onOpen={openSaved}
             onSettings={() => go("settings")}
             onLanguage={() => go("welcome")}
           />
