@@ -37,7 +37,7 @@ So I built **PageTogether**. A parent takes a photo of the notebook, and the app
 | Judging open answers, explaining | **Cloud** (Gemini through Firebase AI Logic), text only | Explanations in 34 languages need the larger model. Only the words of the page are sent, never the photo. |
 | Note to the teacher | **Cloud** when online; **on the device** (`ONLY_ON_DEVICE`) when offline, for words typed in Roman letters | Online, the larger model gives the best wording. With no network, Gemini Nano still writes the note on the phone, and the app says so. |
 
-Every result shows where it came from, using the SDK's real `inferenceSource`: "Page read on this phone" or "Page read in the cloud". A privacy card counts exactly what was sent: "Photo: stayed on this phone · Sent to the cloud: 312 letters of text".
+Every result shows where it came from, using the SDK's real `inferenceSource`: "Page read on this device" or "Page read in the cloud". A privacy card counts exactly what was sent: "Photo: stayed on this device · Sent to the cloud: 312 letters of text".
 
 Why not `PREFER_ON_DEVICE` for the photo: when the device model is missing, it falls back to the cloud silently. That would upload a child's notebook without asking, so the app checks the device first and asks before any upload.
 
@@ -65,11 +65,11 @@ Urdu, Kashmiri, Sindhi, Arabic, Pashto and Dari switch the whole app to right-to
 1. Open **https://pagetogether-71998.web.app** on a phone or laptop and choose a language.
 2. Tap **Try a sample page → Maths: fractions**.
 3. If your browser cannot read pages on the device, the app asks before using the cloud. Tap **Yes, read it in the cloud**.
-4. See the marks: two answers need attention, with the right answers. Tap **Fix this** on one and change the answer.
+4. See the marks: two answers need attention, with the right answers. Tap **Fix what we read** on one and change the answer.
 5. Tap **Explain this to me**: the roti story and the lesson in your language. Switch languages with the chips at the top.
 6. Tap **Ask my child**, then **Write to the teacher**.
 
-**To see on-device reading:** use Chrome on a desktop (version 139 or later), open `chrome://flags/#prompt-api-for-gemini-nano-multimodal-input`, set it to **Enabled** and restart Chrome. In the app, open **Settings → Set up reading on this phone** for the one-time model download. Pages are then read on your device and the badge says "Page read on this phone". The first read can take up to two minutes.
+**To see on-device reading:** use Chrome on a desktop (version 139 or later), open `chrome://flags/#prompt-api-for-gemini-nano-multimodal-input`, set it to **Enabled** and restart Chrome. In the app, open **Settings → Set up reading on this device** for the one-time model download. Pages are then read on your device and the badge says "Page read on this device". The first read can take up to two minutes.
 
 ## How it was tested
 
