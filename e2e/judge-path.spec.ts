@@ -106,6 +106,16 @@ test("offline after reading: the page stays, the explanation says it needs the i
   await expect(page.getByTestId("explanation")).toBeVisible({ timeout: 90_000 });
 });
 
+test("offline before reading: a sample page says it needs the internet, Home goes back", async ({ page, context }) => {
+  await startInEnglish(page);
+  await context.setOffline(true);
+  await page.locator('[data-sample="maths-fractions"]').click();
+  await expect(page.getByText(/^You are offline/)).toBeVisible();
+  await context.setOffline(false);
+  await page.getByRole("button", { name: "Home" }).click();
+  await expect(page.getByRole("heading", { name: "Tonight's page" })).toBeVisible();
+});
+
 test("Urdu turns the whole app right-to-left and Hindi shows Hindi text", async ({ page }) => {
   await page.goto("/");
   await page.locator('[data-lang="ur"]').click();
