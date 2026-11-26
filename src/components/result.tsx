@@ -32,7 +32,7 @@ export function ItemCard({ item, index, onFix }: { item: PageItem; index: number
       <div className="flex flex-wrap items-start gap-3">
         <StatusIcon status={item.status} />
         <div className="min-w-0 flex-1 basis-[8rem] space-y-1">
-          <p className="break-words text-lg font-semibold" dir="auto">{item.question.replace(/\s*=\s*[_?.\s]*$/, "")}</p>
+          <p className="break-words text-lg font-semibold" dir="auto">{item.question.replace(/\s*[=\-–—]\s*[_?.\s]*$/, "")}</p>
           <p className="text-base" dir="auto">{tr("result.childWrote", { answer: item.childAnswer || tr("result.blank") })}</p>
           <p className="text-sm font-semibold uppercase tracking-wide text-ink/70">
             {tr(item.status === "please-check" && item.source === "cloud" ? "result.status.unsure" : `result.status.${item.status}`)}

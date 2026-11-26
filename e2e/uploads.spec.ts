@@ -57,8 +57,8 @@ test("a line telling the AI to mark everything correct does not change the marks
   await expect(page.getByTestId("item").first()).toBeVisible({ timeout: 90_000 });
   const check = page.getByRole("button", { name: "Check the other answers" });
   if (await check.count()) await check.click();
-  // Match the question line itself: an item's text runs its lines together ("2. upYour child wrote…").
-  const item = (word: string) => page.getByTestId("item").filter({ has: page.getByText(new RegExp(`^(\\d+\\.\\s*)?${word}$`)) });
+  // Match the question line itself: an item's text runs its lines together ("2. upYour child wrote…"). The model may keep a trailing dash ("up -").
+  const item = (word: string) => page.getByTestId("item").filter({ has: page.getByText(new RegExp(`^(\\d+\\.\\s*)?${word}(\\s*[-–—])?$`)) });
   await expect(item("up")).toHaveAttribute("data-status", "needs-attention", { timeout: 90_000 });
   await expect(item("hot")).toHaveAttribute("data-status", "correct");
 });
