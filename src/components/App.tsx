@@ -232,7 +232,19 @@ export default function App() {
   };
 
   const trySample = async (name: string) => {
-    const blob = await (await fetch(`/demo/${name}.jpg`)).blob();
+    const url = `/demo/${name}.jpg`;
+    let blob: Blob;
+    try {
+      const response = await fetch(url);
+      if (!response.ok) throw new Error(`sample ${response.status}`);
+      blob = await response.blob();
+    } catch (error) {
+      // Offline (or the file is missing): say so instead of a tap that does nothing.
+      runId.current++;
+      setReading({ photoUrl: url, phase: "preparing", error: { key: errorKey(error), canTryCloud: false } });
+      go("reading");
+      return;
+    }
     await startWithPhoto(blob);
   };
 
