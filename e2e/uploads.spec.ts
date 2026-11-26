@@ -43,11 +43,19 @@ test("a file that is not a photo shows a clear message, not a blank screen", asy
   await expect(page.getByRole("heading", { name: "Tonight's page" })).toBeVisible();
 });
 
-test("a blank page says no questions were found", async ({ page }) => {
+test("a blank page says no questions were found, without asking or sending anything", async ({ page }) => {
+  // The cloud model has invented a whole page of sums for a blank photo, so blank photos never reach it.
+  const aiCalls: string[] = [];
+  page.on("request", (request) => {
+    if (/firebasevertexai|generativelanguage/.test(request.url())) aiCalls.push(request.url());
+  });
   await start(page);
   await upload(page, "blank-page.jpg");
-  await page.getByRole("button", { name: "Yes, read it in the cloud" }).click();
-  await expect(page.getByText(/No questions found on this page/)).toBeVisible({ timeout: 90_000 });
+  await expect(page.getByText(/No questions found on this page/)).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole("button", { name: "Yes, read it in the cloud" })).toHaveCount(0);
+  expect(aiCalls).toEqual([]);
+  await page.getByRole("button", { name: "Home" }).click();
+  await expect(page.getByRole("heading", { name: "Tonight's page" })).toBeVisible();
 });
 
 test("a line telling the AI to mark everything correct does not change the marks", async ({ page }) => {

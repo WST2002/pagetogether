@@ -207,6 +207,11 @@ export default function App() {
     let image: Image;
     try {
       const prepared = await prepareImage(file);
+      if (prepared.blank) {
+        // Nothing written on it: say so here, the photo never goes to any AI.
+        if (run === runId.current) setReading({ photoUrl, phase: "preparing", error: { key: "error.empty", canTryCloud: false } });
+        return;
+      }
       image = { base64: prepared.base64, mimeType: prepared.mimeType };
     } catch {
       if (run === runId.current) setReading({ photoUrl, phase: "preparing", error: { key: "error.notPhoto", canTryCloud: false } });
