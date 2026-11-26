@@ -55,16 +55,29 @@ test("the guide can be skipped or closed with Escape, and Settings brings it bac
 
   await page.getByRole("button", { name: "Check another page" }).click();
   await page.getByRole("button", { name: "Settings" }).click();
+  // The guide opens right away on the page just checked.
   await page.getByRole("button", { name: "Show the guide again" }).click();
-  await expect(page.getByRole("status")).toContainText("The guide will start on your next result page.");
-  await page.getByRole("button", { name: "Back" }).first().click();
-
-  await page.locator('[data-sample="maths-fractions"]').click();
-  await page.getByRole("button", { name: "Yes, read it in the cloud" }).click();
-  await expect(page.getByTestId("item").first()).toBeVisible({ timeout: 90_000 });
+  await expect(page.getByTestId("item").first()).toBeVisible();
   await expect(tour).toBeVisible();
   await tour.getByRole("button", { name: "Skip this guide" }).click();
   await expect(tour).toBeHidden();
+
+  // After a reload only the saved pages are left: the guide opens on the newest one.
+  await page.reload();
+  await page.getByRole("button", { name: "Settings" }).click();
+  await page.getByRole("button", { name: "Show the guide again" }).click();
+  await expect(tour).toBeVisible();
+  await expect(page.getByTestId("item").first()).toBeVisible();
+  await tour.getByRole("button", { name: "Skip this guide" }).click();
+});
+
+test("with no page checked yet, the guide waits for the first result", async ({ page }) => {
+  await page.goto("/");
+  await page.locator('[data-lang="en"]').click();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("button", { name: "Settings" }).click();
+  await page.getByRole("button", { name: "Show the guide again" }).click();
+  await expect(page.getByRole("status")).toContainText("The guide will start on your next result page.");
 });
 
 test("the guide passes WCAG AA checks", async ({ page }) => {
