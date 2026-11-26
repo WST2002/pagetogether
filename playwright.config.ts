@@ -12,7 +12,13 @@ export default defineConfig({
   workers: 1,
   retries: 0,
   reporter: [["list"]],
-  use: { baseURL, trace: "retain-on-failure", screenshot: "only-on-failure" },
+  use: {
+    baseURL,
+    trace: "retain-on-failure",
+    screenshot: "only-on-failure",
+    // Every test starts with the first-time guide already seen; e2e/tour.spec.ts turns it back on.
+    storageState: { cookies: [], origins: [{ origin: new URL(baseURL).origin, localStorage: [{ name: "pagetogether.tourDone", value: "1" }] }] },
+  },
   projects: [
     { name: "phone", use: { ...devices["Pixel 7"], browserName: "chromium" } },
     { name: "laptop", use: { viewport: { width: 1280, height: 800 }, browserName: "chromium" } },

@@ -1,0 +1,90 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+
+// A first-time parent: no guide seen yet.
+test.use({ storageState: { cookies: [], origins: [] } });
+
+async function readMaths(page: Page) {
+  await page.goto("/");
+  await page.locator('[data-lang="en"]').click();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.locator('[data-sample="maths-fractions"]').click();
+  await page.getByRole("button", { name: "Yes, read it in the cloud" }).click();
+  await expect(page.getByTestId("item").first()).toBeVisible({ timeout: 90_000 });
+}
+
+test("the first result page opens Pagey's guide, which walks every step and closes", async ({ page }) => {
+  await readMaths(page);
+  const tour = page.getByTestId("tour");
+  await expect(tour).toContainText("Hi, I'm Pagey!");
+  await expect(tour).toContainText("Step 1 of");
+  await expect(tour.getByRole("button", { name: "Listen" })).toBeVisible();
+  const total = Number((await tour.getByText(/Step 1 of \d+/).textContent())?.match(/of (\d+)/)?.[1]);
+  expect(total).toBeGreaterThanOrEqual(5);
+
+  await tour.getByRole("button", { name: "Next" }).click();
+  await expect(tour).toContainText("These boxes count the answers");
+  await tour.getByRole("button", { name: "Back" }).click();
+  await expect(tour).toContainText("Hi, I'm Pagey!");
+
+  // Every step keeps its buttons on screen, so a parent can always go on.
+  for (let i = 1; i < total; i++) {
+    await expect(tour.getByRole("button", { name: "Next" })).toBeInViewport();
+    await tour.getByRole("button", { name: "Next" }).click();
+  }
+  await expect(tour).toContainText("Ask your child three easy questions");
+  await expect(tour.getByRole("button", { name: "Got it" })).toBeInViewport();
+  await tour.getByRole("button", { name: "Got it" }).click();
+  await expect(tour).toBeHidden();
+
+  // Seen once: another page does not open it again.
+  await page.getByRole("button", { name: "Check another page" }).click();
+  await page.locator('[data-sample="english-words"]').click();
+  await page.getByRole("button", { name: "Yes, read it in the cloud" }).click();
+  await expect(page.getByTestId("item").first()).toBeVisible({ timeout: 90_000 });
+  await page.waitForTimeout(1500);
+  await expect(page.getByTestId("tour")).toBeHidden();
+});
+
+test("the guide can be skipped or closed with Escape, and Settings brings it back", async ({ page }) => {
+  await readMaths(page);
+  const tour = page.getByTestId("tour");
+  await expect(tour).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(tour).toBeHidden();
+
+  await page.getByRole("button", { name: "Check another page" }).click();
+  await page.getByRole("button", { name: "Settings" }).click();
+  await page.getByRole("button", { name: "Show the guide again" }).click();
+  await expect(page.getByRole("status")).toContainText("The guide will start on your next result page.");
+  await page.getByRole("button", { name: "Back" }).first().click();
+
+  await page.locator('[data-sample="maths-fractions"]').click();
+  await page.getByRole("button", { name: "Yes, read it in the cloud" }).click();
+  await expect(page.getByTestId("item").first()).toBeVisible({ timeout: 90_000 });
+  await expect(tour).toBeVisible();
+  await tour.getByRole("button", { name: "Skip this guide" }).click();
+  await expect(tour).toBeHidden();
+});
+
+test("the guide passes WCAG AA checks", async ({ page }) => {
+  await readMaths(page);
+  await expect(page.getByTestId("tour")).toBeVisible();
+  await page.waitForTimeout(600);
+  const results = await new AxeBuilder({ page }).include('[data-testid="tour"]').withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
+  expect(results.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id)).toEqual([]);
+});
+
+test("on the smallest phone with large text, every step's buttons stay on screen", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await readMaths(page);
+  await page.evaluate(() => (document.documentElement.style.fontSize = "28px"));
+  const tour = page.getByTestId("tour");
+  await expect(tour).toBeVisible();
+  const total = Number((await tour.getByText(/Step 1 of \d+/).textContent())?.match(/of (\d+)/)?.[1]);
+  for (let i = 1; i < total; i++) {
+    await expect(tour.getByRole("button", { name: "Next" })).toBeInViewport();
+    await tour.getByRole("button", { name: "Next" }).click();
+  }
+  await expect(tour.getByRole("button", { name: "Got it" })).toBeInViewport();
+});
