@@ -34,7 +34,9 @@ export function ItemCard({ item, index, onFix }: { item: PageItem; index: number
         <div className="min-w-0 flex-1 basis-[8rem] space-y-1">
           <p className="break-words text-lg font-semibold" dir="auto">{item.question.replace(/\s*=\s*[_?.\s]*$/, "")}</p>
           <p className="text-base" dir="auto">{tr("result.childWrote", { answer: item.childAnswer || tr("result.blank") })}</p>
-          <p className="text-sm font-semibold uppercase tracking-wide text-ink/70">{tr(`result.status.${item.status}`)}</p>
+          <p className="text-sm font-semibold uppercase tracking-wide text-ink/70">
+            {tr(item.status === "please-check" && item.source === "cloud" ? "result.status.unsure" : `result.status.${item.status}`)}
+          </p>
           {item.status === "needs-attention" && item.expected && (
             <p className="text-base font-semibold text-warn" dir="auto">{tr("result.rightAnswer", { answer: item.expected })}</p>
           )}
