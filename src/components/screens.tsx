@@ -826,7 +826,7 @@ export function TeacherScreen({
               </p>
               <SourceBadge source={noteSource} kind="note" />
               {noteSource === "on-device" && <p className="text-base text-warn">{tr("teacher.offlineCaution")}</p>}
-              <div className="grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-2">
+              <div className="grid grid-cols-[repeat(auto-fit,minmax(13rem,1fr))] gap-2">
                 <BigButton
                   variant="secondary"
                   icon="copy"
@@ -841,7 +841,7 @@ export function TeacherScreen({
                   href={`https://wa.me/?text=${encodeURIComponent(note)}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="lift inline-flex min-h-14 items-center justify-center gap-3 rounded-2xl bg-good px-4 text-lg font-semibold text-white"
+                  className="lift inline-flex min-h-14 items-center justify-center gap-3 rounded-2xl bg-good px-4 text-lg font-semibold text-white [overflow-wrap:normal]"
                 >
                   <Icon name="chat" />
                   {tr("teacher.whatsapp")}
