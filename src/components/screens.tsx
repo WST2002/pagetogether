@@ -657,7 +657,8 @@ export function ExplainScreen({
                   <p className="text-lg leading-relaxed" lang={languageByCode(lang).bcp47} dir={languageByCode(lang).dir}>
                     {text}
                   </p>
-                  <ListenButton text={text} lang={lang} />
+                  {/* A new language is a new button, so speech in the old one stops. */}
+                  <ListenButton key={lang} text={text} lang={lang} />
                 </Card>
               ))}
             </div>
@@ -722,7 +723,7 @@ export function AskScreen({
           <p className="text-2xl font-bold leading-snug" data-testid="ask-question">
             {questions[index].ask}
           </p>
-          <ListenButton text={questions[index].ask} />
+          <ListenButton key={index} text={questions[index].ask} />
           {shown ? (
             <>
               <p className="text-xl text-good">{tr("ask.answer", { answer: questions[index].answer })}</p>
