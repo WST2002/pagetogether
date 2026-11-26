@@ -60,7 +60,7 @@ export function SourceBadge({ source, kind = "read" }: { source: InferenceSource
       data-source={source}
       className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-sm font-semibold ${onDevice ? "bg-good/10 text-good" : "bg-sky-100 text-sky-800"}`}
     >
-      <Icon name={onDevice ? "phone" : "cloud"} className="size-4" />
+      <Icon name={onDevice ? "device" : "cloud"} className="size-4" />
       {text}
     </span>
   );
