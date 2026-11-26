@@ -870,7 +870,8 @@ export function SettingsScreen({
   onSetupDevice: (onProgress: (fraction: number) => void) => Promise<boolean>;
   onChange: (settings: Settings) => void;
   onDeleted: () => void;
-  onTourAgain: () => void;
+  // Opens the guide on a page when there is one to show; false when the parent has to check a page first.
+  onTourAgain: () => boolean;
   onBack: () => void;
 }) {
   const { tr } = useI18n();
@@ -972,8 +973,7 @@ export function SettingsScreen({
         <BigButton
           variant="secondary"
           onClick={() => {
-            onTourAgain();
-            setTourAgain(true);
+            if (!onTourAgain()) setTourAgain(true);
           }}
         >
           {tr("settings.tour")}
