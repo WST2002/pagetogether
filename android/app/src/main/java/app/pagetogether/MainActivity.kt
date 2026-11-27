@@ -124,6 +124,29 @@ private fun App(speak: (String, Language) -> Unit, stopSpeaking: () -> Unit) {
     var language by remember { mutableStateOf(LANGUAGES[1]) }
     val explanations = remember { mutableStateOf(mapOf<String, Explanation>()) }
     var run by remember { mutableStateOf(0) }
+    var checking by remember { mutableStateOf(false) }
+    var checkError by remember { mutableStateOf<String?>(null) }
+
+    fun checkOthers() {
+        val sent = page ?: return
+        if (checking) return
+        checking = true
+        checkError = null
+        scope.launch {
+            try {
+                val verdicts = Ai.judge(sent)
+                // A line the parent corrected while the cloud was checking keeps the parent's version.
+                val current = page ?: return@launch
+                val still = verdicts.filter { v -> current.items.getOrNull(v.index)?.let { it.question == sent.items[v.index].question && it.childAnswer == sent.items[v.index].childAnswer } == true }
+                page = current.withVerdicts(still)
+                explanations.value = emptyMap()
+            } catch (error: Throwable) {
+                checkError = error.message ?: "Something went wrong. Please try again."
+            } finally {
+                checking = false
+            }
+        }
+    }
 
     fun read(photo: Bitmap, cloud: Boolean) {
         val mine = ++run
@@ -188,6 +211,9 @@ private fun App(speak: (String, Language) -> Unit, stopSpeaking: () -> Unit) {
                         photoSent = photoSent,
                         onBack = ::back,
                         onFix = { index, q, a -> page = p.fix(index, q, a); explanations.value = emptyMap() },
+                        checking = checking,
+                        checkError = checkError,
+                        onCheck = ::checkOthers,
                         onExplain = { screen = Screen.Explain },
                         onAsk = { screen = Screen.Ask },
                         speak = { speak(it, LANGUAGES[0]) },
@@ -292,7 +318,7 @@ private fun SourceBadge(source: Source, photoSent: Boolean) {
 }
 
 @Composable
-private fun ResultScreen(page: Page, source: Source, photoSent: Boolean, onBack: () -> Unit, onFix: (Int, String, String) -> Unit, onExplain: () -> Unit, onAsk: () -> Unit, speak: (String) -> Unit) {
+private fun ResultScreen(page: Page, source: Source, photoSent: Boolean, onBack: () -> Unit, onFix: (Int, String, String) -> Unit, checking: Boolean, checkError: String?, onCheck: () -> Unit, onExplain: () -> Unit, onAsk: () -> Unit, speak: (String) -> Unit) {
     var fixing by remember { mutableStateOf<Int?>(null) }
     Heading(listOf(page.subject, page.topic).filter { it.isNotBlank() }.joinToString(": ").ifBlank { "Today's page" }, onBack = onBack)
     SourceBadge(source, photoSent)
@@ -326,6 +352,18 @@ private fun ResultScreen(page: Page, source: Source, photoSent: Boolean, onBack:
             }
             TextButton(onClick = { fixing = index }) { Text("Fix what we read", fontSize = 16.sp) }
         }
+    }
+    if (page.needsCloud.isNotEmpty()) {
+        if (checking) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                CircularProgressIndicator(Modifier.size(24.dp), color = Accent)
+                Text("Checking the other answers in the cloud…", fontSize = 17.sp, color = Ink)
+            }
+        } else {
+            BigButton("Check the other answers", onClick = onCheck)
+            Text("Only the words are sent, never the photo.", fontSize = 15.sp, color = Muted)
+        }
+        checkError?.let { Text(it, fontSize = 16.sp, color = Color(0xFFB3261E)) }
     }
     if (page.teacherNote.isNotBlank()) {
         CardBox {
