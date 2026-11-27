@@ -259,6 +259,8 @@ export default function App() {
     if (run !== runId.current) return;
     setNano(status);
     if (readRoute(status, false, settingsRef.current.readMode) === "on-device") await read(image, photoUrl, "on-device", run);
+    // With no network the cloud cannot help: say so now, instead of asking to send the photo and failing after Yes.
+    else if (offline()) setReading({ photoUrl, phase: "preparing", error: { key: "error.offline", canTryCloud: false } });
     else setConsent({ image, photoUrl, run });
   };
 
