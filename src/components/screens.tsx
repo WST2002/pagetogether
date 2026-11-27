@@ -728,7 +728,7 @@ export function AskScreen({
               <div className="grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-2">
                 <BigButton onClick={() => answer(true)}>✓ {tr("ask.right")}</BigButton>
                 <BigButton variant="secondary" onClick={() => answer(false)}>
-                  ↺ {tr("ask.again")}
+                  {tr("ask.again")}
                 </BigButton>
               </div>
             </>
