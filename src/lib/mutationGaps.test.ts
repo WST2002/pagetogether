@@ -26,9 +26,9 @@ describe("gaps found by mutation testing: parsePageResult", () => {
     expect(page.items[0]).toMatchObject({ question: "12 + 7", childAnswer: "19", status: "correct" });
   });
 
-  it("does not treat a blank after '=' as an answer", () => {
+  it("does not treat a blank after '=' as an answer: the sum was left blank", () => {
     const page = parsePageResult(JSON.stringify({ items: [{ question: "6 + 6 = ____", childAnswer: "" }] }));
-    expect(page.items[0]).toMatchObject({ question: "6 + 6 = ____", childAnswer: "", status: "please-check" });
+    expect(page.items[0]).toMatchObject({ question: "6 + 6 = ____", childAnswer: "", status: "needs-attention", expected: "12" });
   });
 
   it("keeps a separate answer even when the question has '='", () => {

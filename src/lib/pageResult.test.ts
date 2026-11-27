@@ -36,7 +36,7 @@ describe("parsePageResult", () => {
   it("fills safe defaults when fields are missing", () => {
     const page = parsePageResult(JSON.stringify({ items: [{ question: "3 x 4" }] }));
     expect(page).toMatchObject({ subject: "", topic: "", teacherNote: "", homeworkDue: "" });
-    expect(page.items[0]).toMatchObject({ childAnswer: "", status: "please-check" });
+    expect(page.items[0]).toMatchObject({ childAnswer: "", status: "needs-attention", expected: "12" });
   });
 
   it("drops empty items", () => {
