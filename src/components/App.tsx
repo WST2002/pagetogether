@@ -113,10 +113,15 @@ export default function App() {
 
   // Other open tabs of the app hear when pages are saved or deleted here, so their lists never show deleted pages.
   const pagesChannel = useRef<BroadcastChannel | null>(null);
+  // Set further down, once the screen helpers exist: a page deleted in another tab is closed here too.
+  const deletedElsewhere = useRef<() => void>(() => undefined);
   useEffect(() => {
     if (typeof BroadcastChannel === "undefined") return;
     const channel = new BroadcastChannel("pagetogether-pages");
-    channel.onmessage = () => void refreshRecent();
+    channel.onmessage = (event: MessageEvent) => {
+      if (event.data === "deleted") deletedElsewhere.current();
+      void refreshRecent();
+    };
     pagesChannel.current = channel;
     return () => channel.close();
   }, [refreshRecent]);
@@ -128,6 +133,15 @@ export default function App() {
     const depth = (history.state?.depth ?? 0) + (replace ? 0 : 1);
     if (typeof history !== "undefined") (replace ? history.replaceState : history.pushState).call(history, { screen: next, depth }, "");
   }, []);
+
+  useEffect(() => {
+    deletedElsewhere.current = () => {
+      releasePhoto();
+      setSession(null);
+      recorded.current.clear();
+      if (["result", "explain", "ask", "teacher"].includes(screenRef.current)) go("home", true);
+    };
+  }, [go, releasePhoto, setSession]);
 
   // Stops any reading in progress: its result, error or consent request will be ignored.
   const abortReading = useCallback(() => {
@@ -477,7 +491,7 @@ export default function App() {
               recorded.current.clear();
               setRecent([]);
               setWeek({ strong: [], weak: [] });
-              pagesChannel.current?.postMessage("changed");
+              pagesChannel.current?.postMessage("deleted");
               await updateSettings({ ...DEFAULT_SETTINGS, lang: settingsRef.current.lang, chosenLanguage: true });
             }}
             onBack={back}

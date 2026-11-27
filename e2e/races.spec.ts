@@ -112,3 +112,21 @@ test("deleting everything in one tab clears Earlier pages in another open tab", 
 
   await expect(empty).toBeVisible();
 });
+
+test("a page still open in another tab is closed when everything is deleted, so a later save cannot bring it back", async ({ page, context }) => {
+  await start(page);
+  await readSample(page, "maths-fractions");
+
+  const other = await context.newPage();
+  await other.goto("/");
+  await other.getByRole("button", { name: "Settings" }).click();
+  await other.getByRole("button", { name: "Delete everything" }).click();
+  await other.getByRole("button", { name: "Yes, delete" }).click();
+  await expect(other.getByText("Everything is deleted.")).toBeVisible();
+
+  // The first tab drops the deleted page and goes home, with nothing left to save.
+  await expect(page.getByTestId("item")).toHaveCount(0);
+  await expect(page.getByText("Pages you check will appear here.")).toBeVisible();
+  await other.goto("/");
+  await expect(other.getByText("Pages you check will appear here.")).toBeVisible();
+});
