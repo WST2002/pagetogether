@@ -71,13 +71,16 @@ test("the guide can be skipped or closed with Escape, and Settings brings it bac
   await tour.getByRole("button", { name: "Skip this guide" }).click();
 });
 
-test("with no page checked yet, the guide waits for the first result", async ({ page }) => {
+test("with no page checked yet, the button opens a sample page and the guide starts on it", async ({ page }) => {
+  // A grey line saying "next time" looked like a click that did nothing, so the button now shows the guide at once.
   await page.goto("/");
   await page.locator('[data-lang="en"]').click();
   await page.getByRole("button", { name: "Continue" }).click();
   await page.getByRole("button", { name: "Settings" }).click();
   await page.getByRole("button", { name: "Show the guide again" }).click();
-  await expect(page.getByRole("status")).toContainText("The guide will start on your next result page.");
+  await page.getByRole("button", { name: "Yes, read it in the cloud" }).click();
+  await expect(page.getByTestId("item").first()).toBeVisible({ timeout: 90_000 });
+  await expect(page.getByTestId("tour")).toBeVisible();
 });
 
 test("the guide passes WCAG AA checks", async ({ page }) => {
