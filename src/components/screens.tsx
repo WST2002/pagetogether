@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { LANGUAGES, languageByCode, type LangCode } from "@/i18n/languages";
+import { LANGUAGES, languageByCode, matchesLanguage, type LangCode } from "@/i18n/languages";
 import type { MessageKey } from "@/i18n/messages";
 import { buildTeacherNotePrompt } from "@/lib/ai/prompts";
 import type { InferenceSourceLabel } from "@/lib/ai/models";
@@ -50,13 +50,7 @@ export function WelcomeScreen({
   const { tr } = useI18n();
   const [query, setQuery] = useState("");
   const anchor = useRef<{ code: LangCode; top: number } | null>(null);
-  const needle = query.trim().toLowerCase();
-  const matches = (language: (typeof LANGUAGES)[number]) =>
-    !needle ||
-    language.english.toLowerCase().includes(needle) ||
-    language.native.toLowerCase().includes(needle) ||
-    language.code === needle;
-  const groups = [INDIAN_LANGUAGES, WORLD_LANGUAGES].map((group) => group.filter(matches));
+  const groups = [INDIAN_LANGUAGES, WORLD_LANGUAGES].map((group) => group.filter((language) => matchesLanguage(language, query)));
   const current = languageByCode(lang);
   // The screen switches to the picked language at once; keep the tapped button under the finger even if the texts above change length.
   useLayoutEffect(() => {
