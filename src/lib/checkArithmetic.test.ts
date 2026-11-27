@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkArithmetic } from "./checkArithmetic";
+import { checkArithmetic, formatExpected } from "./checkArithmetic";
 
 const verdict = (question: string, answer: string) => {
   const check = checkArithmetic(question, answer);
@@ -145,5 +145,26 @@ describe("checkArithmetic", () => {
 
   it("never divides by zero", () => {
     expect(checkArithmetic("5 ÷ 0", "0")).toEqual({ decidable: false });
+  });
+});
+
+describe("formatExpected", () => {
+  it("shows the right answer to a fraction sum as a fraction, the way the child is learning it", () => {
+    expect(formatExpected("1/3 + 1/3", "2/6", 0.6667)).toBe("2/3");
+    expect(formatExpected("1/4 + 1/4", "2/8", 0.5)).toBe("1/2");
+    expect(formatExpected("5/6 - 1/2", "4/4", 0.3333)).toBe("1/3");
+  });
+
+  it("keeps decimals when the child answered in decimals or the sum is a whole number", () => {
+    expect(formatExpected("1/4 + 1/4", "0.4", 0.5)).toBe("0.5");
+    expect(formatExpected("0.5 + 0.2", "0.6", 0.7)).toBe("0.7");
+    expect(formatExpected("1/2 + 1/2", "2", 1)).toBe("1");
+    expect(formatExpected("12 ÷ 5", "2", 2.4)).toBe("2.4");
+  });
+
+  it("writes the right answer in the same digits the child used", () => {
+    expect(formatExpected("९ - ४", "६", 5)).toBe("५");
+    expect(formatExpected("১২ + ৮", "২১", 20)).toBe("২০");
+    expect(formatExpected("9 - 4", "6", 5)).toBe("5");
   });
 });

@@ -17,16 +17,23 @@ export function looksBlank(rgba: Uint8ClampedArray, limit = 0.003): boolean {
   return marks / lum.length < limit;
 }
 
+// A PNG with a see-through background would turn black as a JPEG and hide dark ink: lay it on white paper first.
+function drawOnWhite(context: OffscreenCanvasRenderingContext2D, bitmap: ImageBitmap, width: number, height: number): void {
+  context.fillStyle = "#fff";
+  context.fillRect(0, 0, width, height);
+  context.drawImage(bitmap, 0, 0, width, height);
+}
+
 export async function prepareImage(file: Blob): Promise<{ blob: Blob; base64: string; mimeType: "image/jpeg"; blank: boolean }> {
   const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
   const size = fitSize(bitmap.width, bitmap.height);
   const canvas = new OffscreenCanvas(size.width, size.height);
   const context = canvas.getContext("2d");
   if (!context) throw new Error("Could not prepare the photo: this browser cannot draw images. Try Chrome.");
-  context.drawImage(bitmap, 0, 0, size.width, size.height);
+  drawOnWhite(context, bitmap, size.width, size.height);
   const small = fitSize(bitmap.width, bitmap.height, 160);
   const probe = new OffscreenCanvas(small.width, small.height).getContext("2d");
-  probe?.drawImage(bitmap, 0, 0, small.width, small.height);
+  if (probe) drawOnWhite(probe, bitmap, small.width, small.height);
   const blank = probe ? looksBlank(probe.getImageData(0, 0, small.width, small.height).data) : false;
   bitmap.close();
   const blob = await canvas.convertToBlob({ type: "image/jpeg", quality: 0.85 });

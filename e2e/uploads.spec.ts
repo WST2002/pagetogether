@@ -43,6 +43,22 @@ test("a file that is not a photo shows a clear message, not a blank screen", asy
   await expect(page.getByRole("heading", { name: "Tonight's page" })).toBeVisible();
 });
 
+test("on a device that cannot read pages itself, the steps never say 'on this device'", async ({ page }) => {
+  await start(page);
+  await upload(page, "phone-photo-exif-rotated.jpg");
+  await expect(page.getByRole("button", { name: "Yes, read it in the cloud" })).toBeVisible();
+  await expect(page.getByText("Reading the page in the cloud…")).toBeAttached();
+  await expect(page.getByText("Reading the page on this device…")).toHaveCount(0);
+});
+
+test("a PNG with a see-through background (exported from a notes app) is read, not called blank", async ({ page }) => {
+  await start(page);
+  await upload(page, "transparent-page.png");
+  await page.getByRole("button", { name: "Yes, read it in the cloud" }).click();
+  await expect(page.getByTestId("item").first()).toBeVisible({ timeout: 90_000 });
+  await expect(page.getByTestId("item").filter({ hasText: "9 - 4" })).toHaveAttribute("data-status", "needs-attention");
+});
+
 test("a blank page says no questions were found, without asking or sending anything", async ({ page }) => {
   // The cloud model has invented a whole page of sums for a blank photo, so blank photos never reach it.
   const aiCalls: string[] = [];

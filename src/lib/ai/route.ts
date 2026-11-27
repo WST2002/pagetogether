@@ -4,6 +4,7 @@ import { AiError } from "./resilience";
 export const READ_PROMPT = `You are reading a photo of a child's school notebook or worksheet page.
 List every question or exercise on the page and the child's answer exactly as the child wrote it, even if it looks wrong.
 Do not correct, judge or solve anything. If an answer is blank, use an empty string.
+If the child crossed out an answer and wrote another one, give only the answer that is not crossed out.
 When the child wrote the answer on the same line as the question (after =, a dash or a colon), put only the child's part in childAnswer and the printed part in question.
 Also give the subject, the topic, any note the teacher wrote (often in red ink), and the homework due date if one is written.
 Reply with JSON only, matching the given schema. Use English for subject and topic.`;

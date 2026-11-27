@@ -48,4 +48,21 @@ describe("tourDone / setTourDone", () => {
     expect(tourDone(blocked)).toBe(false);
     expect(() => setTourDone(true, blocked)).not.toThrow();
   });
+
+  it("does not throw when the browser blocks storage itself (cookies blocked)", () => {
+    const original = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+    Object.defineProperty(globalThis, "localStorage", {
+      configurable: true,
+      get() {
+        throw new DOMException("denied", "SecurityError");
+      },
+    });
+    try {
+      expect(tourDone()).toBe(false);
+      expect(() => setTourDone(true)).not.toThrow();
+    } finally {
+      if (original) Object.defineProperty(globalThis, "localStorage", original);
+      else delete (globalThis as { localStorage?: Storage }).localStorage;
+    }
+  });
 });
