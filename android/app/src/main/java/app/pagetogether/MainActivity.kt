@@ -400,7 +400,7 @@ private fun ResultScreen(page: Page, source: Source, photoSent: Boolean, onBack:
 
 @Composable
 private fun Count(value: Int, label: String, color: Color, modifier: Modifier) {
-    Column(modifier.clip(RoundedCornerShape(16.dp)).background(color.copy(alpha = 0.12f)).padding(vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(modifier.clip(RoundedCornerShape(16.dp)).background(color.copy(alpha = 0.12f)).padding(vertical = 12.dp, horizontal = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Text("$value", fontSize = 30.sp, fontWeight = FontWeight.ExtraBold, color = color)
         Text(label, fontSize = 13.sp, color = color, textAlign = TextAlign.Center)
     }
