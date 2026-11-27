@@ -457,10 +457,10 @@ export default function App() {
             onChange={(next) => void updateSettings(next)}
             onTourAgain={() => {
               setTourDone(false);
+              // Always something to see at once: the page on screen, the newest saved page, or a sample page.
               if (session) go("result");
               else if (recent[0]) openSaved(recent[0]);
-              else return false;
-              return true;
+              else void trySample("maths-fractions");
             }}
             onDeleted={async () => {
               releasePhoto();

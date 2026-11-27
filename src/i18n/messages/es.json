@@ -170,6 +170,5 @@
   "tour.back": "Atrás",
   "tour.skip": "Saltar esta guia",
   "tour.done": "Entendido",
-  "settings.tour": "Mostrar la guia otra vez",
-  "settings.tourAgain": "La guia empezara en su siguiente pagina de resultados."
+  "settings.tour": "Mostrar la guia otra vez"
 }
