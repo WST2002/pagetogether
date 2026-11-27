@@ -170,6 +170,5 @@
   "tour.back": "Retour",
   "tour.skip": "Passer ce guide",
   "tour.done": "Compris",
-  "settings.tour": "Afficher encore le guide",
-  "settings.tourAgain": "Le guide va commencer sur votre prochaine page de résultat."
+  "settings.tour": "Afficher encore le guide"
 }

@@ -875,13 +875,11 @@ export function SettingsScreen({
   onSetupDevice: (onProgress: (fraction: number) => void) => Promise<boolean>;
   onChange: (settings: Settings) => void;
   onDeleted: () => void;
-  // Opens the guide on a page when there is one to show; false when the parent has to check a page first.
-  onTourAgain: () => boolean;
+  onTourAgain: () => void;
   onBack: () => void;
 }) {
   const { tr } = useI18n();
   const [confirm, setConfirm] = useState(false);
-  const [tourAgain, setTourAgain] = useState(false);
   const [deleted, setDeleted] = useState<"done" | "cloud-failed" | null>(null);
   const [download, setDownload] = useState<number | "failed" | null>(null);
   return (
@@ -975,19 +973,9 @@ export function SettingsScreen({
         )}
       </Card>
       <Card className="space-y-2">
-        <BigButton
-          variant="secondary"
-          onClick={() => {
-            if (!onTourAgain()) setTourAgain(true);
-          }}
-        >
+        <BigButton variant="secondary" onClick={onTourAgain}>
           {tr("settings.tour")}
         </BigButton>
-        {tourAgain && (
-          <p className="text-base text-ink/70" role="status">
-            {tr("settings.tourAgain")}
-          </p>
-        )}
       </Card>
       <Card className="space-y-3">
         <p className="text-base text-ink/70">{tr("settings.progressNote")}</p>
