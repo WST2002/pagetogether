@@ -5,7 +5,7 @@ import { loadMessages, t, type MessageKey } from "@/i18n/messages";
 import type { InferenceSourceLabel } from "@/lib/ai/models";
 import { buildExplainPrompt, buildJudgePrompt, type Explanation } from "@/lib/ai/prompts";
 import { nanoStatus, readRoute, type NanoStatus, type ReadMode } from "@/lib/ai/route";
-import { AiError } from "@/lib/ai/resilience";
+import { AiError, withTimeout } from "@/lib/ai/resilience";
 import { progressFromPage, weekSummary } from "@/lib/progress";
 import { prepareImage } from "@/lib/image";
 import { demoPage } from "@/lib/demoPage";
@@ -48,6 +48,8 @@ const errorKey = (error: unknown): MessageKey => (error instanceof AiError ? `er
 
 // The AI code loads after the first screen (keeps startup light), then is cached for offline use.
 const warmAiCode = () => Promise.all([import("@/lib/ai/readPage"), import("@/lib/ai/explain"), import("@/lib/cloudData")]);
+// A last guard over the whole read (loading the AI code, the security token, the model): the parent never waits forever.
+const READ_LIMIT_MS: Record<ReadMode, number> = { "on-device": 200_000, cloud: 90_000 };
 const newId = () => (typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : String(Date.now()));
 
 // Only cloud verdicts for items the parent has not changed since the request was sent.
@@ -214,8 +216,10 @@ export default function App() {
     setReading({ photoUrl, phase: mode === "on-device" ? "reading-device" : "reading-cloud" });
     if (screenRef.current !== "reading") go("reading");
     try {
-      const { readPage } = await import("@/lib/ai/readPage");
-      const result = await readPage(image, mode);
+      const result = await withTimeout(
+        import("@/lib/ai/readPage").then(({ readPage }) => readPage(image, mode)),
+        READ_LIMIT_MS[mode],
+      );
       if (run !== runId.current) return;
       setReading({ photoUrl, phase: "checking" });
       const next: Session = { id: newId(), createdAt: Date.now(), photoUrl, page: result.page, source: result.source, photoSent: mode === "cloud", textChars: 0, explanations: {} };
