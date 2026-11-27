@@ -126,7 +126,12 @@ export default function App() {
     return () => channel.close();
   }, [refreshRecent]);
 
+  // Where the next screen should be scrolled to: the top for a new screen, the old place when going Back.
+  const scrollTarget = useRef(0);
   const go = useCallback((next: Screen, replace = false) => {
+    // Remember how far down this screen was, so Back can return to the same place.
+    if (!replace) history.replaceState({ ...history.state, scroll: window.scrollY }, "");
+    scrollTarget.current = 0;
     screenRef.current = next;
     setScreen(next);
     // depth = how many app screens are behind this one, so Back never leaves the app.
@@ -163,6 +168,7 @@ export default function App() {
       screenRef.current = first;
       setScreen(first);
       history.replaceState({ screen: first, depth: 0 }, "");
+      history.scrollRestoration = "manual";
       setReady(true);
       const idle = (callback: () => void) => ("requestIdleCallback" in window ? requestIdleCallback(callback) : setTimeout(callback, 1500));
       idle(() => void warmAiCode().catch(() => undefined));
@@ -170,6 +176,7 @@ export default function App() {
     const onPop = (event: PopStateEvent) => {
       if (screenRef.current === "reading") abortReading();
       const next = (event.state?.screen as Screen) ?? "home";
+      scrollTarget.current = event.state?.scroll ?? 0;
       screenRef.current = next;
       setScreen(next);
     };
@@ -357,6 +364,7 @@ export default function App() {
       firstScreen.current = false;
       return;
     }
+    window.scrollTo({ top: scrollTarget.current, behavior: "instant" });
     const heading = document.querySelector<HTMLElement>("main h1");
     if (!heading || heading.contains(document.activeElement)) return;
     heading.tabIndex = -1;
