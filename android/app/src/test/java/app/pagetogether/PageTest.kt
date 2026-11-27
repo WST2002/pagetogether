@@ -67,4 +67,17 @@ class PageTest {
         val page = parsePage(modelText)
         assertEquals(listOf(Verdict(2, false, "big")), parseVerdicts("""[{"index": 2, "correct": false, "expected": "big"}]""", page))
     }
+
+    @Test fun aNoteTheModelWroteAsNullIsEmpty() {
+        val page = parsePage("""{"subject": "English", "topic": "Essay", "teacherNote": "null", "items": [{"question": "12 + 7", "childAnswer": "N/A"}]}""")
+        assertEquals("", page.teacherNote)
+        assertEquals("", page.items[0].childAnswer)
+    }
+
+    @Test fun theTeachersRemarkIsTheNoteNeverAlsoAQuestion() {
+        val remark = "Punten kloppen niet, kijk nog eens goed"
+        val page = parsePage("""{"subject": "Maths", "topic": "Graphs", "teacherNote": "$remark", "items": [{"question": "$remark", "childAnswer": ""}, {"question": "3 + 4", "childAnswer": "7"}]}""")
+        assertEquals(remark, page.teacherNote)
+        assertEquals(listOf("3 + 4"), page.items.map { it.question })
+    }
 }
