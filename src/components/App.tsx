@@ -8,6 +8,7 @@ import { nanoStatus, readRoute, type NanoStatus, type ReadMode } from "@/lib/ai/
 import { AiError } from "@/lib/ai/resilience";
 import { progressFromPage, weekSummary } from "@/lib/progress";
 import { prepareImage } from "@/lib/image";
+import { demoPage } from "@/lib/demoPage";
 import { applyCloudVerdicts, applyCorrection, type CloudVerdict, type PageResult } from "@/lib/pageResult";
 import { DEFAULT_SETTINGS, getSettings, listPages, savePage, saveSettings, type SavedPage, type Settings } from "@/lib/store";
 import { setTourDone, tourDone } from "@/lib/tour";
@@ -30,6 +31,8 @@ export interface Session {
   photoSent: boolean;
   textChars: number;
   explanations: Partial<Record<LangCode, { explanation: Explanation; source: InferenceSourceLabel }>>;
+  // The ready-made sample page the guide opens on before any page is checked: never saved, never read by any AI.
+  demo?: boolean;
 }
 
 export interface ReadingState {
@@ -177,6 +180,7 @@ export default function App() {
   };
 
   const persist = async (next: Session) => {
+    if (next.demo) return;
     const explanations = Object.fromEntries(Object.entries(next.explanations).map(([lang, value]) => [lang, value?.explanation]));
     await savePage({ id: next.id, createdAt: next.createdAt, page: next.page, source: next.source, explanations }).catch(() => undefined);
     await refreshRecent();
@@ -314,7 +318,7 @@ export default function App() {
       if (next && next.id === sent.id) {
         void persist(next);
         const progress = progressFromPage(next.page, next.createdAt);
-        if (progress && !recorded.current.has(next.id)) {
+        if (progress && !next.demo && !recorded.current.has(next.id)) {
           recorded.current.add(next.id);
           void import("@/lib/cloudData").then((m) => m.recordProgress(progress)).catch(() => recorded.current.delete(next.id));
         }
@@ -460,7 +464,12 @@ export default function App() {
               // Always something to see at once: the page on screen, the newest saved page, or a sample page.
               if (session) go("result");
               else if (recent[0]) openSaved(recent[0]);
-              else void trySample("maths-fractions");
+              else {
+                runId.current++;
+                releasePhoto();
+                setSession({ id: "demo", createdAt: Date.now(), photoUrl: "", page: demoPage(), source: "cloud", photoSent: false, textChars: 0, explanations: {}, demo: true });
+                go("result");
+              }
             }}
             onDeleted={async () => {
               releasePhoto();
