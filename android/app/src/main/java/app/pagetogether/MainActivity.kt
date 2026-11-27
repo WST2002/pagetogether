@@ -357,6 +357,8 @@ private fun ResultScreen(page: Page, source: Source, photoSent: Boolean, onBack:
         }
     }
     if (page.needsCloud.isNotEmpty()) {
+        // Above the button, so the parent sees why nothing changed even when the button sits at the bottom edge.
+        checkError?.let { Text(it, fontSize = 16.sp, color = Color(0xFFB3261E)) }
         if (checking) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 CircularProgressIndicator(Modifier.size(24.dp), color = Accent)
@@ -366,7 +368,6 @@ private fun ResultScreen(page: Page, source: Source, photoSent: Boolean, onBack:
             BigButton("Check the other answers", onClick = onCheck)
             Text("Only the words are sent, never the photo.", fontSize = 15.sp, color = Muted)
         }
-        checkError?.let { Text(it, fontSize = 16.sp, color = Color(0xFFB3261E)) }
     }
     if (page.teacherNote.isNotBlank()) {
         CardBox {
