@@ -63,7 +63,7 @@ describe("loadMessages and t", () => {
 describe("Arabic stays in one formal style", () => {
   it("has no Egyptian dialect words", () => {
     const messages = JSON.parse(readFileSync(join(dir, "ar.json"), "utf8")) as Record<string, string>;
-    const dialect = /عاوز|لسه|(?:^|\s)اللي(?:\s|$)|دلوقتي|كده|عشان|مش |بيروح|هتروح|هنحفظ|تاني|قدرناش|ما يقدرش|يقدر |ما قدرش|اتحذف|اتفحص|اتقرت|اتكتبت|بيتفهم|حاجة|اعملها|الصفحة دي|لوحده/;
+    const dialect = /عاوز|لسه|(?:^|\s)اللي(?:\s|$)|دلوقتي|كده|عشان|مش |بيروح|هتروح|هنحفظ|تاني|قدرناش|ما يقدرش|يقدر |ما قدرش|اتحذف|اتفحص|اتقرت|اتكتبت|بيتفهم|حاجة|اعملها|الصفحة دي|لوحده|يقرا|تاخد|خلي /;
     for (const [key, text] of Object.entries(messages)) expect(text, `ar ${key}`).not.toMatch(dialect);
   });
 });
