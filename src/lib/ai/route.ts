@@ -7,7 +7,7 @@ List every question or exercise on the page and the child's answer exactly as th
 Do not correct, judge or solve anything. If an answer is blank, use an empty string.
 If the child crossed out an answer and wrote another one, give only the answer that is not crossed out.
 When the child wrote the answer on the same line as the question (after =, a dash or a colon), put only the child's part in childAnswer and the printed part in question.
-Also give the subject, the topic, any note the teacher wrote (often in red ink), and the homework due date if one is written.
+Also give the subject, the topic, any note the teacher wrote (often in red ink), and the homework due date if one is written. A teacher's remark or mark goes only in teacherNote, never in items. If there is no note or no due date, use an empty string.
 Reply with JSON only, matching the given schema. Use English for subject and topic.`;
 
 export type NanoStatus = "available" | "downloadable" | "downloading" | "unavailable";
