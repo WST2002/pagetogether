@@ -98,3 +98,27 @@ test("offline on a device that cannot read pages, a photo gets the offline messa
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await context.setOffline(false);
 });
+
+test("back online after the offline message, the photo goes on to the cloud question by itself", async ({ page, context }) => {
+  await page.addInitScript(() => {
+    delete (window as { LanguageModel?: unknown }).LanguageModel;
+  });
+  await start(page);
+  await context.setOffline(true);
+  await page.getByTestId("gallery-input").setInputFiles("e2e/fixtures/phone-photo-exif-rotated.jpg");
+  await expect(page.locator("main [role=alert]")).toContainText("You are offline");
+  await context.setOffline(false);
+  await expect(page.getByRole("button", { name: "Yes, read it in the cloud" })).toBeVisible();
+});
+
+test("a sample tapped while offline offers Try again, and goes on by itself once back online", async ({ page, context }) => {
+  await start(page);
+  await context.setOffline(true);
+  await page.locator('[data-sample="maths-fractions"]').click();
+  await expect(page.locator("main [role=alert]")).toContainText("You are offline");
+  // Still offline, Try again keeps the message instead of failing silently.
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(page.locator("main [role=alert]")).toContainText("You are offline");
+  await context.setOffline(false);
+  await expect(page.getByRole("button", { name: "Yes, read it in the cloud" })).toBeVisible();
+});

@@ -395,12 +395,15 @@ export function ReadingScreen({
   state,
   onCancel,
   onTryCloud,
+  onRetry,
   onHome,
   deviceFirst,
 }: {
   state: ReadingState;
   onCancel: () => void;
   onTryCloud: () => void;
+  // Offline: try the same photo again once the internet is back.
+  onRetry: () => void;
   onHome: () => void;
   // Whether this device will read the page itself; until reading starts, the steps say where it will happen.
   deviceFirst: boolean;
@@ -426,6 +429,7 @@ export function ReadingScreen({
                 {tr(state.error.key)}
               </p>
               {state.error.canTryCloud && <BigButton onClick={onTryCloud}>{tr("error.tryCloud")}</BigButton>}
+              {state.error.key === "error.offline" && <BigButton onClick={onRetry}>{tr("error.retry")}</BigButton>}
               <BigButton variant="secondary" onClick={onHome}>
                 {tr("nav.home")}
               </BigButton>
