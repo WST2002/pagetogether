@@ -1,5 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
+import { languageByCode, type LangCode } from "@/i18n/languages";
+import { loadMessages, t } from "@/i18n/messages";
 import type { ObjectStoryScene } from "@/lib/objectStory";
 import { useI18n } from "./i18n";
 import { Icon } from "./icons";
@@ -80,22 +82,34 @@ function Objects({ scene, step }: { scene: ObjectStoryScene; step: number }) {
   );
 }
 
-export function ObjectStory({ scene, question }: { scene: ObjectStoryScene; question: string }) {
-  const { tr } = useI18n();
+// The story is told in the language the parent picked for the explanation, which can differ from the app's language.
+export function ObjectStory({ scene, question, lang }: { scene: ObjectStoryScene; question: string; lang: LangCode }) {
+  const { tr, lang: uiLang } = useI18n();
   const [step, setStep] = useState(0);
+  const [shown, setShown] = useState<LangCode>(uiLang);
+  useEffect(() => {
+    let live = true;
+    loadMessages(lang)
+      .then(() => live && setShown(lang))
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [lang]);
   useEffect(() => {
     if (step >= scene.steps.length - 1) return;
     const timer = setTimeout(() => setStep((s) => s + 1), 1600);
     return () => clearTimeout(timer);
   }, [step, scene.steps.length]);
-  const lines = scene.steps.map((s) => tr(s.key, s.vars));
+  const lines = scene.steps.map((s) => t(shown, s.key, s.vars));
+  const language = languageByCode(shown);
   return (
     <div data-testid="object-story" data-kind={scene.kind} className="space-y-4 rounded-3xl bg-saffron/10 p-4">
       <p className="text-center text-xl font-bold" dir="ltr">
         {question}
       </p>
       <Objects scene={scene} step={step} />
-      <ol className="space-y-1">
+      <ol className="space-y-1" lang={language.bcp47} dir={language.dir}>
         {lines.slice(0, step + 1).map((line, i) => (
           <li key={i} className={`pop-in text-lg ${i === step ? "font-bold" : "font-semibold"}`}>
             {line}
@@ -103,7 +117,7 @@ export function ObjectStory({ scene, question }: { scene: ObjectStoryScene; ques
         ))}
       </ol>
       <div className="flex flex-wrap gap-2">
-        <ListenButton text={lines.join(". ")} />
+        <ListenButton text={lines.join(". ")} lang={shown} />
         <button
           type="button"
           className="inline-flex min-h-12 items-center gap-2 rounded-full px-4 font-semibold underline underline-offset-4 transition hover:bg-ink/5"

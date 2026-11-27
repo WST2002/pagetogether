@@ -41,6 +41,10 @@ test("a parent reads, fixes, understands and acts on a maths page", async ({ pag
   await expect(explanation).toBeVisible({ timeout: 90_000 });
   await expect(explanation.getByRole("heading")).toHaveCount(4);
   await expect(page.getByTestId("privacy-meter")).toContainText("letters of text");
+  // Another language for the explanation turns the rotis-and-plates story into that language too.
+  await page.locator('[data-lang-chip="hi"]').click();
+  await expect(page.getByTestId("object-story")).toContainText("कुल रोटियाँ");
+  await expect(page.getByTestId("object-story")).not.toContainText("Rotis in all");
 
   await page.getByRole("button", { name: "Back" }).first().click();
   await page.getByRole("button", { name: /Ask my child/ }).click();

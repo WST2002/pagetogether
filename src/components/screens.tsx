@@ -645,7 +645,7 @@ export function ExplainScreen({
         {story && (
           <section className="space-y-2 lg:sticky lg:top-8">
             <h2 className="text-xl font-bold">{tr("explain.story")}</h2>
-            <ObjectStory scene={story.scene} question={story.question} />
+            <ObjectStory scene={story.scene} question={story.question} lang={lang} />
           </section>
         )}
         <div className="space-y-5">
