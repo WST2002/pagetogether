@@ -46,6 +46,12 @@ describe("pageFromModelText", () => {
     expect(() => pageFromModelText("Sorry, I cannot read this")).toThrow(expect.objectContaining({ kind: "not-json" }));
   });
 
+  it("never shows a page the model says it could not really read, even if it listed questions", () => {
+    expect(() =>
+      pageFromModelText('{"readable":false,"subject":"Maths","topic":"Addition","items":[{"question":"312 + 145","childAnswer":"457"}],"teacherNote":""}'),
+    ).toThrow(expect.objectContaining({ kind: "empty" }));
+  });
+
   it("turns a page with no questions into an empty AiError with a helpful message", () => {
     expect(() => pageFromModelText('{"subject":"","topic":"","items":[],"teacherNote":""}')).toThrow(
       expect.objectContaining({ kind: "empty", message: "No questions found on this page: try a closer, brighter photo of one page." }),
@@ -60,5 +66,10 @@ describe("READ_PROMPT", () => {
     expect(READ_PROMPT).toMatch(/JSON/);
     expect(READ_PROMPT).toMatch(/same line as the question/);
     expect(READ_PROMPT).toMatch(/crossed out/i);
+  });
+
+  it("forbids inventing questions when the page is too small, far away or blurred", () => {
+    expect(READ_PROMPT).toMatch(/never invent/i);
+    expect(READ_PROMPT).toMatch(/readable/);
   });
 });

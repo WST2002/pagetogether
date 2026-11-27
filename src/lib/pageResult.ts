@@ -3,6 +3,7 @@ import { checkArithmetic, formatExpected } from "./checkArithmetic";
 export const PAGE_SCHEMA = {
   type: "object",
   properties: {
+    readable: { type: "boolean" },
     subject: { type: "string" },
     topic: { type: "string" },
     items: {
@@ -19,7 +20,7 @@ export const PAGE_SCHEMA = {
     teacherNote: { type: "string" },
     homeworkDue: { type: "string" },
   },
-  required: ["subject", "topic", "items", "teacherNote"],
+  required: ["readable", "subject", "topic", "items", "teacherNote"],
 } as const;
 
 export type ItemStatus = "correct" | "needs-attention" | "please-check";
