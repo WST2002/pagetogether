@@ -6,6 +6,7 @@ import {
   buildJudgePrompt,
   buildTeacherNotePrompt,
   cleanTeacherNote,
+  isPromptEcho,
   onDeviceFriendly,
   parseExplanation,
   parseVerdicts,
@@ -222,5 +223,15 @@ describe("teacher note", () => {
     expect(cleanTeacherNote("Dear [Teacher's Name], see you. Regards,")).toBe("Dear Teacher, see you.");
     const long = Array.from({ length: 80 }, (_, i) => `w${i}`).join(" ");
     expect(cleanTeacherNote(long).split(/\s+/)).toHaveLength(60);
+  });
+});
+
+describe("isPromptEcho", () => {
+  const prompt = buildTeacherNotePrompt("bachcha bimar tha", "hi");
+  it("catches a model that only repeats its instructions back", () => {
+    expect(isPromptEcho("On-device model is not available in Chromium, this API is just echoing back the input: " + prompt, prompt)).toBe(true);
+  });
+  it("lets a real note through", () => {
+    expect(isPromptEcho("Dear Teacher, my child was unwell yesterday and could not finish the homework.", prompt)).toBe(false);
   });
 });
