@@ -7,6 +7,11 @@ const verdict = (question: string, answer: string) => {
 };
 
 describe("checkArithmetic", () => {
+  it("marks a sum left blank as needing attention, with the right answer", () => {
+    expect(checkArithmetic("3 x 4", "")).toEqual({ decidable: true, correct: false, expected: 12 });
+    expect(checkArithmetic("3/4 of 12 =", "  ")).toEqual({ decidable: true, correct: false, expected: 9 });
+  });
+
   it("marks a correct addition as correct", () => {
     expect(checkArithmetic("Q1) 12 + 7 = ?", "19")).toEqual({ decidable: true, correct: true, expected: 19 });
   });
@@ -132,7 +137,6 @@ describe("checkArithmetic", () => {
   });
 
   it("says it cannot decide when the answer is unclear", () => {
-    expect(checkArithmetic("12 + 7", "")).toEqual({ decidable: false });
     expect(checkArithmetic("12 + 7", "1 9")).toEqual({ decidable: false });
     expect(checkArithmetic("12 + 7", "19 or 20")).toEqual({ decidable: false });
   });

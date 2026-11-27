@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { LANGUAGES, languageByCode, type LangCode } from "@/i18n/languages";
+import { LANGUAGES, languageByCode, matchesLanguage, type LangCode } from "@/i18n/languages";
 import type { MessageKey } from "@/i18n/messages";
 import { buildTeacherNotePrompt } from "@/lib/ai/prompts";
 import type { InferenceSourceLabel } from "@/lib/ai/models";
@@ -18,6 +18,14 @@ import { ItemCard, PrivacyMeter, ProgressSteps } from "./result";
 import { BackButton, BigButton, Card, ListenButton, SourceBadge, TopBar } from "./ui";
 
 const QUICK_LANGS: LangCode[] = ["en", "hi", "bho", "bn", "ta"];
+// The day a page was saved, in the parent's language ("27 नव॰"). Browsers write Manipuri dates in Bengali script,
+// not the Meetei Mayek the app uses, so Manipuri gets digits only.
+function savedDay(createdAt: number, lang: LangCode): string {
+  const date = new Date(createdAt);
+  if (lang === "mni") return date.toLocaleDateString("en-IN", { day: "numeric", month: "numeric" });
+  return date.toLocaleDateString(languageByCode(lang).bcp47, { day: "numeric", month: "short" });
+}
+
 const INDIAN_LANGUAGES = LANGUAGES.filter((language) => language.bcp47.endsWith("-IN"));
 const WORLD_LANGUAGES = LANGUAGES.filter((language) => !language.bcp47.endsWith("-IN"));
 const SAMPLES: { name: string; key: MessageKey }[] = [
@@ -50,13 +58,7 @@ export function WelcomeScreen({
   const { tr } = useI18n();
   const [query, setQuery] = useState("");
   const anchor = useRef<{ code: LangCode; top: number } | null>(null);
-  const needle = query.trim().toLowerCase();
-  const matches = (language: (typeof LANGUAGES)[number]) =>
-    !needle ||
-    language.english.toLowerCase().includes(needle) ||
-    language.native.toLowerCase().includes(needle) ||
-    language.code === needle;
-  const groups = [INDIAN_LANGUAGES, WORLD_LANGUAGES].map((group) => group.filter(matches));
+  const groups = [INDIAN_LANGUAGES, WORLD_LANGUAGES].map((group) => group.filter((language) => matchesLanguage(language, query)));
   const current = languageByCode(lang);
   // The screen switches to the picked language at once; keep the tapped button under the finger even if the texts above change length.
   useLayoutEffect(() => {
@@ -76,7 +78,7 @@ export function WelcomeScreen({
           {onBack && <BackButton onClick={onBack} />}
           {/* eslint-disable-next-line @next/next/no-img-element -- static app icon */}
           <img src="/icons/icon-192.png" alt="" width={40} height={40} className="size-10 shrink-0 rounded-xl shadow-sm" />
-          <span className="whitespace-nowrap text-lg font-extrabold tracking-tight">{tr("app.name")}</span>
+          <span className="min-w-0 truncate text-lg font-extrabold tracking-tight">{tr("app.name")}</span>
         </div>
         <span className="hidden items-center gap-2 whitespace-nowrap rounded-full bg-white/80 px-3 py-1.5 text-sm font-semibold ring-1 ring-ink/10 sm:inline-flex">
           <Icon name="globe" className="size-4" />
@@ -201,7 +203,7 @@ function HowItWorks() {
       <h2 id="how-title" className="text-xl font-bold">
         {tr("how.title")}
       </h2>
-      <ol className="grid gap-3 sm:grid-cols-3">
+      <ol className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-3">
         {steps.map(([icon, key], i) => (
           <li key={key} className="panel flex items-start gap-4 p-[18px] sm:flex-col">
             <span className="relative grid size-12 shrink-0 place-items-center rounded-2xl bg-saffron/15 text-warn-ink">
@@ -210,7 +212,7 @@ function HowItWorks() {
                 {i + 1}
               </span>
             </span>
-            <span className="text-base font-semibold leading-snug">{tr(key)}</span>
+            <span className="min-w-0 text-base font-semibold leading-snug">{tr(key)}</span>
           </li>
         ))}
       </ol>
@@ -253,7 +255,7 @@ export function HomeScreen({
   onSettings: () => void;
   onLanguage: () => void;
 }) {
-  const { tr } = useI18n();
+  const { tr, lang } = useI18n();
   const camera = useRef<HTMLInputElement>(null);
   const gallery = useRef<HTMLInputElement>(null);
   const pick = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -349,7 +351,7 @@ export function HomeScreen({
                 className="h-16 w-14 shrink-0 rounded-xl object-cover object-top sm:h-36 sm:w-full sm:rounded-none"
               />
               <span className="flex min-w-0 flex-1 items-center justify-between gap-2 sm:px-[16px] sm:pb-[14px]">
-                <span className="text-lg font-semibold">{tr(sample.key)}</span>
+                <span className="min-w-0 text-lg font-semibold">{tr(sample.key)}</span>
                 <Icon name="arrow" className="size-5 text-ink/50 transition group-hover:translate-x-0.5 rtl:rotate-180" />
               </span>
             </button>
@@ -377,7 +379,7 @@ export function HomeScreen({
                     <span className="font-semibold" dir="auto">
                       {[saved.page.subject, saved.page.topic].filter(Boolean).join(": ") || "—"}
                     </span>
-                    <span className="shrink-0 text-sm text-ink/70">{new Date(saved.createdAt).toLocaleDateString()}</span>
+                    <span className="shrink-0 text-sm text-ink/70">{savedDay(saved.createdAt, lang)}</span>
                   </button>
                 </li>
               ))}
@@ -482,7 +484,13 @@ export function ResultScreen({
       <div className="space-y-5 lg:grid lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start lg:gap-8 lg:space-y-0">
         <div className="space-y-5">
           <div className="flex flex-wrap items-center gap-2">
-            {!session.demo && <SourceBadge source={session.source} />}
+            {session.demo ? (
+              <span data-testid="sample-badge" className="inline-flex items-center rounded-full bg-saffron/15 px-3 py-1 text-sm font-semibold text-warn-ink">
+                {tr("result.sample")}
+              </span>
+            ) : (
+              <SourceBadge source={session.source} />
+            )}
           </div>
           {session.source === "on-device" && (
             <Card className="space-y-3">
@@ -497,7 +505,7 @@ export function ResultScreen({
           <p className="sr-only" data-testid="counts">
             {tr("result.counts", { correct: count("correct"), wrong: count("needs-attention"), check: count("please-check") })}
           </p>
-          <div className="grid grid-cols-3 gap-2" aria-hidden data-tour="counts">
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(5.5rem,1fr))] gap-2" aria-hidden data-tour="counts">
             {(
               [
                 ["correct", "bg-[#e3f0e7] text-good-ink"],
@@ -551,11 +559,11 @@ export function ResultScreen({
             )}
           </Card>
           {session.photoUrl && <PrivacyMeter photoSent={session.photoSent} textChars={session.textChars} />}
-          <div className="grid gap-3">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
             <BigButton icon="lightbulb" data-action="explain" onClick={onExplain}>
               {tr("result.explain")}
             </BigButton>
-            <div className="grid gap-3" data-tour="actions">
+            <div className="grid grid-cols-[minmax(0,1fr)] gap-3" data-tour="actions">
               <BigButton icon="chat" data-action="ask" variant="secondary" onClick={onAsk}>
                 {tr("result.ask")}
               </BigButton>
@@ -734,7 +742,7 @@ export function AskScreen({
               <div className="grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-2">
                 <BigButton onClick={() => answer(true)}>✓ {tr("ask.right")}</BigButton>
                 <BigButton variant="secondary" onClick={() => answer(false)}>
-                  ↺ {tr("ask.again")}
+                  {tr("ask.again")}
                 </BigButton>
               </div>
             </>

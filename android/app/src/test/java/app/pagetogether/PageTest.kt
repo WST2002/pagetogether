@@ -21,6 +21,11 @@ class PageTest {
         assertEquals(Item("hot", "cold", Status.PLEASE_CHECK), page.items[2])
     }
 
+    @Test fun aPageTheModelCouldNotReallyReadShowsNoQuestions() {
+        val page = parsePage("""{"readable":false,"subject":"Maths","topic":"Addition","teacherNote":"","items":[{"question":"312 + 145","childAnswer":"457"}]}""")
+        assertEquals(0, page.items.size)
+    }
+
     @Test fun aCorrectionIsCheckedAgainAndMarked() {
         val fixed = parsePage(modelText).fix(1, "", "7")
         assertEquals(Status.CORRECT, fixed.items[1].status)

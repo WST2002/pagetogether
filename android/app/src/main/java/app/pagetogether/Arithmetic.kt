@@ -165,6 +165,8 @@ fun checkArithmetic(question: String, childAnswer: String): ArithmeticCheck {
     val expr = normaliseQuestion(question) ?: return ArithmeticCheck.Undecidable
     val tokens = tokenise(expr) ?: return ArithmeticCheck.Undecidable
     val expected = evaluate(tokens)
+    // A sum the child left blank is not done: it needs attention, and the parent sees the right answer.
+    if (childAnswer.isBlank() && expected != null && abs(expected) <= MAX_CHECKABLE) return ArithmeticCheck.Decided(false, round(expected * 1e4) / 1e4)
     val given = readChildAnswer(childAnswer)
     if (expected == null || given == null || abs(expected) > MAX_CHECKABLE) return ArithmeticCheck.Undecidable
     val shown = round(expected * 1e4) / 1e4

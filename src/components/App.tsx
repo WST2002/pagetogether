@@ -5,7 +5,7 @@ import { loadMessages, t, type MessageKey } from "@/i18n/messages";
 import type { InferenceSourceLabel } from "@/lib/ai/models";
 import { buildExplainPrompt, buildJudgePrompt, type Explanation } from "@/lib/ai/prompts";
 import { nanoStatus, readRoute, type NanoStatus, type ReadMode } from "@/lib/ai/route";
-import { AiError } from "@/lib/ai/resilience";
+import { AiError, withTimeout } from "@/lib/ai/resilience";
 import { progressFromPage, weekSummary } from "@/lib/progress";
 import { prepareImage } from "@/lib/image";
 import { demoPage } from "@/lib/demoPage";
@@ -48,6 +48,8 @@ const errorKey = (error: unknown): MessageKey => (error instanceof AiError ? `er
 
 // The AI code loads after the first screen (keeps startup light), then is cached for offline use.
 const warmAiCode = () => Promise.all([import("@/lib/ai/readPage"), import("@/lib/ai/explain"), import("@/lib/cloudData")]);
+// A last guard over the whole read (loading the AI code, the security token, the model): the parent never waits forever.
+const READ_LIMIT_MS: Record<ReadMode, number> = { "on-device": 200_000, cloud: 90_000 };
 const newId = () => (typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : String(Date.now()));
 
 // Only cloud verdicts for items the parent has not changed since the request was sent.
@@ -113,21 +115,40 @@ export default function App() {
 
   // Other open tabs of the app hear when pages are saved or deleted here, so their lists never show deleted pages.
   const pagesChannel = useRef<BroadcastChannel | null>(null);
+  // Set further down, once the screen helpers exist: a page deleted in another tab is closed here too.
+  const deletedElsewhere = useRef<() => void>(() => undefined);
   useEffect(() => {
     if (typeof BroadcastChannel === "undefined") return;
     const channel = new BroadcastChannel("pagetogether-pages");
-    channel.onmessage = () => void refreshRecent();
+    channel.onmessage = (event: MessageEvent) => {
+      if (event.data === "deleted") deletedElsewhere.current();
+      void refreshRecent();
+    };
     pagesChannel.current = channel;
     return () => channel.close();
   }, [refreshRecent]);
 
+  // Where the next screen should be scrolled to: the top for a new screen, the old place when going Back.
+  const scrollTarget = useRef(0);
   const go = useCallback((next: Screen, replace = false) => {
+    // Remember how far down this screen was, so Back can return to the same place.
+    if (!replace) history.replaceState({ ...history.state, scroll: window.scrollY }, "");
+    scrollTarget.current = 0;
     screenRef.current = next;
     setScreen(next);
     // depth = how many app screens are behind this one, so Back never leaves the app.
     const depth = (history.state?.depth ?? 0) + (replace ? 0 : 1);
     if (typeof history !== "undefined") (replace ? history.replaceState : history.pushState).call(history, { screen: next, depth }, "");
   }, []);
+
+  useEffect(() => {
+    deletedElsewhere.current = () => {
+      releasePhoto();
+      setSession(null);
+      recorded.current.clear();
+      if (["result", "explain", "ask", "teacher"].includes(screenRef.current)) go("home", true);
+    };
+  }, [go, releasePhoto, setSession]);
 
   // Stops any reading in progress: its result, error or consent request will be ignored.
   const abortReading = useCallback(() => {
@@ -149,6 +170,7 @@ export default function App() {
       screenRef.current = first;
       setScreen(first);
       history.replaceState({ screen: first, depth: 0 }, "");
+      history.scrollRestoration = "manual";
       setReady(true);
       const idle = (callback: () => void) => ("requestIdleCallback" in window ? requestIdleCallback(callback) : setTimeout(callback, 1500));
       idle(() => void warmAiCode().catch(() => undefined));
@@ -156,6 +178,7 @@ export default function App() {
     const onPop = (event: PopStateEvent) => {
       if (screenRef.current === "reading") abortReading();
       const next = (event.state?.screen as Screen) ?? "home";
+      scrollTarget.current = event.state?.scroll ?? 0;
       screenRef.current = next;
       setScreen(next);
     };
@@ -193,8 +216,10 @@ export default function App() {
     setReading({ photoUrl, phase: mode === "on-device" ? "reading-device" : "reading-cloud" });
     if (screenRef.current !== "reading") go("reading");
     try {
-      const { readPage } = await import("@/lib/ai/readPage");
-      const result = await readPage(image, mode);
+      const result = await withTimeout(
+        import("@/lib/ai/readPage").then(({ readPage }) => readPage(image, mode)),
+        READ_LIMIT_MS[mode],
+      );
       if (run !== runId.current) return;
       setReading({ photoUrl, phase: "checking" });
       const next: Session = { id: newId(), createdAt: Date.now(), photoUrl, page: result.page, source: result.source, photoSent: mode === "cloud", textChars: 0, explanations: {} };
@@ -238,6 +263,8 @@ export default function App() {
     if (run !== runId.current) return;
     setNano(status);
     if (readRoute(status, false, settingsRef.current.readMode) === "on-device") await read(image, photoUrl, "on-device", run);
+    // With no network the cloud cannot help: say so now, instead of asking to send the photo and failing after Yes.
+    else if (offline()) setReading({ photoUrl, phase: "preparing", error: { key: "error.offline", canTryCloud: false } });
     else setConsent({ image, photoUrl, run });
   };
 
@@ -343,6 +370,7 @@ export default function App() {
       firstScreen.current = false;
       return;
     }
+    window.scrollTo({ top: scrollTarget.current, behavior: "instant" });
     const heading = document.querySelector<HTMLElement>("main h1");
     if (!heading || heading.contains(document.activeElement)) return;
     heading.tabIndex = -1;
@@ -477,7 +505,7 @@ export default function App() {
               recorded.current.clear();
               setRecent([]);
               setWeek({ strong: [], weak: [] });
-              pagesChannel.current?.postMessage("changed");
+              pagesChannel.current?.postMessage("deleted");
               await updateSettings({ ...DEFAULT_SETTINGS, lang: settingsRef.current.lang, chosenLanguage: true });
             }}
             onBack={back}

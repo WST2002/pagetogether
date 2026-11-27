@@ -85,10 +85,14 @@ class ArithmeticTest {
         assertEquals("correct", verdict("99999 + 1", "1,00,000"))
     }
 
+    @Test fun aSumLeftBlankNeedsAttentionWithTheRightAnswer() {
+        assertEquals(ArithmeticCheck.Decided(false, 12.0), checkArithmetic("3 x 4", ""))
+        assertEquals(ArithmeticCheck.Decided(false, 9.0), checkArithmetic("3/4 of 12 =", "  "))
+    }
+
     @Test fun undecidable() {
         assertEquals(ArithmeticCheck.Undecidable, checkArithmetic("Write the opposite of hot", "cold"))
         assertEquals(ArithmeticCheck.Undecidable, checkArithmetic("Solve: x + 3 = 5", "2"))
-        assertEquals(ArithmeticCheck.Undecidable, checkArithmetic("12 + 7", ""))
         assertEquals(ArithmeticCheck.Undecidable, checkArithmetic("12 + 7", "1 9"))
         assertEquals(ArithmeticCheck.Undecidable, checkArithmetic("12 + 7", "19 or 20"))
         assertEquals(ArithmeticCheck.Undecidable, checkArithmetic("999999 x 999999", "999998000001"))

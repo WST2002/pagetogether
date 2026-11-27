@@ -9,6 +9,7 @@ import {
   buildJudgePrompt,
   buildTeacherNotePrompt,
   cleanTeacherNote,
+  isPromptEcho,
   onDeviceFriendly,
   EXPLANATION_SCHEMA,
   parseExplanation,
@@ -77,7 +78,9 @@ export async function draftTeacherNote(parentWords: string, lang: LangCode, chil
     const onDevice = getGenerativeModel(ai, { mode: InferenceMode.ONLY_ON_DEVICE });
     try {
       const result = await withTimeout(onDevice.generateContent(prompt), ON_DEVICE_NOTE_MS);
-      return { note: noteFrom(result.response.text()), source: toSourceLabel(result.response.inferenceSource) };
+      const text = result.response.text();
+      if (isPromptEcho(text, prompt)) throw new Error("The on-device model only repeated the request");
+      return { note: noteFrom(text), source: toSourceLabel(result.response.inferenceSource) };
     } catch {
       throw new AiError("offline", "You are offline: this part needs the internet. It will work when you are back online.");
     }

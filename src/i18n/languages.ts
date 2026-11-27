@@ -70,3 +70,18 @@ export function isLangCode(value: string): value is LangCode {
 export function languageByCode(code: string): Language {
   return LANGUAGES.find((language) => language.code === code) ?? LANGUAGES[0];
 }
+
+// Other names parents type for a language ("bangla", "farsi"), beside its English and native names.
+const ALIASES: Partial<Record<LangCode, string[]>> = {
+  bn: ["bangla"], as: ["asamiya", "axomiya"], or: ["oriya"], pa: ["panjabi", "gurmukhi"], mni: ["meitei", "meetei", "meiteilon"],
+  brx: ["boro"], sat: ["santhali"], ks: ["koshur"], ta: ["tamizh"], sa: ["sanskritam"], ps: ["pakhto", "pushto"],
+  prs: ["farsi", "persian"], ht: ["kreyol", "creole"], so: ["soomaali"], es: ["espanol"], pt: ["portugues"], fr: ["francais"],
+};
+
+const fold = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+
+export function matchesLanguage(language: Language, query: string): boolean {
+  const needle = fold(query.trim());
+  if (!needle) return true;
+  return [language.english, language.native, ...(ALIASES[language.code] ?? [])].some((name) => fold(name).includes(needle)) || language.code === needle;
+}

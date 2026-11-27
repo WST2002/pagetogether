@@ -150,6 +150,10 @@ export function checkArithmetic(question: string, childAnswer: string): Arithmet
   const tokens = tokenise(expr);
   if (!tokens) return UNDECIDABLE;
   const expected = evaluate(tokens);
+  // A sum the child left blank is not done: it needs attention, and the parent sees the right answer.
+  if (childAnswer.trim() === "" && expected !== null && Math.abs(expected) <= MAX_CHECKABLE) {
+    return { decidable: true, correct: false, expected: Math.round(expected * 1e4) / 1e4 };
+  }
   const given = readChildAnswer(childAnswer);
   if (expected === null || given === null || Math.abs(expected) > MAX_CHECKABLE) return UNDECIDABLE;
   const shown = Math.round(expected * 1e4) / 1e4;

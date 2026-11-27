@@ -25,6 +25,31 @@ describe("message files", () => {
   }
 });
 
+// The writing system each language is shown in. A letter from any other script is a broken word for the parent.
+const SCRIPT: Record<string, string> = {
+  en: "Latin", fr: "Latin", pt: "Latin", es: "Latin", so: "Latin", ha: "Latin", ht: "Latin",
+  hi: "Devanagari", bho: "Devanagari", brx: "Devanagari", doi: "Devanagari", kok: "Devanagari", mai: "Devanagari", mr: "Devanagari", ne: "Devanagari", sa: "Devanagari",
+  bn: "Bengali", as: "Bengali", ta: "Tamil", te: "Telugu", kn: "Kannada", ml: "Malayalam", gu: "Gujarati", pa: "Gurmukhi", or: "Oriya",
+  mni: "Meetei_Mayek", sat: "Ol_Chiki", am: "Ethiopic", ks: "Arabic", sd: "Arabic", ur: "Arabic", ar: "Arabic", ps: "Arabic", prs: "Arabic",
+};
+// Product names, and a short English word in brackets after a local word (a gloss, e.g. "मेघे (Cloud)"), may stay in Latin letters.
+const ALLOWED_LATIN = /PageTogether|WhatsApp|Gemini|Nano|Chrome|Google|Pagey|chrome:\/\/\S+|\([A-Za-z -]+\)/g;
+
+describe("every message is written in its language's own script", () => {
+  for (const code of LANG_CODES) {
+    it(code, () => {
+      const own = new RegExp(`[\\p{Script=${SCRIPT[code]}}\\p{Script=Common}\\p{Script=Inherited}]`, "u");
+      const messages = JSON.parse(readFileSync(join(dir, `${code}.json`), "utf8")) as Record<string, string>;
+      for (const [key, text] of Object.entries(messages)) {
+        if (key === "app.name") continue;
+        const letters = [...text.replace(/\{\w+\}/g, "").replace(ALLOWED_LATIN, "")].filter((ch) => /[\p{L}\p{M}]/u.test(ch));
+        const foreign = letters.filter((ch) => !own.test(ch));
+        expect(foreign.join(""), `${code} ${key}: ${text}`).toBe("");
+      }
+    });
+  }
+});
+
 describe("loadMessages and t", () => {
   it("loads a language on demand and fills numbers into placeholders", async () => {
     const { loadMessages, t } = await import("./messages");

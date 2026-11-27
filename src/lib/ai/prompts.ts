@@ -200,6 +200,13 @@ Reply with the note text only: no explanation, no quotes, no markdown, no signat
 // Models sometimes add a sign-off with a blank to fill in; a parent who reads little English would send it as is.
 const SIGN_OFF = /\s*(?:yours sincerely|sincerely|best regards|warm regards|kind regards|regards|thanks and regards|yours faithfully),?\s*$/i;
 
+// Some browsers ship a stand-in on-device model that only repeats its input. Its "note" would be our own instructions.
+export function isPromptEcho(note: string, prompt: string): boolean {
+  const squash = (text: string) => text.replace(/\s+/g, " ").trim();
+  const start = squash(prompt).slice(0, 60);
+  return start.length > 0 && squash(note).includes(start);
+}
+
 export function cleanTeacherNote(raw: string): string {
   const words = raw
     .replace(/[*_`#]/g, "")

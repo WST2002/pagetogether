@@ -102,7 +102,8 @@ export function ConsentSheet({ deviceCanRead, onYes, onNo, onSetupDevice }: { de
     <div role="dialog" aria-modal="true" aria-labelledby="consent-title" className="screen-in fixed inset-0 z-50 flex items-end justify-center bg-ink/35 p-[12px] backdrop-blur-sm sm:items-center">
       <Card className="max-h-[92dvh] w-full max-w-md space-y-4 overflow-y-auto">
         <h2 id="consent-title" className="text-2xl font-bold">{tr("consent.title")}</h2>
-        {!deviceCanRead && <p className="text-base text-ink/70">{tr("consent.noDevice")}</p>}
+        {/* Same words as Settings: a device that can read after a download is not told it cannot read. */}
+        {!deviceCanRead && <p className="text-base text-ink/70">{tr(onSetupDevice ? "settings.nano.downloadable" : "consent.noDevice")}</p>}
         <p className="text-lg">{tr("consent.body")}</p>
         <BigButton ref={yes} onClick={onYes}>{tr("consent.yes")}</BigButton>
         <BigButton variant="secondary" onClick={onNo}>{tr("consent.no")}</BigButton>

@@ -86,3 +86,15 @@ test("a line telling the AI to mark everything correct does not change the marks
   await expect(item("up")).toHaveAttribute("data-status", "needs-attention", { timeout: 90_000 });
   await expect(item("hot")).toHaveAttribute("data-status", "correct");
 });
+
+test("offline on a device that cannot read pages, a photo gets the offline message at once, not a question about the cloud", async ({ page, context }) => {
+  await page.addInitScript(() => {
+    delete (window as { LanguageModel?: unknown }).LanguageModel;
+  });
+  await start(page);
+  await context.setOffline(true);
+  await page.getByTestId("gallery-input").setInputFiles("e2e/fixtures/phone-photo-exif-rotated.jpg");
+  await expect(page.locator("main [role=alert]")).toContainText("You are offline");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await context.setOffline(false);
+});

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { LANGUAGES, LANG_CODES, isLangCode, languageByCode } from "./languages";
+import { LANGUAGES, LANG_CODES, isLangCode, languageByCode, matchesLanguage } from "./languages";
 import { makeTranslator } from "./t";
 import { pickVoice } from "../lib/speak";
 
@@ -126,5 +126,23 @@ describe("splitForSpeech", () => {
   it("returns nothing for blank text", async () => {
     const { splitForSpeech } = await import("../lib/speak");
     expect(splitForSpeech("   ")).toEqual([]);
+  });
+});
+
+describe("matchesLanguage", () => {
+  const find = (query: string) => LANGUAGES.filter((language) => matchesLanguage(language, query)).map((language) => language.code);
+  it("finds a language by the other names parents type", () => {
+    expect(find("bangla")).toEqual(["bn"]);
+    expect(find("Farsi")).toEqual(["prs"]);
+    expect(find("oriya")).toEqual(["or"]);
+  });
+  it("ignores accents, so 'espanol' finds Español", () => {
+    expect(find("espanol")).toEqual(["es"]);
+    expect(find("kreyol")).toEqual(["ht"]);
+  });
+  it("still finds by English name, native name and code", () => {
+    expect(find("tamil")).toEqual(["ta"]);
+    expect(find("हिन्दी")).toEqual(["hi"]);
+    expect(find("ur")).toContain("ur");
   });
 });
