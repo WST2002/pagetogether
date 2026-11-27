@@ -23,18 +23,20 @@ export function visibleSteps(onPage: (selector: string) => boolean, steps: TourS
 const KEY = "pagetogether.tourDone";
 
 // Browser storage can be missing or blocked (private mode); the tour then simply shows again next time.
-export function tourDone(storage: Pick<Storage, "getItem"> | undefined = globalThis.localStorage): boolean {
+// Reaching localStorage itself throws when cookies are blocked, so it is looked up inside the try.
+export function tourDone(storage?: Pick<Storage, "getItem">): boolean {
   try {
-    return storage?.getItem(KEY) === "1";
+    return (storage ?? globalThis.localStorage)?.getItem(KEY) === "1";
   } catch {
     return false;
   }
 }
 
-export function setTourDone(done: boolean, storage: Pick<Storage, "setItem" | "removeItem"> | undefined = globalThis.localStorage): void {
+export function setTourDone(done: boolean, storage?: Pick<Storage, "setItem" | "removeItem">): void {
   try {
-    if (done) storage?.setItem(KEY, "1");
-    else storage?.removeItem(KEY);
+    const store = storage ?? globalThis.localStorage;
+    if (done) store?.setItem(KEY, "1");
+    else store?.removeItem(KEY);
   } catch {
     // Nothing to do: see tourDone.
   }
