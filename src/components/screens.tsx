@@ -18,6 +18,14 @@ import { ItemCard, PrivacyMeter, ProgressSteps } from "./result";
 import { BackButton, BigButton, Card, ListenButton, SourceBadge, TopBar } from "./ui";
 
 const QUICK_LANGS: LangCode[] = ["en", "hi", "bho", "bn", "ta"];
+// The day a page was saved, in the parent's language ("27 नव॰"). Browsers write Manipuri dates in Bengali script,
+// not the Meetei Mayek the app uses, so Manipuri gets digits only.
+function savedDay(createdAt: number, lang: LangCode): string {
+  const date = new Date(createdAt);
+  if (lang === "mni") return date.toLocaleDateString("en-IN", { day: "numeric", month: "numeric" });
+  return date.toLocaleDateString(languageByCode(lang).bcp47, { day: "numeric", month: "short" });
+}
+
 const INDIAN_LANGUAGES = LANGUAGES.filter((language) => language.bcp47.endsWith("-IN"));
 const WORLD_LANGUAGES = LANGUAGES.filter((language) => !language.bcp47.endsWith("-IN"));
 const SAMPLES: { name: string; key: MessageKey }[] = [
@@ -247,7 +255,7 @@ export function HomeScreen({
   onSettings: () => void;
   onLanguage: () => void;
 }) {
-  const { tr } = useI18n();
+  const { tr, lang } = useI18n();
   const camera = useRef<HTMLInputElement>(null);
   const gallery = useRef<HTMLInputElement>(null);
   const pick = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -371,7 +379,7 @@ export function HomeScreen({
                     <span className="font-semibold" dir="auto">
                       {[saved.page.subject, saved.page.topic].filter(Boolean).join(": ") || "—"}
                     </span>
-                    <span className="shrink-0 text-sm text-ink/70">{new Date(saved.createdAt).toLocaleDateString()}</span>
+                    <span className="shrink-0 text-sm text-ink/70">{savedDay(saved.createdAt, lang)}</span>
                   </button>
                 </li>
               ))}
