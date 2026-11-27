@@ -39,3 +39,20 @@ test("every main screen passes WCAG AA checks with no serious issues", async ({ 
   await page.getByRole("button", { name: "Settings" }).click();
   await noSeriousIssues(page, "settings");
 });
+
+test("each new screen puts keyboard focus on its heading, so a screen reader announces it", async ({ page }) => {
+  await page.goto("/");
+  await page.locator('[data-lang="en"]').click();
+  await page.getByRole("button", { name: "Continue" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
+
+  await page.getByRole("button", { name: "Settings" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { level: 1, name: "Settings" })).toBeFocused();
+
+  await page.goBack();
+  await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.locator("main :focus")).toBeVisible();
+});

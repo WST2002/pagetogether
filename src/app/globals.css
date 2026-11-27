@@ -145,3 +145,8 @@ body::before {
   .scan-line, .pop-in, .screen-in, .helper-bob, .helper-blink { animation: none; }
   .lift, .lift:hover { transition: none; transform: none; }
 }
+
+/* Headings take focus only so a new screen is announced; they are not controls, so no focus ring. */
+h1[tabindex="-1"]:focus {
+  outline: none;
+}
