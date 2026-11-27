@@ -37,4 +37,29 @@ class PageTest {
         val explanation = parseExplanation("""{"summary":"Fractions","method":"Share equally","everydayExample":"Rotis","questions":[{"ask":"Half of 10?","answer":"5"},{"ask":"","answer":"x"}],"teacherNoteMeaning":"Practise"}""")
         assertEquals(listOf("Half of 10?" to "5"), explanation.questions)
     }
+
+    @Test fun wordAnswersAreJudgedOnceAndCodeMarksStay() {
+        val page = parsePage(modelText)
+        assertEquals(listOf(2), page.needsCloud)
+        val verdicts = parseVerdicts("""{"verdicts":[{"index":2,"correct":true},{"index":0,"correct":false,"expected":"20"},{"index":2,"correct":false}]}""", page)
+        assertEquals(listOf(Verdict(2, true)), verdicts)
+        val judged = page.withVerdicts(verdicts)
+        assertEquals(Status.CORRECT, judged.items[2].status)
+        assertEquals(Status.CORRECT, judged.items[0].status)
+        assertEquals(emptyList<Int>(), judged.needsCloud)
+    }
+
+    @Test fun anExpectedAnswerThatSaysItDependsStaysForTheParent() {
+        val page = parsePage(modelText)
+        val verdicts = parseVerdicts("""{"verdicts":[{"index":2,"correct":false,"expected":"It depends on the page"}]}""", page)
+        assertEquals(listOf(Verdict(2, false, unsure = true)), verdicts)
+        val judged = page.withVerdicts(verdicts)
+        assertEquals(Status.PLEASE_CHECK, judged.items[2].status)
+        assertEquals(emptyList<Int>(), judged.needsCloud)
+    }
+
+    @Test fun aBareListOfVerdictsIsReadToo() {
+        val page = parsePage(modelText)
+        assertEquals(listOf(Verdict(2, false, "big")), parseVerdicts("""[{"index": 2, "correct": false, "expected": "big"}]""", page))
+    }
 }

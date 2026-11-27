@@ -55,6 +55,13 @@ object Ai {
     suspend fun explain(page: Page, language: Language): Explanation =
         parseExplanation(cloud(content { text(explainPrompt(page, language)) }).first)
 
+    // Only the question and answer text of undecided items is sent, never the photo.
+    suspend fun judge(page: Page): List<Verdict> {
+        val verdicts = parseVerdicts(cloud(content { text(judgePrompt(page)) }).first, page)
+        if (verdicts.isEmpty()) throw IllegalStateException("The answers could not be checked right now. Please try again.")
+        return verdicts
+    }
+
     private suspend fun cloud(prompt: Content): Pair<String, Source> {
         var last: Throwable? = null
         for (name in CLOUD_MODELS) {
