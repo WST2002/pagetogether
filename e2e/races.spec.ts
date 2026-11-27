@@ -130,3 +130,19 @@ test("a page still open in another tab is closed when everything is deleted, so 
   await other.goto("/");
   await expect(other.getByText("Pages you check will appear here.")).toBeVisible();
 });
+
+test("the consent sheet and Settings say the same thing about reading on this device", async ({ page }) => {
+  await start(page);
+  await page.getByRole("button", { name: "Settings" }).click();
+  const status = (await page.getByTestId("nano-status").innerText()).trim();
+  await page.getByRole("button", { name: "Back" }).click();
+  await page.locator('[data-sample="maths-fractions"]').click();
+  const sheet = page.getByRole("dialog");
+  await expect(sheet).toBeVisible();
+  if (/after a one-time download/.test(status)) {
+    await expect(sheet).toContainText(status);
+    await expect(sheet).not.toContainText("cannot read pages by itself");
+  } else {
+    await expect(sheet).toContainText("This device cannot read pages by itself.");
+  }
+});
