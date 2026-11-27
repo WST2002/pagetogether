@@ -3,10 +3,12 @@ import { expect, test, type Page } from "@playwright/test";
 // Nothing may spill sideways on a small phone, in landscape, or with large text.
 async function noSidewaysScroll(page: Page, screen: string) {
   await page.waitForTimeout(500);
-  const overflow = await page.evaluate(() => {
-    const wide = [...document.querySelectorAll("main *")].filter((el) => el.getBoundingClientRect().right > innerWidth + 1);
-    return { page: document.documentElement.scrollWidth - innerWidth, worst: wide.slice(0, 3).map((el) => `${el.tagName}.${String(el.className).slice(0, 40)}`) };
-  });
+  // Measured against the phone's real width: on a phone, a page that is too wide zooms out and widens innerWidth with it.
+  const width = page.viewportSize()!.width;
+  const overflow = await page.evaluate((width) => {
+    const wide = [...document.querySelectorAll("body *")].filter((el) => el.getBoundingClientRect().right > width + 1);
+    return { page: document.documentElement.scrollWidth - width, worst: wide.slice(0, 3).map((el) => `${el.tagName}.${String(el.className).slice(0, 40)}`) };
+  }, width);
   expect(overflow, screen).toEqual({ page: 0, worst: [] });
 }
 

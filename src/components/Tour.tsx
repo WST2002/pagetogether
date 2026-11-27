@@ -92,9 +92,10 @@ export function Tour({ onDone }: { onDone: () => void }) {
         <div className="fixed inset-0 bg-[rgb(12_17_42/0.62)]" />
       )}
       <div ref={card} className="pop-in fixed overflow-y-auto rounded-3xl bg-paper p-4 shadow-2xl ring-1 ring-ink/10" style={cardStyle} key={index}>
-        <div className="flex items-start gap-3">
+        {/* With very large text the words move under Pagey instead of squeezing into a thin column beside it. */}
+        <div className="flex flex-wrap items-start gap-3">
           <Helper className="size-20 shrink-0" />
-          <div className="min-w-0 flex-1 space-y-2">
+          <div className="min-w-[min(12rem,100%)] flex-1 space-y-2">
             <p className="text-sm font-semibold text-ink/70">{tr("tour.step", { n: index + 1, total: steps.length })}</p>
             <p id="tour-text" className="text-lg font-semibold leading-snug">
               {text}

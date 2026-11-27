@@ -78,7 +78,7 @@ export function WelcomeScreen({
           {onBack && <BackButton onClick={onBack} />}
           {/* eslint-disable-next-line @next/next/no-img-element -- static app icon */}
           <img src="/icons/icon-192.png" alt="" width={40} height={40} className="size-10 shrink-0 rounded-xl shadow-sm" />
-          <span className="whitespace-nowrap text-lg font-extrabold tracking-tight">{tr("app.name")}</span>
+          <span className="min-w-0 truncate text-lg font-extrabold tracking-tight">{tr("app.name")}</span>
         </div>
         <span className="hidden items-center gap-2 whitespace-nowrap rounded-full bg-white/80 px-3 py-1.5 text-sm font-semibold ring-1 ring-ink/10 sm:inline-flex">
           <Icon name="globe" className="size-4" />
@@ -203,7 +203,7 @@ function HowItWorks() {
       <h2 id="how-title" className="text-xl font-bold">
         {tr("how.title")}
       </h2>
-      <ol className="grid gap-3 sm:grid-cols-3">
+      <ol className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-3">
         {steps.map(([icon, key], i) => (
           <li key={key} className="panel flex items-start gap-4 p-[18px] sm:flex-col">
             <span className="relative grid size-12 shrink-0 place-items-center rounded-2xl bg-saffron/15 text-warn-ink">
@@ -212,7 +212,7 @@ function HowItWorks() {
                 {i + 1}
               </span>
             </span>
-            <span className="text-base font-semibold leading-snug">{tr(key)}</span>
+            <span className="min-w-0 text-base font-semibold leading-snug">{tr(key)}</span>
           </li>
         ))}
       </ol>
@@ -351,7 +351,7 @@ export function HomeScreen({
                 className="h-16 w-14 shrink-0 rounded-xl object-cover object-top sm:h-36 sm:w-full sm:rounded-none"
               />
               <span className="flex min-w-0 flex-1 items-center justify-between gap-2 sm:px-[16px] sm:pb-[14px]">
-                <span className="text-lg font-semibold">{tr(sample.key)}</span>
+                <span className="min-w-0 text-lg font-semibold">{tr(sample.key)}</span>
                 <Icon name="arrow" className="size-5 text-ink/50 transition group-hover:translate-x-0.5 rtl:rotate-180" />
               </span>
             </button>
@@ -499,7 +499,7 @@ export function ResultScreen({
           <p className="sr-only" data-testid="counts">
             {tr("result.counts", { correct: count("correct"), wrong: count("needs-attention"), check: count("please-check") })}
           </p>
-          <div className="grid grid-cols-3 gap-2" aria-hidden data-tour="counts">
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(5.5rem,1fr))] gap-2" aria-hidden data-tour="counts">
             {(
               [
                 ["correct", "bg-[#e3f0e7] text-good-ink"],
@@ -553,11 +553,11 @@ export function ResultScreen({
             )}
           </Card>
           {session.photoUrl && <PrivacyMeter photoSent={session.photoSent} textChars={session.textChars} />}
-          <div className="grid gap-3">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
             <BigButton icon="lightbulb" data-action="explain" onClick={onExplain}>
               {tr("result.explain")}
             </BigButton>
-            <div className="grid gap-3" data-tour="actions">
+            <div className="grid grid-cols-[minmax(0,1fr)] gap-3" data-tour="actions">
               <BigButton icon="chat" data-action="ask" variant="secondary" onClick={onAsk}>
                 {tr("result.ask")}
               </BigButton>
