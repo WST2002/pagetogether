@@ -29,6 +29,7 @@
   "consent.no": "नङा, दैथायहरा",
   "source.onDevice": "पाना बे बेबस्थायाव फरायबाय",
   "source.cloud": "क्लाउड आव फरायनाय सायाव",
+  "result.sample": "नमुना बिलाइ",
   "source.explainCloud": "क्लाउडाव मिथिहोबाय",
   "result.title": "{subject}: {topic}",
   "result.counts": "{correct} थार · {wrong} गोनांथि दं · {check} दासिमबो नायबिजिरथ'आखै",

@@ -29,6 +29,7 @@
   "consent.no": "नहीं, मत भेजो",
   "source.onDevice": "इस डिवाइस पर पन्ना पढ़ा गया",
   "source.cloud": "इंटरनेट पर पढ़ा गया पेज",
+  "result.sample": "नमूना पन्ना",
   "source.explainCloud": "इंटरनेट पर समझाया गया",
   "result.title": "{subject}: {topic}",
   "result.counts": "{correct} सही · {wrong} ध्यान देना है · {check} अभी जाँच नहीं हुई",

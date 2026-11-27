@@ -29,6 +29,7 @@
   "consent.no": "নহয়, নেপঠিয়াব",
   "source.onDevice": "এই ডিভাইচতে পৃষ্ঠা পঢ়া হ’ল",
   "source.cloud": "ক্লাউডত পঢ়া পৃষ্ঠা",
+  "result.sample": "নমুনা পৃষ্ঠা",
   "source.explainCloud": "ক্লাউডত বুজাই দিয়া হ’ল",
   "result.title": "{subject}: {topic}",
   "result.counts": "{correct} টা সঠিক · {wrong} টা চাব লাগিব · {check} টা এতিয়াও চোৱা হোৱা নাই",

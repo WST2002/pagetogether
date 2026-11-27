@@ -29,6 +29,7 @@
   "consent.no": "Maya, ha dirin",
   "source.onDevice": "Bogga waxaa lagu akhriyay qalabkan",
   "source.cloud": "Bogga waxaa lagu akhriyay daruuraha",
+  "result.sample": "Bog tusaale ah",
   "source.explainCloud": "Waxaa lagu sharaxay daruuraha",
   "result.title": "{subject}: {topic}",
   "result.counts": "{correct} sax ah · {wrong} u baahan in la eego · {check} aan la hubin weli",

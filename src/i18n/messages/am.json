@@ -29,6 +29,7 @@
   "consent.no": "አይ, አትላክ",
   "source.onDevice": "ገጹ በዚህ ማሽን ላይ ተነቧል",
   "source.cloud": "ገጹ በክላውድ ውስጥ ተነቧል",
+  "result.sample": "ናሙና ገጽ",
   "source.explainCloud": "በክላውድ ውስጥ ተብራርቷል",
   "result.title": "{subject}: {topic}",
   "result.counts": "{correct} ትክክል · {wrong} ትኩረት ያስፈልጋቸዋል · {check} ገና አልተረጋገጠም",

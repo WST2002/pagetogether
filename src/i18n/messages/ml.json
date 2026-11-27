@@ -29,6 +29,7 @@
   "consent.no": "വേണ്ട, അയക്കണ്ട",
   "source.onDevice": "പേജ് ഈ ഫോണിൽ വായിച്ചു",
   "source.cloud": "ക്ലൗഡിൽ വായിച്ച താളുകൾ",
+  "result.sample": "മാതൃകാ പേജ്",
   "source.explainCloud": "ക്ലൗഡിൽ വിശദീകരിച്ചു",
   "result.title": "{subject}: {topic}",
   "result.counts": "{correct} ശരിയാണ് · {wrong} ശ്രദ്ധിക്കണം · {check} ഇതുവരെ പരിശോധിച്ചില്ല",

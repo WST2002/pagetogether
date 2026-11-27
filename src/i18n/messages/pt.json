@@ -29,6 +29,7 @@
   "consent.no": "Não, não enviar",
   "source.onDevice": "Página lida neste aparelho",
   "source.cloud": "Página lida na nuvem",
+  "result.sample": "Página de exemplo",
   "source.explainCloud": "Explicado na nuvem",
   "result.title": "{subject}: {topic}",
   "result.counts": "{correct} certas · {wrong} precisam de atenção · {check} por verificar",

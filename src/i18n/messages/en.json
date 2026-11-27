@@ -29,6 +29,7 @@
   "consent.no": "No, don't send it",
   "source.onDevice": "Page read on this device",
   "source.cloud": "Page read in the cloud",
+  "result.sample": "Sample page",
   "source.explainCloud": "Explained in the cloud",
   "result.title": "{subject}: {topic}",
   "result.counts": "{correct} right · {wrong} need attention · {check} not checked yet",

@@ -29,6 +29,7 @@
   "consent.no": "نه، مه یې لیږه",
   "source.onDevice": "پاڼه په دې وسیله لوستل شوې",
   "source.cloud": "پاڼه په انټرنیټ کې ولوستل شوه",
+  "result.sample": "نمونه پاڼه",
   "source.explainCloud": "په انټرنیټ کې تشریح شوه",
   "result.title": "{subject}: {topic}",
   "result.counts": "{correct} سم · {wrong} پاملرنې ته اړتیا لري · {check} لا نه دی کتل شوی",

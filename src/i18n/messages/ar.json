@@ -29,6 +29,7 @@
   "consent.no": "لا، ما تبعتهاش",
   "source.onDevice": "الصفحة اتقرت على هذا الجهاز",
   "source.cloud": "قُرئت الصفحة في السحابة",
+  "result.sample": "صفحة نموذجية",
   "source.explainCloud": "شُرحت في السحابة",
   "result.title": "{subject}: {topic}",
   "result.counts": "{correct} صح · {wrong} عاوزين تركيز · {check} لسه ما اتفحصوش",

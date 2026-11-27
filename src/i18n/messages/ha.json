@@ -29,6 +29,7 @@
   "consent.no": "A'a, kar a tura shi",
   "source.onDevice": "An karanta shafin a kan wannan na'urar",
   "source.cloud": "An karanta shafin a Intanet",
+  "result.sample": "Shafin misali",
   "source.explainCloud": "An yi bayani a Intanet",
   "result.title": "{subject}: {topic}",
   "result.counts": "{correct} daidai · {wrong} suna bukatar kulawa · {check} ba a duba ba tukuna",

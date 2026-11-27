@@ -29,6 +29,7 @@
   "consent.no": "ᱵᱟᱝᱟ, ᱵᱟᱢ ᱠᱷᱟᱯᱟᱭᱟ",
   "source.onDevice": "ᱱᱚᱣᱟ ᱭᱚᱱᱛᱚᱨ ᱨᱮᱜᱮ ᱥᱟᱦᱴᱟ ᱯᱟᱲᱦᱟᱣ ᱮᱱᱟ",
   "source.cloud": "ᱠᱞᱟᱣᱰ ᱨᱮ ᱯᱟᱲᱦᱟᱣ ᱟᱠᱟᱱ ᱥᱟᱦᱴᱟ",
+  "result.sample": "ᱱᱚᱢᱩᱱᱟ ᱥᱟᱦᱴᱟ",
   "source.explainCloud": "ᱠᱟᱳᱰ ᱨᱮ ᱵᱩᱡᱷᱟᱹᱣ ᱦᱩᱭ ᱞᱮᱱᱟ",
   "result.title": "{subject}: {topic}",
   "result.counts": "{correct} ᱴᱤᱠ · {wrong} ᱫᱷᱟᱱ ᱫᱚᱨᱠᱟᱨ · {check} ᱱᱤᱛ ᱫᱷᱟᱹᱵᱤᱡ ᱵᱟᱝ ᱧᱮᱞ ᱟᱠᱟᱱᱟ",

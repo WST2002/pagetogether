@@ -29,6 +29,7 @@
   "consent.no": "نٿا چاهيون، نه موڪليو",
   "source.onDevice": "صفحو هن ڊيوائس تي پڙهيو ويو",
   "source.cloud": "صفحو ڪلائوڊ ۾ پڙهيو ويو",
+  "result.sample": "نمونو صفحو",
   "source.explainCloud": "ڪلاءوڊ ۾ سمجهايو ويو",
   "result.title": "{subject}: {topic}",
   "result.counts": "{correct} صحيح · {wrong} ڌيان جي ضرورت آھي · {check} اڃا تائين نه چڪاسيو ويو",

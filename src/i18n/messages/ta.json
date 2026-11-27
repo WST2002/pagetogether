@@ -29,6 +29,7 @@
   "consent.no": "வேண்டாம், அனுப்ப வேண்டாம்",
   "source.onDevice": "பக்கம் இந்தக் கருவியில் படிக்கப்பட்டது",
   "source.cloud": "இணையத்தில் படித்த பக்கம்",
+  "result.sample": "மாதிரி பக்கம்",
   "source.explainCloud": "இணையத்தில் விளக்கப்பட்டது",
   "result.title": "{subject}: {topic}",
   "result.counts": "{correct} சரி · {wrong} கவனிக்க வேண்டும் · {check} இன்னும் பார்க்கப்படவில்லை",

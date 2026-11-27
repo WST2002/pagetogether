@@ -29,6 +29,7 @@
   "consent.no": "ಬೇಡ, ಕಳುಹಿಸಬೇಡಿ",
   "source.onDevice": "ಈ ಯಂತ್ರದಲ್ಲಿ ಓದಲಾದ ಪುಟ",
   "source.cloud": "ನೆಟ್‌ನಲ್ಲಿ ಓದಿದ ಪುಟ",
+  "result.sample": "ಮಾದರಿ ಪುಟ",
   "source.explainCloud": "ಕ್ಲೌಡ್‌ನಲ್ಲಿ ವಿವರಿಸಲಾಗಿದೆ",
   "result.title": "{subject}: {topic}",
   "result.counts": "{correct} ಸರಿ · {wrong} ಗಮನಹರಿಸಬೇಕು · {check} ಇನ್ನೂ ಪರಿಶೀಲಿಸಿಲ್ಲ",

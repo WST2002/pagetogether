@@ -29,6 +29,7 @@
   "consent.no": "न, मा प्रेषयतु",
   "source.onDevice": "अस्मिन् यन्त्रे पृष्ठं पठितम्",
   "source.cloud": "मेघे पृष्ठं पठितम्",
+  "result.sample": "नमूनापृष्ठम्",
   "source.explainCloud": "मेघसंस्थाने व्याख्यातम्",
   "result.title": "{subject}: {topic}",
   "result.counts": "{correct} सम्यक् · {wrong} ध्यानम् आवश्यकम् · {check} अधुना न परीक्षितम्",

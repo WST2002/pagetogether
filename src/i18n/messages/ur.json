@@ -29,6 +29,7 @@
   "consent.no": "نہیں، مت بھیجیں",
   "source.onDevice": "صفحہ اس مشین پر پڑھا گیا",
   "source.cloud": "صفحہ کلاؤڈ میں پڑھا گیا",
+  "result.sample": "نمونے کا صفحہ",
   "source.explainCloud": "کلاؤڈ میں سمجھایا گیا",
   "result.title": "{subject}: {topic}",
   "result.counts": "{correct} درست · {wrong} جن پر توجہ چاہیے · {check} جو ابھی چیک نہیں ہوئے",

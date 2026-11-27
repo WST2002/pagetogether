@@ -29,6 +29,7 @@
   "consent.no": "ना, मत भेजीं",
   "source.onDevice": "पन्ना एह डिवाइस पर पढ़ल गइल",
   "source.cloud": "क्लाउड में पढ़ल गइल",
+  "result.sample": "नमूना पन्ना",
   "source.explainCloud": "क्लाउड पर समझावल गइल बा",
   "result.title": "{subject}: {topic}",
   "result.counts": "{correct} सही · {wrong} पर ध्यान दीं · {check} अभी ना जाँचल गइल बा",

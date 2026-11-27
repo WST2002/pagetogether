@@ -29,6 +29,7 @@
   "consent.no": "होइन, नपठाउनुहोस्",
   "source.onDevice": "यो मेसिनमा पाना पढियो",
   "source.cloud": "क्लाउडमा पढेको पेज",
+  "result.sample": "नमूना पाना",
   "source.explainCloud": "क्लाउडमा बुझाइएको",
   "result.title": "{subject}: {topic}",
   "result.counts": "{correct} सहि · {wrong} ध्यान दिनुपर्ने · {check} जाँच गर्न बाँकी",

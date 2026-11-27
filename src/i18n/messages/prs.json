@@ -29,6 +29,7 @@
   "consent.no": "نخیر، روان نکن",
   "source.onDevice": "صفحه در همین وسیله خوانده شد",
   "source.cloud": "صفحه در کلود خوانده شد",
+  "result.sample": "صفحهٔ نمونه",
   "source.explainCloud": "در کلود تشریح شد",
   "result.title": "{subject}: {topic}",
   "result.counts": "{correct} درست · {wrong} نیاز به توجه · {check} هنوز چک نشده",

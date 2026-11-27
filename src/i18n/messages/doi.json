@@ -29,6 +29,7 @@
   "consent.no": "नइ, झन भेजव",
   "source.onDevice": "ये डिवाइस म पाना पढ़े गे",
   "source.cloud": "क्लाउड पर PageTogether पढिया",
+  "result.sample": "नमूना सफा",
   "source.explainCloud": "क्लाउड पर समझाया दा ऐ",
   "result.title": "{subject}: {topic}",
   "result.counts": "{correct} सही · {wrong} ध्यान देई के जरूरत हावय · {check} अभी नइ जाँचे गे हावय",

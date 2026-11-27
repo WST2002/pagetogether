@@ -29,6 +29,7 @@
   "consent.no": "Non, pa voye l",
   "source.onDevice": "Yo te li paj la sou aparèy sa a",
   "source.cloud": "Paj la te li nan nwaj la",
+  "result.sample": "Paj egzanp",
   "source.explainCloud": "Eksplike nan nwaj la",
   "result.title": "{subject}: {topic}",
   "result.counts": "{correct} bon · {wrong} bezwen atansyon · {check} poko verifye",

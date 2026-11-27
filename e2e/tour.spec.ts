@@ -85,6 +85,9 @@ test("with no page checked yet, the button shows the guide at once on a ready sa
   await expect(page.getByText("Preparing the photo")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Yes, read it in the cloud" })).toHaveCount(0);
   await expect(page.getByTestId("item")).toHaveCount(5);
+  // Marked as a sample, so a parent never takes it for their own child's result.
+  await expect(page.getByTestId("sample-badge")).toHaveText("Sample page");
+  await expect(page.getByTestId("source-badge")).toHaveCount(0);
   expect(aiCalls).toEqual([]);
 
   await page.keyboard.press("Escape");

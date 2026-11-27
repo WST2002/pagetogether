@@ -29,6 +29,7 @@
   "consent.no": "ना, पाठवय ना",
   "source.onDevice": "ह्या उपकरणाचेर पान वाचलां",
   "source.cloud": "क्लाउडाचेर वाचिल्ली पान",
+  "result.sample": "नमुनो पान",
   "source.explainCloud": "क्लाऊडांत स्पष्टीकरण दिलें",
   "result.title": "{subject}: {topic}",
   "result.counts": "{correct} बरोबर · {wrong} लक्ष दिवपाक जाय · {check} अजून तपासूंक ना",

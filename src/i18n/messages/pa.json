@@ -29,6 +29,7 @@
   "consent.no": "ਨਹੀਂ, ਇਸਨੂੰ ਨਾ ਭੇਜੋ",
   "source.onDevice": "ਪੇਜ ਇਸ ਡਿਵਾਈਸ ਉੱਤੇ ਪੜ੍ਹਿਆ ਗਿਆ",
   "source.cloud": "ਪੇਜ ਕਲਾਉਡ ਵਿੱਚ ਪੜ੍ਹਿਆ ਗਿਆ",
+  "result.sample": "ਨਮੂਨਾ ਸਫ਼ਾ",
   "source.explainCloud": "ਕਲਾਉਡ ਵਿੱਚ ਸਮਝਾਇਆ ਗਿਆ",
   "result.title": "{subject}: {topic}",
   "result.counts": "{correct} ਸਹੀ · {wrong} ਧਿਆਨ ਦੇਣ ਦੀ ਲੋੜ ਹੈ · {check} ਅਜੇ ਜਾਂਚ ਨਹੀਂ ਕੀਤੀ ਗਈ",

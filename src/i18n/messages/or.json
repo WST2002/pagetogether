@@ -29,6 +29,7 @@
   "consent.no": "ନା, ପଠାନ୍ତୁ ନାହିଁ",
   "source.onDevice": "ଏହି ଫୋନରେ ପୃଷ୍ଠା ପଢାଗଲା",
   "source.cloud": "କ୍ଲାଉଡ୍ରେ ପଢ଼ାଯାଇଥିବା ପୃଷ୍ଠା",
+  "result.sample": "ନମୁନା ପୃଷ୍ଠା",
   "source.explainCloud": "କ୍ଲାଉଡ୍‌ରେ ବୁଝାଗଲା",
   "result.title": "{subject}: {topic}",
   "result.counts": "{correct} ଠିକ୍ · {wrong} ଧ୍ୟାନ ଦରକାର · {check} ଏପର୍ଯ୍ୟନ୍ତ ଯାଞ୍ଚ ହୋଇନାହିଁ",

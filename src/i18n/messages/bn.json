@@ -29,6 +29,7 @@
   "consent.no": "না, পাঠাবেন না",
   "source.onDevice": "এই ডিভাইসে পাতা পড়া হয়েছে",
   "source.cloud": "ক্লাউডে পাতা পড়া হয়েছে",
+  "result.sample": "নমুনা পাতা",
   "source.explainCloud": "ক্লাউডে বুঝিয়ে বলা হয়েছে",
   "result.title": "{subject}: {topic}",
   "result.counts": "{correct}টি ঠিক · {wrong}টির নজর দরকার · {check}টি এখনও দেখা হয়নি",

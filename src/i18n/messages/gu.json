@@ -29,6 +29,7 @@
   "consent.no": "ના, મોકલશો નહીં",
   "source.onDevice": "આ મશીન પર પાનું વંચાયું",
   "source.cloud": "ઇન્ટરનેટ પર વાંચેલું પાનું",
+  "result.sample": "નમૂના પાનું",
   "source.explainCloud": "ક્લાઉડમાં સમજાવ્યું",
   "result.title": "{subject}: {topic}",
   "result.counts": "{correct} સાચા · {wrong} પર ધ્યાન આપવું પડશે · {check} હજુ તપાસ્યું નથી",

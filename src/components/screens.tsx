@@ -484,7 +484,13 @@ export function ResultScreen({
       <div className="space-y-5 lg:grid lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start lg:gap-8 lg:space-y-0">
         <div className="space-y-5">
           <div className="flex flex-wrap items-center gap-2">
-            {!session.demo && <SourceBadge source={session.source} />}
+            {session.demo ? (
+              <span data-testid="sample-badge" className="inline-flex items-center rounded-full bg-saffron/15 px-3 py-1 text-sm font-semibold text-warn-ink">
+                {tr("result.sample")}
+              </span>
+            ) : (
+              <SourceBadge source={session.source} />
+            )}
           </div>
           {session.source === "on-device" && (
             <Card className="space-y-3">
