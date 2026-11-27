@@ -2,7 +2,7 @@
 
 **Photograph your child's homework page. It is read on your device when possible, the maths is checked, and every answer is explained in your own language.**
 
-Live app: **https://pagetogether-71998.web.app** · Works on any phone or laptop browser · Android app: [PageTogether.apk](https://pagetogether-71998.web.app/android/PageTogether.apk) · 34 languages
+Live app: **https://pagetogether-71998.web.app** · Works on any phone or laptop browser · Native Android app in [`android/`](android) · 34 languages
 
 ## Why I built this
 
@@ -50,7 +50,7 @@ Why not `PREFER_ON_DEVICE` for the photo: when the device model is missing, it f
 - **Authentication** — anonymous sign-in, no account needed
 - **Cloud Firestore** — weekly progress: topic names and counts only, protected by rules that allow each parent only their own data and only those fields
 - **Remote Config** — the cloud model list, changeable without a new release
-- **Hosting** — the web app and the Android APK
+- **Hosting** — the web app
 
 ## Languages
 
@@ -80,9 +80,7 @@ The same parent journey as a native Android app, in [`android/`](android) (Kotli
 - **Check the other answers, Explain this to me, Ask my child:** text only, in the cloud, in English, Hindi, Bengali, Tamil, Telugu, Marathi and Urdu, read aloud with Android text-to-speech.
 - **The real source on screen:** "Page read on this device" or "Page read in the cloud", from the SDK's `inferenceSource`.
 
-**Install:** download [PageTogether.apk](https://pagetogether-71998.web.app/android/PageTogether.apk) on an Android 8.0+ phone and open it (allow installing from your browser when asked). Tap **Try a sample page → Maths: fractions**.
-
-**Build it:** Android SDK 37, JDK 17 or later. Register an Android app with package `app.pagetogether` in your Firebase project, put its `google-services.json` in `android/app/`, register an App Check debug token and add it to `android/local.properties` as `appcheck.debug.secret=<token>`, then run `./gradlew :app:testDebugUnitTest :app:assembleRelease` in `android/`. The APK is shared outside Google Play, so it uses the App Check debug provider.
+**Build it:** Android SDK 37, JDK 17 or later. Register an Android app with package `app.pagetogether` in your Firebase project, put its `google-services.json` in `android/app/`, register an App Check debug token and add it to `android/local.properties` as `appcheck.debug.secret=<token>`, then run `./gradlew :app:testDebugUnitTest :app:assembleRelease` in `android/`, and install `app/build/outputs/apk/release/app-release.apk` on an Android 8.0+ phone. Tap **Try a sample page → Maths: fractions**. The app is installed outside Google Play, so it uses the App Check debug provider.
 
 ## How it was tested
 
