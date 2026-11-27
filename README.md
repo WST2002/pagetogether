@@ -2,7 +2,7 @@
 
 **Photograph your child's homework page. It is read on your device when possible, the maths is checked, and every answer is explained in your own language.**
 
-Live app: **https://pagetogether-71998.web.app** · Works on any phone or laptop browser · 34 languages
+Live app: **https://pagetogether-71998.web.app** · Works on any phone or laptop browser · Android app: [PageTogether.apk](https://pagetogether-71998.web.app/android/PageTogether.apk) · 34 languages
 
 ## Why I built this
 
@@ -50,7 +50,7 @@ Why not `PREFER_ON_DEVICE` for the photo: when the device model is missing, it f
 - **Authentication** — anonymous sign-in, no account needed
 - **Cloud Firestore** — weekly progress: topic names and counts only, protected by rules that allow each parent only their own data and only those fields
 - **Remote Config** — the cloud model list, changeable without a new release
-- **Hosting** — the web app
+- **Hosting** — the web app and the Android APK
 
 ## Languages
 
@@ -70,6 +70,19 @@ Urdu, Kashmiri, Sindhi, Arabic, Pashto and Dari switch the whole app to right-to
 6. Tap **Ask my child**, then **Write to the teacher**.
 
 **To see on-device reading:** use Chrome on a desktop (version 139 or later), open `chrome://flags/#prompt-api-for-gemini-nano-multimodal-input`, set it to **Enabled** and restart Chrome. In the app, open **Settings → Set up reading on this device** for the one-time model download. Pages are then read on your device and the badge says "Page read on this device". The first read can take up to two minutes.
+
+## Android app
+
+The same parent journey as a native Android app, in [`android/`](android) (Kotlin, Jetpack Compose, Firebase AI Logic Android SDK with `firebase-ai-ondevice`).
+
+- **Reading the photo:** when Gemini Nano is ready on the phone (`FirebaseAIOnDevice.checkStatus()` is `AVAILABLE`, for example on Pixel 9 and 10 or Galaxy S25), the page is read with `InferenceMode.ONLY_ON_DEVICE` and the photo never leaves the phone. On other phones the app asks first, and only after **Yes, read it in the cloud** uses `ONLY_IN_CLOUD`.
+- **Marks:** the arithmetic checker is the same code as the web app, ported to Kotlin, with the same test cases (`android/app/src/test`).
+- **Check the other answers, Explain this to me, Ask my child:** text only, in the cloud, in English, Hindi, Bengali, Tamil, Telugu, Marathi and Urdu, read aloud with Android text-to-speech.
+- **The real source on screen:** "Page read on this device" or "Page read in the cloud", from the SDK's `inferenceSource`.
+
+**Install:** download [PageTogether.apk](https://pagetogether-71998.web.app/android/PageTogether.apk) on an Android 8.0+ phone and open it (allow installing from your browser when asked). Tap **Try a sample page → Maths: fractions**.
+
+**Build it:** Android SDK 37, JDK 17 or later. Register an Android app with package `app.pagetogether` in your Firebase project, put its `google-services.json` in `android/app/`, register an App Check debug token and add it to `android/local.properties` as `appcheck.debug.secret=<token>`, then run `./gradlew :app:testDebugUnitTest :app:assembleRelease` in `android/`. The APK is shared outside Google Play, so it uses the App Check debug provider.
 
 ## How it was tested
 
