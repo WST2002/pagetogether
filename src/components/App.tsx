@@ -108,6 +108,16 @@ export default function App() {
     setWeek(weekSummary(entries, Date.now()));
   }, []);
 
+  // Other open tabs of the app hear when pages are saved or deleted here, so their lists never show deleted pages.
+  const pagesChannel = useRef<BroadcastChannel | null>(null);
+  useEffect(() => {
+    if (typeof BroadcastChannel === "undefined") return;
+    const channel = new BroadcastChannel("pagetogether-pages");
+    channel.onmessage = () => void refreshRecent();
+    pagesChannel.current = channel;
+    return () => channel.close();
+  }, [refreshRecent]);
+
   const go = useCallback((next: Screen, replace = false) => {
     screenRef.current = next;
     setScreen(next);
@@ -170,6 +180,7 @@ export default function App() {
     const explanations = Object.fromEntries(Object.entries(next.explanations).map(([lang, value]) => [lang, value?.explanation]));
     await savePage({ id: next.id, createdAt: next.createdAt, page: next.page, source: next.source, explanations }).catch(() => undefined);
     await refreshRecent();
+    pagesChannel.current?.postMessage("changed");
   };
 
   const read = async (image: Image, photoUrl: string, mode: ReadMode, run: number) => {
@@ -456,6 +467,7 @@ export default function App() {
               recorded.current.clear();
               setRecent([]);
               setWeek({ strong: [], weak: [] });
+              pagesChannel.current?.postMessage("changed");
               await updateSettings({ ...DEFAULT_SETTINGS, lang: settingsRef.current.lang, chosenLanguage: true });
             }}
             onBack={back}

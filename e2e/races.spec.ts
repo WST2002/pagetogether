@@ -94,3 +94,21 @@ test("after a reload, going back never shows a blank screen", async ({ page }) =
   await page.goBack();
   await expect(page.getByRole("heading").first()).toBeVisible();
 });
+
+test("deleting everything in one tab clears Earlier pages in another open tab", async ({ page, context }) => {
+  await start(page);
+  await readSample(page, "maths-fractions");
+  await page.goto("/");
+  const empty = page.getByText("Pages you check will appear here.");
+  await expect(page.getByRole("heading", { name: "Earlier pages" })).toBeVisible();
+  await expect(empty).toHaveCount(0);
+
+  const other = await context.newPage();
+  await other.goto("/");
+  await other.getByRole("button", { name: "Settings" }).click();
+  await other.getByRole("button", { name: "Delete everything" }).click();
+  await other.getByRole("button", { name: "Yes, delete" }).click();
+  await expect(other.getByText("Everything is deleted.")).toBeVisible();
+
+  await expect(empty).toBeVisible();
+});
