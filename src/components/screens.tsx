@@ -394,14 +394,18 @@ export function ReadingScreen({
   onCancel,
   onTryCloud,
   onHome,
+  deviceFirst,
 }: {
   state: ReadingState;
   onCancel: () => void;
   onTryCloud: () => void;
   onHome: () => void;
+  // Whether this device will read the page itself; until reading starts, the steps say where it will happen.
+  deviceFirst: boolean;
 }) {
   const { tr } = useI18n();
-  const reading = state.phase === "reading-cloud" ? tr("steps.readingCloud") : tr("steps.readingDevice");
+  const inCloud = state.phase === "reading-cloud" || (state.phase === "preparing" && !deviceFirst);
+  const reading = inCloud ? tr("steps.readingCloud") : tr("steps.readingDevice");
   const steps = [tr("steps.preparing"), reading, tr("steps.checking")];
   const current = state.phase === "preparing" ? 0 : state.phase === "checking" ? 2 : 1;
   return (

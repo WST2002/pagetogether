@@ -383,6 +383,7 @@ export default function App() {
         return reading ? (
           <ReadingScreen
             state={reading}
+            deviceFirst={readRoute(nano, false, settings.readMode) === "on-device"}
             onCancel={() => {
               abortReading();
               go("home", true);
