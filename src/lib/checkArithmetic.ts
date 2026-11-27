@@ -174,3 +174,25 @@ export function checkArithmetic(question: string, childAnswer: string): Arithmet
   const tolerance = 0.5 * 10 ** -given.decimals + EPSILON;
   return { decidable: true, correct: Math.abs(given.value - expected) <= tolerance, expected: shown };
 }
+
+// The simplest fraction n/d (d up to 100) within the rounding of a shown answer.
+function asFraction(value: number): string | null {
+  for (let bottom = 2; bottom <= 100; bottom++) {
+    const top = Math.round(value * bottom);
+    if (Math.abs(value - top / bottom) <= 5e-5) return `${top}/${bottom}`;
+  }
+  return null;
+}
+
+function inChildDigits(text: string, childAnswer: string, question: string): string {
+  const code = `${childAnswer}${question}`.match(/\p{Nd}/gu)?.find((digit) => !/[0-9]/.test(digit))?.codePointAt(0) ?? 0;
+  const zero = DIGIT_ZEROS.find((base) => code >= base && code <= base + 9);
+  return zero === undefined ? text : text.replace(/[0-9]/g, (digit) => String.fromCodePoint(zero + Number(digit)));
+}
+
+// The right answer as a teacher would write it: a fraction for fraction sums, in the child's own digits.
+export function formatExpected(question: string, childAnswer: string, expected: number): string {
+  const fractions = /\d\s*\/\s*\d/.test(normaliseText(question)) && !normaliseText(childAnswer).includes(".");
+  const shown = !isWhole(expected) && fractions ? (asFraction(expected) ?? String(expected)) : String(expected);
+  return inChildDigits(shown, childAnswer, question);
+}

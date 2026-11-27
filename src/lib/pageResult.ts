@@ -1,4 +1,4 @@
-import { checkArithmetic } from "./checkArithmetic";
+import { checkArithmetic, formatExpected } from "./checkArithmetic";
 
 export const PAGE_SCHEMA = {
   type: "object",
@@ -76,7 +76,7 @@ function checkItem(question: string, childAnswer: string): PageItem {
   if (!check.decidable) return { question, childAnswer, status: "please-check", source: "none" };
   return check.correct
     ? { question, childAnswer, status: "correct", source: "code" }
-    : { question, childAnswer, status: "needs-attention", source: "code", expected: String(check.expected) };
+    : { question, childAnswer, status: "needs-attention", source: "code", expected: formatExpected(question, childAnswer, check.expected) };
 }
 
 function withCloudList(page: Omit<PageResult, "needsCloud">): PageResult {
