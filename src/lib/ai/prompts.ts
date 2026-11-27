@@ -139,7 +139,7 @@ export function buildJudgePrompt(page: PageResult): string {
     childAnswer: page.items[index].childAnswer,
   }));
   return `You are a fair primary-school teacher. Subject: ${page.subject || "unknown"}. Topic: ${page.topic || "unknown"}.
-For each item, decide if the child's answer is correct for a child of this level. Accept small spelling slips only when the meaning is clearly right and the task was not a spelling task.
+For each item, decide if the child's answer is correct for a child of this level. Accept small spelling slips only when the meaning is clearly right and the task was not a spelling task. A different real word that only sounds or looks like the right one (for example "dawn" for "down", "their" for "there") is wrong, so the parent can see it.
 If an answer is simply wrong, mark correct=false and give the expected answer in a few words.
 Use unsure=true only when the page itself is incomplete: the answer is blank (it may be written on another page), the question needs something not shown (for example it starts on another page), or the answer is clearly the answer to a different question.
 If your expected answer would be "it depends" or needs a number the item does not give, that is unsure, not wrong.
