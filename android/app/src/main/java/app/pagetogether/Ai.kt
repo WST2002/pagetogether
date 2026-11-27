@@ -82,14 +82,4 @@ object Ai {
     }
 
     private fun InferenceSource?.toSource() = if (this == InferenceSource.ON_DEVICE) Source.ON_DEVICE else Source.CLOUD
-
-    private fun friendly(error: Throwable?): String {
-        val message = error?.message.orEmpty().lowercase()
-        return when {
-            "unable to resolve host" in message || "network" in message -> "You are offline. Connect to the internet and try again."
-            "quota" in message || "429" in message || "busy" in message || "overloaded" in message ->
-                "The service is busy right now. Please try again in a minute."
-            else -> "Something went wrong. Please try again."
-        }
-    }
 }

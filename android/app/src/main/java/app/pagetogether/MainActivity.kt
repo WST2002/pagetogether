@@ -7,6 +7,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.speech.tts.TextToSpeech
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
@@ -92,7 +93,9 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        // The app is always light, so the status and navigation bar icons stay dark even when the phone uses dark mode.
+        val light = SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT)
+        enableEdgeToEdge(statusBarStyle = light, navigationBarStyle = light)
         tts = TextToSpeech(this) {}
         setContent {
             MaterialTheme(colorScheme = lightColorScheme(primary = Ink, secondary = Accent, background = Paper, surface = Color.White)) {
@@ -354,6 +357,8 @@ private fun ResultScreen(page: Page, source: Source, photoSent: Boolean, onBack:
         }
     }
     if (page.needsCloud.isNotEmpty()) {
+        // Above the button, so the parent sees why nothing changed even when the button sits at the bottom edge.
+        checkError?.let { Text(it, fontSize = 16.sp, color = Color(0xFFB3261E)) }
         if (checking) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 CircularProgressIndicator(Modifier.size(24.dp), color = Accent)
@@ -363,7 +368,6 @@ private fun ResultScreen(page: Page, source: Source, photoSent: Boolean, onBack:
             BigButton("Check the other answers", onClick = onCheck)
             Text("Only the words are sent, never the photo.", fontSize = 15.sp, color = Muted)
         }
-        checkError?.let { Text(it, fontSize = 16.sp, color = Color(0xFFB3261E)) }
     }
     if (page.teacherNote.isNotBlank()) {
         CardBox {
@@ -396,7 +400,7 @@ private fun ResultScreen(page: Page, source: Source, photoSent: Boolean, onBack:
 
 @Composable
 private fun Count(value: Int, label: String, color: Color, modifier: Modifier) {
-    Column(modifier.clip(RoundedCornerShape(16.dp)).background(color.copy(alpha = 0.12f)).padding(vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(modifier.clip(RoundedCornerShape(16.dp)).background(color.copy(alpha = 0.12f)).padding(vertical = 12.dp, horizontal = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Text("$value", fontSize = 30.sp, fontWeight = FontWeight.ExtraBold, color = color)
         Text(label, fontSize = 13.sp, color = color, textAlign = TextAlign.Center)
     }
@@ -416,22 +420,29 @@ private fun LanguageChips(selected: Language, onLanguage: (Language) -> Unit) {
 }
 
 @Composable
-private fun rememberExplanation(language: Language, existing: Explanation?, load: suspend (Language) -> Explanation): Pair<Explanation?, String?> {
+private fun rememberExplanation(language: Language, existing: Explanation?, load: suspend (Language) -> Explanation): Triple<Explanation?, String?, () -> Unit> {
     var error by remember(language) { mutableStateOf<String?>(null) }
-    LaunchedEffect(language, existing) {
+    var attempt by remember(language) { mutableStateOf(0) }
+    LaunchedEffect(language, existing, attempt) {
         if (existing == null) {
             error = null
             runCatching { load(language) }.onFailure { error = it.message ?: "Something went wrong. Please try again." }
         }
     }
-    return existing to error
+    return Triple(existing, error) { attempt++ }
+}
+
+@Composable
+private fun ErrorWithRetry(error: String, onRetry: () -> Unit) {
+    Text(error, fontSize = 17.sp, color = Color(0xFFB3261E))
+    BigButton("Try again", primary = false, onClick = onRetry)
 }
 
 @Composable
 private fun ExplainScreen(page: Page, language: Language, existing: Explanation?, onBack: () -> Unit, onLanguage: (Language) -> Unit, speak: (String, Language) -> Unit, load: suspend (Language) -> Explanation) {
     Heading("Today's lesson", onBack = onBack)
     LanguageChips(language, onLanguage)
-    val (explanation, error) = rememberExplanation(language, existing, load)
+    val (explanation, error, retry) = rememberExplanation(language, existing, load)
     CompositionLocalProvider(LocalLayoutDirection provides if (language.rtl) LayoutDirection.Rtl else LayoutDirection.Ltr) {
         when {
             explanation != null -> {
@@ -449,7 +460,7 @@ private fun ExplainScreen(page: Page, language: Language, existing: Explanation?
                     }
                 }
             }
-            error != null -> Text(error, fontSize = 17.sp, color = Color(0xFFB3261E))
+            error != null -> ErrorWithRetry(error, retry)
             else -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 CircularProgressIndicator(Modifier.size(24.dp), color = Accent)
                 Text("Writing it in ${language.native}…", fontSize = 17.sp, color = Ink)
@@ -461,7 +472,7 @@ private fun ExplainScreen(page: Page, language: Language, existing: Explanation?
 @Composable
 private fun AskScreen(page: Page, language: Language, existing: Explanation?, onBack: () -> Unit, speak: (String, Language) -> Unit, load: suspend (Language) -> Explanation) {
     Heading("Ask my child", onBack = onBack)
-    val (explanation, error) = rememberExplanation(language, existing, load)
+    val (explanation, error, retry) = rememberExplanation(language, existing, load)
     var index by remember { mutableStateOf(0) }
     var shown by remember { mutableStateOf(false) }
     var right by remember { mutableStateOf(0) }
@@ -488,7 +499,7 @@ private fun AskScreen(page: Page, language: Language, existing: Explanation?, on
             }
             BigButton("Back to the page", primary = false, onClick = onBack)
         }
-        error != null -> Text(error, fontSize = 17.sp, color = Color(0xFFB3261E))
+        error != null -> ErrorWithRetry(error, retry)
         else -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             CircularProgressIndicator(Modifier.size(24.dp), color = Accent)
             Text("Making three questions…", fontSize = 17.sp, color = Ink)
