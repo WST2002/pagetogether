@@ -31,12 +31,13 @@ val LANGUAGES = listOf(
 )
 
 const val READ_PROMPT = """You are reading a photo of a child's school notebook or worksheet page.
+Set readable to false, and give no items, only when you cannot make out the writing: there is no page, or the page is tiny or far away in the photo, or too blurred to read. A page that is tilted, messy, on squared paper or cut at the edges is still readable: read what you can. Never invent questions or answers you cannot actually read.
 List every question or exercise on the page and the child's answer exactly as the child wrote it, even if it looks wrong.
 Do not correct, judge or solve anything. If an answer is blank, use an empty string.
 If the child crossed out an answer and wrote another one, give only the answer that is not crossed out.
 When the child wrote the answer on the same line as the question (after =, a dash or a colon), put only the child's part in childAnswer and the printed part in question.
 Also give the subject, the topic and any note the teacher wrote (often in red ink).
-Reply with JSON only, in this shape: {"subject": "", "topic": "", "teacherNote": "", "items": [{"question": "", "childAnswer": ""}]}. Use English for subject and topic."""
+Reply with JSON only, in this shape: {"readable": true, "subject": "", "topic": "", "teacherNote": "", "items": [{"question": "", "childAnswer": ""}]}. Use English for subject and topic."""
 
 private fun JSONObject.text(key: String): String = optString(key, "").trim()
 
@@ -74,7 +75,8 @@ fun checkItem(question: String, childAnswer: String, corrected: Boolean = false)
 
 fun parsePage(raw: String): Page {
     val data = jsonIn(raw) ?: throw IllegalStateException("The page could not be read. Try a closer, brighter photo.")
-    val list = data.optJSONArray("items") ?: JSONArray()
+    // The model says it could not really read the page: whatever it listed may be made up, so none of it is shown.
+    val list = if (data.optBoolean("readable", true)) data.optJSONArray("items") ?: JSONArray() else JSONArray()
     val items = (0 until list.length()).mapNotNull { i ->
         val record = list.optJSONObject(i) ?: return@mapNotNull null
         val (question, answer) = splitCopiedLine(record.text("question"), record.text("childAnswer"))
