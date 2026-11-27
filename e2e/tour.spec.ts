@@ -71,16 +71,27 @@ test("the guide can be skipped or closed with Escape, and Settings brings it bac
   await tour.getByRole("button", { name: "Skip this guide" }).click();
 });
 
-test("with no page checked yet, the button opens a sample page and the guide starts on it", async ({ page }) => {
-  // A grey line saying "next time" looked like a click that did nothing, so the button now shows the guide at once.
+test("with no page checked yet, the button shows the guide at once on a ready sample page", async ({ page }) => {
+  const aiCalls: string[] = [];
+  page.on("request", (request) => {
+    if (/firebasevertexai|generativelanguage/.test(request.url())) aiCalls.push(request.url());
+  });
   await page.goto("/");
   await page.locator('[data-lang="en"]').click();
   await page.getByRole("button", { name: "Continue" }).click();
   await page.getByRole("button", { name: "Settings" }).click();
   await page.getByRole("button", { name: "Show the guide again" }).click();
-  await page.getByRole("button", { name: "Yes, read it in the cloud" }).click();
-  await expect(page.getByTestId("item").first()).toBeVisible({ timeout: 90_000 });
-  await expect(page.getByTestId("tour")).toBeVisible();
+  await expect(page.getByTestId("tour")).toBeVisible({ timeout: 3000 });
+  await expect(page.getByText("Preparing the photo")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Yes, read it in the cloud" })).toHaveCount(0);
+  await expect(page.getByTestId("item")).toHaveCount(5);
+  expect(aiCalls).toEqual([]);
+
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Back" }).click();
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Earlier pages" })).toBeVisible();
+  await expect(page.getByText("Pages you check will appear here.")).toBeVisible();
 });
 
 test("the guide passes WCAG AA checks", async ({ page }) => {
