@@ -56,7 +56,8 @@ export function Tour({ onDone }: { onDone: () => void }) {
   }, [onDone]);
 
   if (!step) return null;
-  const text = tr(step.key);
+  // The fix step quotes the real button label, so the guide never names a button that is not on screen.
+  const text = tr(step.key, { fix: tr("result.edit") });
   // A step without an element (the greeting) lights nothing, even if an earlier step left a box behind.
   const lit = step.selector ? box : null;
   const vw = typeof window === "undefined" ? 400 : window.innerWidth;

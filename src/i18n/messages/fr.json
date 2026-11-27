@@ -161,7 +161,7 @@
   "home.subtitle": "Prenez une photo de la page du cahier de votre enfant. Voyez ce qui est juste, ce qui demande de l'aide, et pourquoi, dans votre langue.",
   "tour.hello": "Bonjour, je suis Pagey ! Laissez-moi vous montrer cette page en quelques étapes rapides.",
   "tour.counts": "Ces boîtes comptent les réponses : juste, à surveiller et pas encore vérifié.",
-  "tour.fix": "On a mal lu quelque chose ? Touchez \"Corriger ce qu'on a lu\" et rectifiez.",
+  "tour.fix": "On a mal lu quelque chose ? Touchez \"{fix}\" et rectifiez.",
   "tour.check": "Touchez ici pour vérifier aussi les mots. Seuls les mots sont envoyés, jamais la photo.",
   "tour.explain": "Touchez ici pour comprendre la leçon du jour dans votre langue. Vous pouvez écouter chaque partie.",
   "tour.ask": "Posez trois questions faciles à votre enfant, ou écrivez un petit mot poli pour le maître ou la maîtresse.",

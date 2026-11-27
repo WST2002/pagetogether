@@ -161,7 +161,7 @@
   "home.subtitle": "Toma una foto de la página del cuaderno de tu hijo. Mira qué está bien, qué necesita ayuda y por qué, en tu idioma.",
   "tour.hello": "Hola, soy Pagey. Te muestro esta página en pocos pasos.",
   "tour.counts": "Estas cajas cuentan las respuestas: bien, necesitan atención y sin revisar.",
-  "tour.fix": "¿Leímos mal algo? Toca \"Arreglar lo que leímos\" y corrígelo.",
+  "tour.fix": "¿Leímos mal algo? Toca \"{fix}\" y corrígelo.",
   "tour.check": "Toca aquí para revisar también las respuestas de palabras. Solo se envían las palabras, nunca la foto.",
   "tour.explain": "Toca aquí para entender la lección de hoy en tu idioma. Puedes escuchar cada parte.",
   "tour.ask": "Hazle tres preguntas fáciles a tu hijo, o escribe una nota corta y amable para el maestro.",
