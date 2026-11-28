@@ -38,6 +38,8 @@ export interface Session {
 export interface ReadingState {
   photoUrl: string;
   phase: "preparing" | "reading-device" | "reading-cloud" | "checking";
+  // Where the page was read, so the steps keep saying it while the answers are checked.
+  cloud?: boolean;
   error?: { key: MessageKey; canTryCloud: boolean };
 }
 
@@ -221,7 +223,7 @@ export default function App() {
         READ_LIMIT_MS[mode],
       );
       if (run !== runId.current) return;
-      setReading({ photoUrl, phase: "checking" });
+      setReading({ photoUrl, phase: "checking", cloud: result.source === "cloud" });
       const next: Session = { id: newId(), createdAt: Date.now(), photoUrl, page: result.page, source: result.source, photoSent: mode === "cloud", textChars: 0, explanations: {} };
       setSession(next);
       await persist(next);

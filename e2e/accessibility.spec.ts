@@ -56,3 +56,30 @@ test("each new screen puts keyboard focus on its heading, so a screen reader ann
   await page.keyboard.press("Tab");
   await expect(page.locator("main :focus")).toBeVisible();
 });
+
+test("a screen reader hears where the page is read, which question each Fix button is for, and what each Listen button reads", async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { stepsSeen: string[] };
+    w.stepsSeen = [];
+    new MutationObserver(() => {
+      for (const li of document.querySelectorAll("ol[aria-live] li")) w.stepsSeen.push(li.textContent ?? "");
+    }).observe(document, { subtree: true, childList: true, characterData: true });
+  });
+  await page.goto("/");
+  await page.locator('[data-lang="en"]').click();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.locator('[data-sample="maths-fractions"]').click();
+  await page.getByRole("button", { name: "Yes, read it in the cloud" }).click();
+  await expect(page.getByTestId("item").first()).toBeVisible({ timeout: 90_000 });
+  // A cloud read never says, even for a moment, that the page is read on this device.
+  const steps = await page.evaluate(() => (window as unknown as { stepsSeen: string[] }).stepsSeen);
+  expect(steps.join(" | ")).toContain("Reading the page in the cloud");
+  expect(steps.join(" | ")).not.toContain("on this device");
+
+  const fix = page.getByTestId("item").filter({ hasText: "15 - 8" }).getByRole("button", { name: "Fix what we read" });
+  await expect(fix).toHaveAccessibleDescription(/15 - 8/);
+
+  await page.getByRole("button", { name: /Explain this to me/ }).click();
+  await expect(page.getByTestId("explanation")).toBeVisible({ timeout: 90_000 });
+  await expect(page.getByTestId("explanation").getByRole("button", { name: "Listen" }).first()).toHaveAccessibleDescription("Today's lesson");
+});

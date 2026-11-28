@@ -152,3 +152,11 @@ test("with very large text, no word on the guide's buttons is split across lines
   );
   expect(broken).toEqual([]);
 });
+
+test("closing the guide puts keyboard focus back on the page heading, not nowhere", async ({ page }) => {
+  await readMaths(page);
+  await expect(page.getByTestId("tour")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByTestId("tour")).toBeHidden();
+  await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
+});

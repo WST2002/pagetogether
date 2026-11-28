@@ -409,7 +409,7 @@ export function ReadingScreen({
   deviceFirst: boolean;
 }) {
   const { tr } = useI18n();
-  const inCloud = state.phase === "reading-cloud" || (state.phase === "preparing" && !deviceFirst);
+  const inCloud = state.phase === "reading-cloud" || (state.phase === "preparing" && !deviceFirst) || (state.phase === "checking" && state.cloud === true);
   const reading = inCloud ? tr("steps.readingCloud") : tr("steps.readingDevice");
   const steps = [tr("steps.preparing"), reading, tr("steps.checking")];
   const current = state.phase === "preparing" ? 0 : state.phase === "checking" ? 2 : 1;
@@ -669,12 +669,12 @@ export function ExplainScreen({
               <SourceBadge source={current.source} kind="explain" />
               {sections.map(([key, text]) => (
                 <Card key={key} className="pop-in space-y-2">
-                  <h2 className="text-lg font-bold">{tr(key)}</h2>
+                  <h2 id={`section-${key}`} className="text-lg font-bold">{tr(key)}</h2>
                   <p className="text-lg leading-relaxed" lang={languageByCode(lang).bcp47} dir={languageByCode(lang).dir}>
                     {text}
                   </p>
                   {/* A new language is a new button, so speech in the old one stops. */}
-                  <ListenButton key={lang} text={text} lang={lang} />
+                  <ListenButton key={lang} text={text} lang={lang} describedBy={`section-${key}`} />
                 </Card>
               ))}
             </div>
