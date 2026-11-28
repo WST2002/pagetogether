@@ -118,3 +118,37 @@ test("on the smallest phone with large text, every step's buttons stay on screen
   }
   await expect(tour.getByRole("button", { name: "Got it" })).toBeInViewport();
 });
+
+test("Tab and Shift+Tab stay inside the guide, never reaching the page behind it", async ({ page }) => {
+  await readMaths(page);
+  const tour = page.getByTestId("tour");
+  await tour.getByRole("button", { name: "Next" }).click();
+  for (const key of ["Tab", "Tab", "Tab", "Tab", "Tab", "Shift+Tab", "Shift+Tab", "Shift+Tab", "Shift+Tab", "Shift+Tab"]) {
+    await page.keyboard.press(key);
+    expect(await page.evaluate(() => !!document.activeElement?.closest('[data-testid="tour"]')), key).toBe(true);
+  }
+});
+
+test("with very large text, no word on the guide's buttons is split across lines", async ({ page }) => {
+  await readMaths(page);
+  await page.evaluate(() => (document.documentElement.style.fontSize = "32px"));
+  const tour = page.getByTestId("tour");
+  await tour.getByRole("button", { name: "Next" }).click();
+  const broken = await tour.getByRole("button").evaluateAll((buttons) =>
+    buttons.flatMap((button) =>
+      (button.textContent ?? "")
+        .trim()
+        .split(/\s+/)
+        .filter((word) => {
+          const node = [...button.querySelectorAll("*"), button].flatMap((el) => [...el.childNodes]).find((n) => n.nodeType === 3 && n.textContent?.includes(word));
+          if (!node) return false;
+          const range = document.createRange();
+          const start = node.textContent!.indexOf(word);
+          range.setStart(node, start);
+          range.setEnd(node, start + word.length);
+          return new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size > 1;
+        }),
+    ),
+  );
+  expect(broken).toEqual([]);
+});

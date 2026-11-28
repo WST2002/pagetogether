@@ -295,6 +295,31 @@ export default function App() {
     await startWithPhoto(blob);
   };
 
+  // After the offline message: a sample is fetched again; a photo already prepared goes on to the cloud question.
+  const retryRead = () => {
+    if (offline() || !reading) return;
+    const sample = reading.photoUrl.match(/^\/demo\/([\w-]+)\.jpg$/)?.[1];
+    if (sample) {
+      void trySample(sample);
+      return;
+    }
+    const last = lastImage.current;
+    if (!last || last.run !== runId.current) return;
+    setReading({ photoUrl: last.photoUrl, phase: "preparing" });
+    setConsent(last);
+  };
+  const retryWhenOnline = useRef(retryRead);
+  useEffect(() => {
+    retryWhenOnline.current = retryRead;
+  });
+  const waitingForNetwork = screen === "reading" && reading?.error?.key === "error.offline";
+  useEffect(() => {
+    if (!waitingForNetwork) return;
+    const onOnline = () => retryWhenOnline.current();
+    window.addEventListener("online", onOnline);
+    return () => window.removeEventListener("online", onOnline);
+  }, [waitingForNetwork]);
+
   const fixItem = (index: number, answer: string, question: string) => {
     const next = setSession((current) => current && { ...current, page: applyCorrection(current.page, index, answer, question), explanations: {} });
     if (next) void persist(next);
@@ -424,6 +449,7 @@ export default function App() {
               const last = lastImage.current;
               if (last && last.run === runId.current) setConsent(last);
             }}
+            onRetry={retryRead}
             onHome={() => {
               abortReading();
               go("home", true);

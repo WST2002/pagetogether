@@ -36,10 +36,14 @@ List every question or exercise on the page and the child's answer exactly as th
 Do not correct, judge or solve anything. If an answer is blank, use an empty string.
 If the child crossed out an answer and wrote another one, give only the answer that is not crossed out.
 When the child wrote the answer on the same line as the question (after =, a dash or a colon), put only the child's part in childAnswer and the printed part in question.
-Also give the subject, the topic and any note the teacher wrote (often in red ink).
+Also give the subject, the topic and any note the teacher wrote (often in red ink). A teacher's remark or mark goes only in teacherNote, never in items. If there is no note, use an empty string.
 Reply with JSON only, in this shape: {"readable": true, "subject": "", "topic": "", "teacherNote": "", "items": [{"question": "", "childAnswer": ""}]}. Use English for subject and topic."""
 
-private fun JSONObject.text(key: String): String = optString(key, "").trim()
+// Models sometimes write the word for "nothing" instead of leaving a field empty.
+private fun JSONObject.text(key: String): String =
+    (if (isNull(key)) "" else optString(key, "").trim()).let { if (Regex("""(?i)^(null|undefined|n/a)$""").matches(it)) "" else it }
+private fun JSONObject.noteText(key: String): String = text(key).let { if (Regex("""(?i)^(none|no note)\.?$""").matches(it)) "" else it }
+private fun squash(value: String) = value.lowercase().filter { it.isLetterOrDigit() }
 
 private fun jsonIn(raw: String): JSONObject? {
     val start = raw.indexOf('{')
@@ -76,13 +80,15 @@ fun checkItem(question: String, childAnswer: String, corrected: Boolean = false)
 fun parsePage(raw: String): Page {
     val data = jsonIn(raw) ?: throw IllegalStateException("The page could not be read. Try a closer, brighter photo.")
     // The model says it could not really read the page: whatever it listed may be made up, so none of it is shown.
+    val note = data.noteText("teacherNote")
     val list = if (data.optBoolean("readable", true)) data.optJSONArray("items") ?: JSONArray() else JSONArray()
     val items = (0 until list.length()).mapNotNull { i ->
         val record = list.optJSONObject(i) ?: return@mapNotNull null
         val (question, answer) = splitCopiedLine(record.text("question"), record.text("childAnswer"))
-        if (question.isEmpty()) null else checkItem(question, answer)
+        // The teacher's remark belongs in the note, not in the list of questions the child answered.
+        if (question.isEmpty() || (note.isNotEmpty() && squash(question) == squash(note))) null else checkItem(question, answer)
     }
-    return Page(data.text("subject"), data.text("topic"), data.text("teacherNote"), items)
+    return Page(data.text("subject"), data.text("topic"), note, items)
 }
 
 fun Page.fix(index: Int, question: String, answer: String): Page =
@@ -141,7 +147,7 @@ fun judgePrompt(page: Page): String {
         items.put(JSONObject().put("index", index).put("question", page.items[index].question).put("childAnswer", page.items[index].childAnswer))
     }
     return """You are a fair primary-school teacher. Subject: ${page.subject.ifBlank { "unknown" }}. Topic: ${page.topic.ifBlank { "unknown" }}.
-For each item, decide if the child's answer is correct for a child of this level. Accept small spelling slips only when the meaning is clearly right and the task was not a spelling task.
+For each item, decide if the child's answer is correct for a child of this level. Accept small spelling slips only when the meaning is clearly right and the task was not a spelling task. A different real word that only sounds or looks like the right one (for example "dawn" for "down", "their" for "there") is wrong, so the parent can see it.
 If an answer is simply wrong, mark correct=false and give the expected answer in a few words.
 Use unsure=true only when the page itself is incomplete: the answer is blank (it may be written on another page), the question needs something not shown (for example it starts on another page), or the answer is clearly the answer to a different question.
 If your expected answer would be "it depends" or needs a number the item does not give, that is unsure, not wrong.

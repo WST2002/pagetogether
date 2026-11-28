@@ -153,3 +153,23 @@ describe("answers written on the same line after a dash", () => {
     expect(read("hot - cold", "cold")).toMatchObject({ question: "hot - cold", childAnswer: "cold" });
   });
 });
+
+describe("empty words from the model", () => {
+  it("a note or answer the model wrote as 'null' or 'none' is treated as empty", () => {
+    const page = parsePageResult(
+      JSON.stringify({ subject: "English", topic: "Essay", teacherNote: "null", homeworkDue: "None", items: [{ question: "12 + 7", childAnswer: "N/A" }] }),
+    );
+    expect(page.teacherNote).toBe("");
+    expect(page.homeworkDue).toBe("");
+    expect(page.items[0].childAnswer).toBe("");
+  });
+
+  it("the teacher's remark is the note, never also a question", () => {
+    const remark = "Punten kloppen niet, kijk nog eens goed";
+    const page = parsePageResult(
+      JSON.stringify({ subject: "Maths", topic: "Graphs", teacherNote: remark, items: [{ question: remark, childAnswer: "" }, { question: "3 + 4", childAnswer: "7" }] }),
+    );
+    expect(page.teacherNote).toBe(remark);
+    expect(page.items.map((item) => item.question)).toEqual(["3 + 4"]);
+  });
+});

@@ -41,6 +41,10 @@ test("a parent reads, fixes, understands and acts on a maths page", async ({ pag
   await expect(explanation).toBeVisible({ timeout: 90_000 });
   await expect(explanation.getByRole("heading")).toHaveCount(4);
   await expect(page.getByTestId("privacy-meter")).toContainText("letters of text");
+  // Another language for the explanation turns the rotis-and-plates story into that language too.
+  await page.locator('[data-lang-chip="hi"]').click();
+  await expect(page.getByTestId("object-story")).toContainText("कुल रोटियाँ");
+  await expect(page.getByTestId("object-story")).not.toContainText("Rotis in all");
 
   await page.getByRole("button", { name: "Back" }).first().click();
   await page.getByRole("button", { name: /Ask my child/ }).click();
@@ -111,9 +115,9 @@ test("offline before reading: a sample page says it needs the internet, Home goe
   await context.setOffline(true);
   await page.locator('[data-sample="maths-fractions"]').click();
   await expect(page.getByText(/^You are offline/)).toBeVisible();
-  await context.setOffline(false);
   await page.getByRole("button", { name: "Home" }).click();
   await expect(page.getByRole("heading", { name: "Tonight's page" })).toBeVisible();
+  await context.setOffline(false);
 });
 
 test("Urdu turns the whole app right-to-left and Hindi shows Hindi text", async ({ page }) => {

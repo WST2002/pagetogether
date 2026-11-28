@@ -52,8 +52,15 @@ export interface CloudVerdict {
   unsure?: boolean;
 }
 
-const text = (value: unknown): string =>
-  typeof value === "string" ? value.trim() : typeof value === "number" && Number.isFinite(value) ? String(value) : "";
+// Models sometimes write the word for "nothing" instead of leaving a field empty.
+const EMPTY = /^(?:null|undefined|n\/a)$/i;
+const text = (value: unknown): string => {
+  const shown = typeof value === "string" ? value.trim() : typeof value === "number" && Number.isFinite(value) ? String(value) : "";
+  return EMPTY.test(shown) ? "" : shown;
+};
+// A note or due date of "none" means there is none; a child's answer "none" can be a real answer, so only these fields drop it.
+const noteText = (value: unknown): string => (/^(?:none|no note)\.?$/i.test(text(value)) ? "" : text(value));
+const squash = (value: string) => value.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
 
 // "hot - cold" with a blank answer: the child's word came after the dash. Arithmetic ("15 - 8") has no letters on the left.
 function splitAtDash(question: string): { question: string; childAnswer: string } | null {
@@ -100,6 +107,7 @@ export function parsePageResult(raw: string): PageResult {
   }
   if (data === null || typeof data !== "object" || Array.isArray(data)) throw failure;
 
+  const teacherNote = noteText(data.teacherNote);
   const rawItems = Array.isArray(data.items) ? data.items : [];
   const items = rawItems
     .map((item) => {
@@ -107,13 +115,14 @@ export function parsePageResult(raw: string): PageResult {
       const split = splitCopiedLine(text(record.question), text(record.childAnswer));
       return checkItem(split.question, split.childAnswer);
     })
-    .filter((item) => item.question.length > 0);
+    // The teacher's remark belongs in the note, not in the list of questions the child answered.
+    .filter((item) => item.question.length > 0 && !(teacherNote && squash(item.question) === squash(teacherNote)));
 
   return withCloudList({
     subject: text(data.subject),
     topic: text(data.topic),
-    teacherNote: text(data.teacherNote),
-    homeworkDue: text(data.homeworkDue),
+    teacherNote,
+    homeworkDue: noteText(data.homeworkDue),
     items,
   });
 }

@@ -50,6 +50,14 @@ export function Tour({ onDone }: { onDone: () => void }) {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") onDone();
+      // The guide is a dialog: Tab goes round its own buttons and never reaches the page behind it.
+      if (event.key !== "Tab" || !card.current) return;
+      const stops = [...card.current.querySelectorAll<HTMLElement>("button, a[href]")];
+      if (stops.length === 0) return;
+      const at = stops.indexOf(document.activeElement as HTMLElement);
+      const to = event.shiftKey ? (at <= 0 ? stops.length - 1 : at - 1) : at === -1 || at === stops.length - 1 ? 0 : at + 1;
+      event.preventDefault();
+      stops[to].focus();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -104,15 +112,15 @@ export function Tour({ onDone }: { onDone: () => void }) {
           </div>
         </div>
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-          <button type="button" onClick={onDone} className="min-h-12 rounded-full px-3 text-base font-semibold underline underline-offset-4 transition hover:bg-ink/5">
+          <button type="button" onClick={onDone} className="min-h-12 rounded-full px-3 break-normal text-base font-semibold underline underline-offset-4 transition hover:bg-ink/5">
             {tr("tour.skip")}
           </button>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             {index > 0 && (
               <button
                 type="button"
                 onClick={() => setIndex(index - 1)}
-                className="min-h-12 rounded-full bg-white px-4 text-base font-semibold ring-1 ring-ink/15 transition hover:bg-ink/5"
+                className="min-h-12 rounded-full bg-white px-4 break-normal text-base font-semibold ring-1 ring-ink/15 transition hover:bg-ink/5"
               >
                 {tr("tour.back")}
               </button>
@@ -121,7 +129,7 @@ export function Tour({ onDone }: { onDone: () => void }) {
               ref={next}
               type="button"
               onClick={() => (last ? onDone() : setIndex(index + 1))}
-              className="min-h-12 rounded-full border border-ink bg-ink px-5 text-base font-semibold text-white transition hover:bg-ink/90"
+              className="min-h-12 rounded-full border border-ink bg-ink px-5 break-normal text-base font-semibold text-white transition hover:bg-ink/90"
             >
               {last ? tr("tour.done") : tr("tour.next")}
             </button>
