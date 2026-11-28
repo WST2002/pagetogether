@@ -86,7 +86,7 @@ export function StatusIcon({ status }: { status: ItemStatus }) {
   );
 }
 
-export function ListenButton({ text, lang }: { text: string; lang?: LangCode }) {
+export function ListenButton({ text, lang, describedBy }: { text: string; lang?: LangCode; describedBy?: string }) {
   const { tr, lang: uiLang, voiceRate } = useI18n();
   const [state, setState] = useState<"idle" | "speaking" | "none">("idle");
   useEffect(() => () => stopSpeaking(), []);
@@ -94,6 +94,7 @@ export function ListenButton({ text, lang }: { text: string; lang?: LangCode }) 
   return (
     <button
       type="button"
+      aria-describedby={describedBy}
       className="inline-flex min-h-12 items-center gap-2 rounded-full bg-saffron/15 px-4 text-base font-semibold text-ink transition hover:bg-saffron/30"
       onClick={async () => {
         if (state === "speaking") {

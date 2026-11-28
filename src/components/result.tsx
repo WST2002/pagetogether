@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { PageItem } from "@/lib/pageResult";
 import { useI18n } from "./i18n";
 import { Icon } from "./icons";
@@ -25,6 +25,7 @@ export function PrivacyMeter({ photoSent, textChars }: { photoSent: boolean; tex
 export function ItemCard({ item, index, onFix }: { item: PageItem; index: number; onFix: (answer: string, question: string) => void }) {
   const { tr } = useI18n();
   const [editing, setEditing] = useState(false);
+  const questionId = useId();
   const [question, setQuestion] = useState(item.question);
   const [answer, setAnswer] = useState(item.childAnswer);
   return (
@@ -32,7 +33,7 @@ export function ItemCard({ item, index, onFix }: { item: PageItem; index: number
       <div className="flex flex-wrap items-start gap-3">
         <StatusIcon status={item.status} />
         <div className="min-w-0 flex-1 basis-[8rem] space-y-1">
-          <p className="break-words text-lg font-semibold" dir="auto">{item.question.replace(/\s*[=\-–—]\s*[_?.\s]*$/, "")}</p>
+          <p id={questionId} className="break-words text-lg font-semibold" dir="auto">{item.question.replace(/\s*[=\-–—]\s*[_?.\s]*$/, "")}</p>
           <p className="text-base" dir="auto">{tr("result.childWrote", { answer: item.childAnswer || tr("result.blank") })}</p>
           <p className="text-sm font-semibold uppercase tracking-wide text-ink/70">
             {tr(item.status === "please-check" && item.source === "cloud" ? "result.status.unsure" : `result.status.${item.status}`)}
@@ -43,7 +44,7 @@ export function ItemCard({ item, index, onFix }: { item: PageItem; index: number
           {item.corrected && <p className="text-sm text-ink/70">{tr("result.corrected")}</p>}
         </div>
         {!editing && (
-          <button type="button" data-tour="fix" onClick={() => setEditing(true)} className="min-h-12 max-w-full rounded-full px-3 text-base font-semibold underline underline-offset-4 transition hover:bg-ink/5">
+          <button type="button" data-tour="fix" aria-describedby={questionId} onClick={() => setEditing(true)} className="min-h-12 max-w-full rounded-full px-3 text-base font-semibold underline underline-offset-4 transition hover:bg-ink/5">
             {tr("result.edit")}
           </button>
         )}

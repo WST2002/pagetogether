@@ -46,6 +46,8 @@ export function Tour({ onDone }: { onDone: () => void }) {
   }, [step]);
 
   useEffect(() => next.current?.focus(), [index]);
+  // When the guide closes, focus goes back to the page heading instead of being lost.
+  useEffect(() => () => document.querySelector<HTMLElement>("main h1")?.focus({ preventScroll: true }), []);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
