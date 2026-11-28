@@ -35,7 +35,7 @@ So I built **PageTogether**. A parent takes a photo of the notebook, and the app
 | Reading the photo when the device cannot | **Cloud** (`ONLY_IN_CLOUD`), only after the parent agrees | The consent sheet says it plainly: the photo is sent once and not saved. Saying no sends nothing. |
 | Right or wrong for arithmetic | **Code** on the device | Exact and repeatable. No model guesses a mark. |
 | Judging open answers, explaining | **Cloud** (Gemini through Firebase AI Logic), text only | Explanations in 34 languages need the larger model. Only the words of the page are sent, never the photo. |
-| Note to the teacher | **Cloud** when online; **on the device** (`ONLY_ON_DEVICE`) when offline, for words typed in Roman letters | Online, the larger model gives the best wording. With no network, Gemini Nano still writes the note on the phone, and the app says so. |
+| Note to the teacher | **Cloud** when online; **on the device** (`ONLY_ON_DEVICE`) when offline, for words typed in Roman letters | Online, the larger model gives the best wording. With no network, Gemini Nano still writes the note on the device, and the app says so. |
 
 Every result shows where it came from, using the SDK's real `inferenceSource`: "Page read on this device" or "Page read in the cloud". A privacy card counts exactly what was sent: "Photo: stayed on this device · Sent to the cloud: 312 letters of text".
 
@@ -85,7 +85,7 @@ The same parent journey as a native Android app, in [`android/`](android) (Kotli
 ## How it was tested
 
 - **Unit and property tests (Vitest + fast-check):** the arithmetic checker against an exact fraction oracle on thousands of generated sums in six digit scripts; the page parser and AI output parsers on random input; privacy properties (the photo is never routed to the cloud without consent in any device state; cloud prompts never contain image data; nothing is sent while offline).
-- **End-to-end tests (Playwright)** on a phone and a laptop screen, against the live site with real App Check: read → fix → explain → ask → teacher note; open answers judged only on request; saying no to the cloud sends no request; offline behaviour; right-to-left Urdu; settings and delete-all.
+- **End-to-end tests (Playwright)** on a phone and a laptop screen: read → fix → explain → ask → teacher note; open answers judged only on request; saying no to the cloud sends no request; offline behaviour; right-to-left Urdu; settings and delete-all; races between a parent's correction and a late cloud answer; keyboard-only use. The same flow is then checked on the live site with real App Check after every deploy.
 - **Accessibility:** every main screen passes axe WCAG 2.1 AA checks. Lighthouse: Accessibility 100, Best Practices 100, SEO 100.
 - **On-device:** the full flow was run in Chrome with Gemini Nano: the sample page was read on the device with every answer marked correctly.
 - **Real notebook pages:** eight photos of a child's real notebook (Class 4 maths with units, Hindi question-and-answer pages, a school diary, a nearly blank page), each read on the device and in the cloud through the live app. The results shaped the on-device read check and the judge's "cannot tell" rule above. In the cloud, the division and multiplication answers with kilometres, metres and centimetres were judged correctly, and the nearly blank page gave a clear "No questions found" message.
