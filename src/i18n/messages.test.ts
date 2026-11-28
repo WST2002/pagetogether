@@ -67,3 +67,14 @@ describe("Arabic stays in one formal style", () => {
     for (const [key, text] of Object.entries(messages)) expect(text, `ar ${key}`).not.toMatch(dialect);
   });
 });
+
+// Words a machine translation once got wrong (metro for mango, tub or layer for plate, bridge for step); the home-object story must stay readable.
+describe("right-to-left languages keep the right everyday words", () => {
+  const wrong: Record<string, RegExp> = { prs: /مترو|تغارچه|پل های/, ps: /طبقې|مڼې|امبارونه|نامې|ازموخه/, sd: /نبڙا/, ks: /مٛأمٛر/ };
+  for (const [code, words] of Object.entries(wrong)) {
+    it(code, () => {
+      const messages = JSON.parse(readFileSync(join(dir, `${code}.json`), "utf8")) as Record<string, string>;
+      for (const [key, text] of Object.entries(messages)) expect(text, `${code} ${key}`).not.toMatch(words);
+    });
+  }
+});
