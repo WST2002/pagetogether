@@ -2,7 +2,7 @@
 
 **For the parent who can't read the homework page: one photo, and it is explained in their own language, so they can sit with their child again.**
 
-Live app: **https://pagetogether-71998.web.app** · Works on any phone or laptop browser · Native Android app in [`android/`](android) · 34 languages
+Live app: **https://pagetogether-71998.web.app** · Works on any phone or laptop browser, in 34 languages · Native Android app in [`android/`](android), in 7 languages so far
 
 **Watch the 2-minute demo (web and Android side by side): [youtu.be/v2QAK_ox6pE](https://youtu.be/v2QAK_ox6pE)** · [Devpost project page](https://devpost.com/software/pagetogether)
 
