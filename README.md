@@ -22,24 +22,24 @@ So I built **PageTogether**. A parent takes a photo of the notebook, and the app
 
 - **Reads the page:** every question, the child's answer exactly as written, the teacher's note in red ink, and the homework due date.
 - **Checks the answers:** arithmetic is checked by exact code (fractions, decimals, remainders, Indian digit scripts, lakh commas). Open answers (spellings, opposites, matras) are judged in the cloud only when the parent taps "Check the other answers". When the page itself is incomplete (a blank answer that may be on the next page, a question that starts on the previous page), the judge says it cannot tell and leaves the answer for the parent instead of marking it wrong. The parent can fix any misread question or answer and the check runs again.
-- **Explains the lesson** in the parent's language (34 languages on the web, 7 so far in the Android app): what was learned today, how school teaches it now, the same idea with things at home (rotis, mangoes, laddoos, rupee notes), and what the teacher's note means. Every card can be read aloud.
+- **Explains the lesson** in the parent's language (34 languages on the web, 7 so far in the Android app): what was learned today, how school teaches it now, the same idea with things at home (rotis, mangoes, laddoos, rupee notes), and what the teacher's note means. Every card can be read aloud where the device has a voice for that language.
 - **Shows the maths with real things:** "3/4 of 12" becomes 12 rotis shared on 4 plates, 3 plates taken.
-- **Ask your child:** three easy questions with their answers, so a parent who reads little can still check understanding.
-- **Write to the teacher:** the parent writes in their own language; a short, polite English note is ready to copy or send on WhatsApp.
-- **This week:** topics the child is doing well in and topics that need practice.
+- **Ask my child:** three easy questions with their answers, so a parent who reads little can still check understanding.
+- **Write to the teacher (web app):** the parent writes in their own language; a short, polite English note is ready to copy or send on WhatsApp.
+- **This week (web app):** topics the child is doing well in and topics that need practice.
 
 ## Hybrid AI: what runs where, and why
 
 | Step | Where | Why |
 |---|---|---|
 | Reading the photo | **On the device** (Gemini Nano through Firebase AI Logic, `ONLY_ON_DEVICE`) | A child's notebook is private. When the device can read it, the photo never leaves the device. |
-| Checking the on-device read | **Code** on the device | Handwriting is hard for a small model. If the read comes back in scraps of working or in a script the device model reads poorly, the app does not show it and offers the cloud instead. Every on-device result says that handwriting is sometimes read wrongly, with a one-tap "Read it in the cloud instead". |
-| Reading the photo when the device cannot | **Cloud** (`ONLY_IN_CLOUD`), only after the parent agrees | The consent sheet says it plainly: the photo is sent once and not saved. Saying no sends nothing. |
+| Checking the on-device read (web) | **Code** on the device | Handwriting is hard for a small model. If the read comes back in scraps of working or in a script the device model reads poorly, the app does not show it and offers the cloud instead. Every on-device result says that handwriting is sometimes read wrongly, with a one-tap "Read it in the cloud instead". |
+| Reading the photo when the device cannot | **Cloud** (`ONLY_IN_CLOUD`), only after the parent agrees | The consent sheet asks first, in the parent's language. The photo is sent only to read this page, and the app does not keep a copy. Saying no sends nothing. |
 | Right or wrong for arithmetic | **Code** on the device | Exact and repeatable. No model guesses a mark. |
-| Judging open answers, explaining | **Cloud** (Gemini through Firebase AI Logic), text only | Explanations in 34 languages need the larger model. Only the words of the page are sent, never the photo. |
-| Note to the teacher | **Cloud** when online; **on the device** (`ONLY_ON_DEVICE`) when offline, for words typed in Roman letters | Online, the larger model gives the best wording. With no network, Gemini Nano still writes the note on the device, and the app says so. |
+| Judging open answers, explaining | **Cloud** (Gemini through Firebase AI Logic), text only | Explanations (34 languages on the web, 7 in the Android app) need the larger model. Only the words of the page are sent, never the photo. |
+| Note to the teacher (web) | **Cloud** when online; **on the device** (`ONLY_ON_DEVICE`) when offline, if Gemini Nano is set up in Chrome, for words typed in Roman letters | Online, the larger model gives the best wording. With no network, Gemini Nano still writes the note on the device, and the app says so. |
 
-Every result shows where it came from, using the SDK's real `inferenceSource`: "Page read on this device" or "Page read in the cloud". A privacy card counts exactly what was sent: "Photo: stayed on this device · Sent to the cloud: 312 letters of text".
+Every result shows where it came from, using the SDK's real `inferenceSource`: "Page read on this device" or "Page read in the cloud". On the web, a privacy card counts the text sent for each step: "Photo: stayed on this device · Sent to the cloud: 312 letters of text".
 
 Why not `PREFER_ON_DEVICE` for the photo: when the device model is missing, it falls back to the cloud silently. That would upload a child's notebook without asking, so the app checks the device first and asks before any upload.
 
@@ -50,7 +50,7 @@ Why not `PREFER_ON_DEVICE` for the photo: when the device model is missing, it f
 - **Firebase AI Logic** — hybrid on-device and cloud inference (Gemini Nano and Gemini models)
 - **App Check** with reCAPTCHA Enterprise — enforced for AI Logic and Cloud Firestore
 - **Authentication** — anonymous sign-in, no account needed
-- **Cloud Firestore** — weekly progress: topic names and counts only, protected by rules that allow each parent only their own data and only those fields
+- **Cloud Firestore** — weekly progress (web app): subject, topic names, counts and date only, protected by rules that allow each parent only their own data and only those fields
 - **Remote Config** — the cloud model list, changeable without a new release
 - **Hosting** — the web app
 
@@ -78,19 +78,20 @@ Urdu, Kashmiri, Sindhi, Arabic, Pashto and Dari switch the whole app to right-to
 The same parent journey as a native Android app, in [`android/`](android) (Kotlin, Jetpack Compose, Firebase AI Logic Android SDK with `firebase-ai-ondevice`).
 
 - **Reading the photo:** when Gemini Nano is ready on the phone (`FirebaseAIOnDevice.checkStatus()` is `AVAILABLE`, for example on Pixel 9 and 10 or Galaxy S25), the page is read with `InferenceMode.ONLY_ON_DEVICE` and the photo never leaves the phone. On other phones the app asks first, and only after **Yes, read it in the cloud** uses `ONLY_IN_CLOUD`.
-- **Marks:** the arithmetic checker is the same code as the web app, ported to Kotlin, with the same test cases (`android/app/src/test`).
-- **Check the other answers, Explain this to me, Ask my child:** text only, in the cloud, in English, Hindi, Bengali, Tamil, Telugu, Marathi and Urdu, read aloud with Android text-to-speech.
+- **Marks:** the arithmetic checker is the same code as the web app, ported to Kotlin and tested with cases taken from the web suite (`android/app/src/test`).
+- **Check the other answers, Explain this to me, Ask my child:** text only, in the cloud, in English, Hindi, Bengali, Tamil, Telugu, Marathi and Urdu, read aloud with Android text-to-speech where the phone has a voice for that language.
 - **The real source on screen:** "Page read on this device" or "Page read in the cloud", from the SDK's `inferenceSource`.
 
 **Build it:** Android SDK 37, JDK 17 or later. Register an Android app with package `app.pagetogether` in your Firebase project, put its `google-services.json` in `android/app/`, register an App Check debug token and add it to `android/local.properties` as `appcheck.debug.secret=<token>`, then run `./gradlew :app:testDebugUnitTest :app:assembleRelease` in `android/`, and install `app/build/outputs/apk/release/app-release.apk` on an Android 8.0+ phone. Tap **Try a sample page → Maths: fractions**. The app is installed outside Google Play, so it uses the App Check debug provider.
 
 ## How it was tested
 
-- **Unit and property tests (Vitest + fast-check):** the arithmetic checker against an exact fraction oracle on thousands of generated sums in six digit scripts; the page parser and AI output parsers on random input; privacy properties (the photo is never routed to the cloud without consent in any device state; cloud prompts never contain image data; nothing is sent while offline).
-- **End-to-end tests (Playwright)** on a phone and a laptop screen: read → fix → explain → ask → teacher note; open answers judged only on request; saying no to the cloud sends no request; offline behaviour; right-to-left Urdu; settings and delete-all; races between a parent's correction and a late cloud answer; keyboard-only use. The same flow is then checked on the live site with real App Check after every deploy.
-- **Accessibility:** every main screen passes axe WCAG 2.1 AA checks. Lighthouse: Accessibility 100, Best Practices 100, SEO 100.
+- **318 unit and property tests (Vitest + fast-check):** the arithmetic checker against an exact fraction oracle on thousands of generated sums in six digit scripts; the page parser and AI output parsers on random input; privacy properties (the photo is never routed to the cloud without consent in any device state; cloud prompts never contain image data; nothing is sent while offline).
+- **50 end-to-end tests (Playwright)** on a laptop screen, 48 of them also on a phone screen: read → fix → explain → ask → teacher note; open answers judged only on request; saying no to the cloud sends no request; offline behaviour; right-to-left Urdu; settings and delete-all; races between a parent's correction and a late cloud answer; keyboard-only use. The same flow is also run on the live site with real App Check before a release.
+- **Accessibility:** the main screens pass axe WCAG 2.1 AA checks with no serious or critical issues. Lighthouse: Accessibility 100, Best Practices 100, SEO 100.
 - **On-device:** the full flow was run in Chrome with Gemini Nano: the sample page was read on the device with every answer marked correctly.
 - **Real notebook pages:** eight photos of a child's real notebook (Class 4 maths with units, Hindi question-and-answer pages, a school diary, a nearly blank page), each read on the device and in the cloud through the live app. The results shaped the on-device read check and the judge's "cannot tell" rule above. In the cloud, the division and multiplication answers with kilometres, metres and centimetres were judged correctly, and the nearly blank page gave a clear "No questions found" message.
+- **More photos:** 12 homework photos from the internet; pages that cannot be read are refused instead of guessed. Eight damaged versions of one sample page (tilted, sideways, upside down, blurred, dark, shadowed, tiny, angled) were each read in the cloud with all 5 answers right.
 
 ## Run it yourself
 
