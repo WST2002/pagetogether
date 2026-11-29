@@ -1,10 +1,12 @@
 # PageTogether
 
+![PageTogether: for the parent who can't read the homework page](docs/poster.png)
+
 **For the parent who can't read the homework page: one photo, and it is explained in their own language, so they can sit with their child again.**
 
 Live app: **https://pagetogether-71998.web.app** · Works on any phone or laptop browser, in 34 languages · Native Android app in [`android/`](android), in 7 languages so far
 
-**Watch the 2-minute demo (web and Android side by side): [youtu.be/v2QAK_ox6pE](https://youtu.be/v2QAK_ox6pE)** · [Devpost project page](https://devpost.com/software/pagetogether)
+**Watch the demo (under 3 minutes, a real Class 4 notebook page on the web and in the Android app): [youtu.be/g9-8esOd6gQ](https://youtu.be/g9-8esOd6gQ)** · [Devpost project page](https://devpost.com/software/pagetogether)
 
 ## Why I built this
 
@@ -14,6 +16,8 @@ A little while after, their other child came to them with a notebook and asked f
 
 They were not careless parents. They wanted to help. They simply could not read what their own children were learning.
 
+In India, 29% of rural mothers of school-age children never went to school (ASER 2024). Even parents who studied find new methods hard: in a 2024 US survey of parents of K-8 students, 59% said they struggle to help with homework (Prodigy Education).
+
 That evening stayed with me. Millions of parents sit in the same chair every night: they love their children, they want to help, and the notebook in front of them is in a language or a method they never learned.
 
 So I built **PageTogether**. A parent takes a photo of the notebook, and the app tells them in their own language what was taught today, what is right, what is wrong, and what to ask their child. Now "homework done" is something they can check, and "ask your teacher tomorrow" can become "come, let's do it together."
@@ -21,7 +25,7 @@ So I built **PageTogether**. A parent takes a photo of the notebook, and the app
 ## What it does
 
 - **Reads the page:** every question, the child's answer exactly as written, the teacher's note in red ink, and the homework due date.
-- **Checks the answers:** arithmetic is checked by exact code (fractions, decimals, remainders, Indian digit scripts, lakh commas). Open answers (spellings, opposites, matras) are judged in the cloud only when the parent taps "Check the other answers". When the page itself is incomplete (a blank answer that may be on the next page, a question that starts on the previous page), the judge says it cannot tell and leaves the answer for the parent instead of marking it wrong. The parent can fix any misread question or answer and the check runs again.
+- **Checks the answers:** arithmetic is checked by exact code (fractions, decimals, remainders, Indian digit scripts, lakh commas). Answers that are not plain sums (word problems, spellings, opposites, matras) are judged in the cloud only when the parent taps "Check the other answers". When the page itself is incomplete (a blank answer that may be on the next page, a question that starts on the previous page), the judge says it cannot tell and leaves the answer for the parent instead of marking it wrong. The parent can fix any misread question or answer and the check runs again.
 - **Explains the lesson** in the parent's language (34 languages on the web, 7 so far in the Android app): what was learned today, how school teaches it now, the same idea with things at home (rotis, mangoes, laddoos, rupee notes), and what the teacher's note means. Every card can be read aloud where the device has a voice for that language.
 - **Shows the maths with real things:** "3/4 of 12" becomes 12 rotis shared on 4 plates, 3 plates taken.
 - **Ask my child:** three easy questions with their answers, so a parent who reads little can still check understanding.
@@ -58,18 +62,19 @@ Why not `PREFER_ON_DEVICE` for the photo: when the device model is missing, it f
 
 **India (24):** English, Hindi, Bhojpuri, Bengali, Tamil, Assamese, Bodo, Dogri, Gujarati, Kannada, Kashmiri, Konkani, Maithili, Malayalam, Manipuri, Marathi, Nepali, Odia, Punjabi, Sanskrit, Santali, Sindhi, Telugu, Urdu.
 
-**Where most adults cannot read (10):** the official languages of the countries with the lowest adult literacy in UNESCO data: French (Chad, Niger, Mali, Guinea, Burkina Faso, Benin), Arabic (Chad, Sudan, Somalia, Mauritania), Portuguese (Mozambique, Guinea-Bissau), Pashto and Dari (Afghanistan), Amharic (Ethiopia), Somali, Hausa (Niger, Nigeria) and Haitian Creole, plus Spanish for immigrant parents with limited English. Examples in the explanation come from a home where the language is spoken.
+**Where most adults cannot read (10):** languages widely spoken in the countries with the lowest adult literacy in UNESCO data: French (Chad, Niger, Mali, Guinea, Burkina Faso, Benin), Arabic (Chad, Sudan, Somalia, Mauritania), Portuguese (Mozambique, Guinea-Bissau), Pashto and Dari (Afghanistan), Amharic (Ethiopia), Somali, Hausa (Niger, Nigeria) and Haitian Creole, plus Spanish for immigrant parents with limited English. Examples in the explanation come from a home where the language is spoken.
 
 Urdu, Kashmiri, Sindhi, Arabic, Pashto and Dari switch the whole app to right-to-left.
 
 ## Try it (about 2 minutes)
 
-1. Open **https://pagetogether-71998.web.app** on a phone or laptop and choose a language.
+1. Open **https://pagetogether-71998.web.app** on a phone or laptop (free, no sign-up) and choose a language.
 2. Tap **Try a sample page → Maths: fractions**.
 3. If your browser cannot read pages on the device, the app asks before using the cloud. Tap **Yes, read it in the cloud**.
 4. See the marks: two answers need attention, with the right answers. Tap **Fix what we read** on one and change the answer.
 5. Tap **Explain this to me**: the roti story and the lesson in your language. Switch languages with the chips at the top.
 6. Tap **Ask my child**, then **Write to the teacher**.
+7. **With your own homework page:** tap **Take a photo of today's page** (or **Choose a photo**), say yes when asked, then tap **Check the other answers** for word problems and other answers that are not plain sums.
 
 **To see on-device reading:** use Chrome on a desktop (version 139 or later), open `chrome://flags/#prompt-api-for-gemini-nano-multimodal-input`, set it to **Enabled** and restart Chrome. In the app, open **Settings → Set up reading on this device** for the one-time model download. Pages are then read on your device and the badge says "Page read on this device". The first read can take up to two minutes.
 
