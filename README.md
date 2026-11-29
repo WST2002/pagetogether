@@ -1,6 +1,6 @@
 # PageTogether
 
-**Photograph your child's homework page. It is read on your device when possible, the maths is checked, and every answer is explained in your own language.**
+**For the parent who can't read the homework page: one photo, and it is explained in their own language, so they can sit with their child again.**
 
 Live app: **https://pagetogether-71998.web.app** · Works on any phone or laptop browser · Native Android app in [`android/`](android) · 34 languages
 
