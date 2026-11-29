@@ -4,6 +4,8 @@
 
 Live app: **https://pagetogether-71998.web.app** · Works on any phone or laptop browser · Native Android app in [`android/`](android) · 34 languages
 
+**Watch the 2-minute demo (web and Android side by side): [youtu.be/v2QAK_ox6pE](https://youtu.be/v2QAK_ox6pE)** · [Devpost project page](https://devpost.com/software/pagetogether)
+
 ## Why I built this
 
 A few weeks ago I was visiting a relative's home in the evening. Their son walked past and said, "Homework done." His parents smiled and let him go to play. Later we found out he hadn't done it.
