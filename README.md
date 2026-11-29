@@ -22,7 +22,7 @@ So I built **PageTogether**. A parent takes a photo of the notebook, and the app
 
 - **Reads the page:** every question, the child's answer exactly as written, the teacher's note in red ink, and the homework due date.
 - **Checks the answers:** arithmetic is checked by exact code (fractions, decimals, remainders, Indian digit scripts, lakh commas). Open answers (spellings, opposites, matras) are judged in the cloud only when the parent taps "Check the other answers". When the page itself is incomplete (a blank answer that may be on the next page, a question that starts on the previous page), the judge says it cannot tell and leaves the answer for the parent instead of marking it wrong. The parent can fix any misread question or answer and the check runs again.
-- **Explains the lesson** in the parent's language (34 languages): what was learned today, how school teaches it now, the same idea with things at home (rotis, mangoes, laddoos, rupee notes), and what the teacher's note means. Every card can be read aloud.
+- **Explains the lesson** in the parent's language (34 languages on the web, 7 so far in the Android app): what was learned today, how school teaches it now, the same idea with things at home (rotis, mangoes, laddoos, rupee notes), and what the teacher's note means. Every card can be read aloud.
 - **Shows the maths with real things:** "3/4 of 12" becomes 12 rotis shared on 4 plates, 3 plates taken.
 - **Ask your child:** three easy questions with their answers, so a parent who reads little can still check understanding.
 - **Write to the teacher:** the parent writes in their own language; a short, polite English note is ready to copy or send on WhatsApp.
