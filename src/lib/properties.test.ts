@@ -152,11 +152,19 @@ const exprTree: fc.Arbitrary<Expr> = fc.letrec<{ e: Expr }>((tie) => ({
   ),
 })).e;
 
+// The same limit as checkArithmetic: larger results are never marked.
+const MAX_CHECKABLE = 1_000_000_000n;
+
 describe("checkArithmetic against an exact fraction oracle", () => {
   it("agrees with exact arithmetic on nested expressions with brackets", () => {
     fc.assert(
       fc.property(exprTree, fc.integer({ min: 1, max: 9 }), (expr, nudge) => {
         if (expr.den !== 1n || !/[+×÷]| - /.test(expr.text)) return;
+        // Answers above 100 crore are beyond a school notebook: the checker says it cannot tell instead of marking.
+        if (expr.num > MAX_CHECKABLE || expr.num < -MAX_CHECKABLE) {
+          expect(checkArithmetic(expr.text, expr.num.toString())).toEqual({ decidable: false });
+          return;
+        }
         const right = expr.num.toString();
         const wrong = (expr.num + BigInt(nudge)).toString();
         expect(checkArithmetic(expr.text, right)).toMatchObject({ decidable: true, correct: true });
@@ -170,6 +178,7 @@ describe("checkArithmetic against an exact fraction oracle", () => {
     fc.assert(
       fc.property(exprTree, (expr) => {
         if (expr.den === 1n || expr.den > 1000n) return;
+        if (expr.num > MAX_CHECKABLE * expr.den || expr.num < -MAX_CHECKABLE * expr.den) return;
         expect(checkArithmetic(expr.text, `${expr.num}/${expr.den}`)).toMatchObject({ decidable: true, correct: true });
       }),
       { numRuns: 3000 },
