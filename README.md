@@ -10,9 +10,9 @@ Live app: **https://pagetogether-71998.web.app** · Works on any phone or laptop
 
 ## Why I built this
 
-A few weeks ago I was visiting a relative's home in the evening. Their son walked past and said, "Homework done." His parents smiled and let him go to play. Later we found out he hadn't done it.
+A few weeks ago I was visiting a relative's home in the evening. Their son walked past and said, "Homework done." His parents smiled, then called me over, showed me his notebook and asked, "Can you check if this is right?" The homework was in English, and they don't read English. I found one answer only half done and one not done at all.
 
-A little while after, their other child came to them with a notebook and asked for help. The homework was in English. They looked at the page for a long time, turned it around, and finally said, "Ask your teacher tomorrow." The child went back to the room alone.
+A little while after, their other child came to them with a notebook and asked for help. They looked at the page for a long time, turned it around, and finally said, "Ask your teacher tomorrow." The child went back to the room alone.
 
 They were not careless parents. They wanted to help. They simply could not read what their own children were learning.
 
