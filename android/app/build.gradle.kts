@@ -21,8 +21,8 @@ android {
         applicationId = "app.pagetogether"
         minSdk = 26
         targetSdk = 36
-        versionCode = 4
-        versionName = "1.3"
+        versionCode = 5
+        versionName = "1.4"
         buildConfigField("String", "APPCHECK_DEBUG_SECRET", "\"${localProps.getProperty("appcheck.debug.secret", "")}\"")
     }
 
