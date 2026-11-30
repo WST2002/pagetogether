@@ -4,7 +4,7 @@
 
 **For the parent who can't read the homework page: one photo, and it is explained in their own language, so they can sit with their child again.**
 
-Live app: **https://pagetogether-71998.web.app** · Works on any phone or laptop browser, in 34 languages · Native Android app in [`android/`](android), in 7 languages so far
+Live app: **https://pagetogether-71998.web.app** · Works on any phone or laptop browser, in 34 languages · Native Android app in [`android/`](android), with explanations in 7 languages so far
 
 **Watch the demo (under 3 minutes, a real Class 4 notebook page on the web and in the Android app): [youtu.be/g9-8esOd6gQ](https://youtu.be/g9-8esOd6gQ)** · [Devpost project page](https://devpost.com/software/pagetogether)
 
@@ -76,14 +76,14 @@ Urdu, Kashmiri, Sindhi, Arabic, Pashto and Dari switch the whole app to right-to
 6. Tap **Ask my child**, then **Write to the teacher**.
 7. **With your own homework page:** tap **Take a photo of today's page** (or **Choose a photo**), say yes when asked, then tap **Check the other answers** for word problems and other answers that are not plain sums.
 
-**To see on-device reading:** use Chrome on a desktop (version 139 or later), open `chrome://flags/#prompt-api-for-gemini-nano-multimodal-input`, set it to **Enabled** and restart Chrome. In the app, open **Settings → Set up reading on this device** for the one-time model download. Pages are then read on your device and the badge says "Page read on this device". The first read can take up to two minutes.
+**To see on-device reading:** use Chrome on a desktop (version 139 or later), open `chrome://flags/#prompt-api-for-gemini-nano-multimodal-input`, set it to **Enabled** and restart Chrome. In the app, open **Settings → Set up reading on this device** for the one-time model download. Pages are then read on your device and the badge says "Page read on this device". The first read can take up to two minutes. Chrome's built-in AI has its own hardware and free-disk requirements (see Built-in AI on developer.chrome.com); if your computer doesn't meet them, the app says so and offers the cloud.
 
 ## Android app
 
 The same parent journey as a native Android app, in [`android/`](android) (Kotlin, Jetpack Compose, Firebase AI Logic Android SDK with `firebase-ai-ondevice`).
 
-- **Reading the photo:** when Gemini Nano is ready on the phone (`FirebaseAIOnDevice.checkStatus()` is `AVAILABLE`, for example on Pixel 9 and 10 or Galaxy S25), the page is read with `InferenceMode.ONLY_ON_DEVICE` and the photo never leaves the phone. On other phones the app asks first, and only after **Yes, read it in the cloud** uses `ONLY_IN_CLOUD`.
-- **Marks:** the arithmetic checker is the same code as the web app, ported to Kotlin and tested with cases taken from the web suite (`android/app/src/test`).
+- **Reading the photo:** when Gemini Nano is ready on the phone (`FirebaseAIOnDevice.checkStatus()` is `AVAILABLE`), the page is read with `InferenceMode.ONLY_ON_DEVICE` and the photo never leaves the phone. On other phones the app asks first, and only after **Yes, read it in the cloud** uses `ONLY_IN_CLOUD`. If an on-device read fails, the app offers **Read it in the cloud instead**, which asks the same question first.
+- **Marks:** the arithmetic checker is the same code as the web app, ported to Kotlin and tested with 24 JVM unit tests using cases taken from the web suite (`android/app/src/test`).
 - **Check the other answers, Explain this to me, Ask my child:** text only, in the cloud, in English, Hindi, Bengali, Tamil, Telugu, Marathi and Urdu, read aloud with Android text-to-speech where the phone has a voice for that language.
 - **The real source on screen:** "Page read on this device" or "Page read in the cloud", from the SDK's `inferenceSource`.
 
@@ -100,11 +100,14 @@ The same parent journey as a native Android app, in [`android/`](android) (Kotli
 
 ## Run it yourself
 
+Firebase setup (once, in the Firebase console): create a project and a web app; turn on **AI Logic** with the Gemini Developer API; turn on **Anonymous** sign-in; create **Firestore** and run `firebase deploy --only firestore:rules`; register the web app with **App Check** using a reCAPTCHA Enterprise key; optionally load `remoteconfig.template.json` into Remote Config.
+
 ```bash
 npm install
-cp .env.example .env.local      # add your Firebase web app settings
+cp .env.example .env.local      # add your Firebase web app settings and the reCAPTCHA key
 npm run dev                      # http://localhost:3000
 npx vitest run                   # unit and property tests
+npx playwright install chromium   # once
 npx playwright test              # end-to-end tests
 ```
 
