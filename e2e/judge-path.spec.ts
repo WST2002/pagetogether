@@ -12,7 +12,7 @@ async function startInEnglish(page: Page) {
 
 async function readSample(page: Page, sample: string) {
   await page.locator(`[data-sample="${sample}"]`).click();
-  await expect(page.getByRole("dialog")).toContainText("the photo will be sent once and not saved");
+  await expect(page.getByRole("dialog")).toContainText("PageTogether does not keep it");
   await page.getByRole("button", { name: "Yes, read it in the cloud" }).click();
   await expect(page.getByTestId("item").first()).toBeVisible({ timeout: 90_000 });
 }
@@ -24,7 +24,7 @@ test("a parent reads, fixes, understands and acts on a maths page", async ({ pag
   const items = page.getByTestId("item");
   expect(await items.count()).toBeGreaterThanOrEqual(5);
   await expect(page.getByTestId("source-badge").first()).toHaveAttribute("data-source", "cloud");
-  await expect(page.getByTestId("privacy-meter")).toContainText("Photo: sent once to the cloud, not saved");
+  await expect(page.getByTestId("privacy-meter")).toContainText("Photo: sent to the cloud only to read this page");
 
   const subtraction = items.filter({ hasText: "15 - 8" });
   await expect(subtraction).toHaveAttribute("data-status", "needs-attention");

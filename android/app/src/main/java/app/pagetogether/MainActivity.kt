@@ -82,7 +82,7 @@ private val Muted = Color(0xFF5B6280)
 
 private sealed interface Screen {
     data object Home : Screen
-    data class Reading(val photo: Bitmap, val error: String? = null) : Screen
+    data class Reading(val photo: Bitmap, val error: String? = null, val canTryCloud: Boolean = false) : Screen
     data object Result : Screen
     data object Explain : Screen
     data object Ask : Screen
@@ -159,7 +159,7 @@ private fun App(speak: (String, Language) -> Unit, stopSpeaking: () -> Unit) {
                 val (result, from) = if (cloud) Ai.readInCloud(photo) else Ai.readOnDevice(photo)
                 if (mine != run) return@launch
                 if (result.items.isEmpty()) {
-                    screen = Screen.Reading(photo, "No questions found on this page. Try a closer, brighter photo of one page.")
+                    screen = Screen.Reading(photo, "No questions found on this page. Try a closer, brighter photo of one page.", canTryCloud = !cloud)
                     return@launch
                 }
                 page = result
@@ -168,7 +168,7 @@ private fun App(speak: (String, Language) -> Unit, stopSpeaking: () -> Unit) {
                 explanations.value = emptyMap()
                 screen = Screen.Result
             } catch (error: Throwable) {
-                if (mine == run) screen = Screen.Reading(photo, error.message ?: "Something went wrong. Please try again.")
+                if (mine == run) screen = Screen.Reading(photo, error.message ?: "Something went wrong. Please try again.", canTryCloud = !cloud)
             }
         }
     }
@@ -206,7 +206,7 @@ private fun App(speak: (String, Language) -> Unit, stopSpeaking: () -> Unit) {
                     onGallery = { gallery.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
                     onSample = { name -> context.assets.open("$name.jpg").use { BitmapFactory.decodeStream(it) }?.let(::start) },
                 )
-                is Screen.Reading -> ReadingScreen(current, onCancel = ::back)
+                is Screen.Reading -> ReadingScreen(current, onCancel = ::back, onTryCloud = { askConsent = current.photo })
                 Screen.Result -> page?.let { p ->
                     ResultScreen(
                         page = p,
@@ -241,7 +241,7 @@ private fun App(speak: (String, Language) -> Unit, stopSpeaking: () -> Unit) {
             onDismissRequest = { askConsent = null },
             title = { Text("Read this page in the cloud?", fontWeight = FontWeight.Bold) },
             text = {
-                Text("This phone cannot read pages by itself. To read it, the photo is sent once to Google's Gemini in the cloud and is not saved. Nothing is sent if you say no.", fontSize = 17.sp)
+                Text("To read it in the cloud, the photo is sent to Google's Gemini only to read this page. PageTogether does not keep it. Nothing is sent if you say no.", fontSize = 17.sp)
             },
             confirmButton = { Button(onClick = { askConsent = null; read(photo, cloud = true) }) { Text("Yes, read it in the cloud") } },
             dismissButton = { TextButton(onClick = { askConsent = null }) { Text("No, don't send it") } },
@@ -295,7 +295,7 @@ private fun HomeScreen(onCamera: () -> Unit, onGallery: () -> Unit, onSample: (S
 }
 
 @Composable
-private fun ReadingScreen(state: Screen.Reading, onCancel: () -> Unit) {
+private fun ReadingScreen(state: Screen.Reading, onCancel: () -> Unit, onTryCloud: () -> Unit) {
     Heading(if (state.error == null) "Reading the page…" else "Could not read the page", onBack = onCancel)
     Image(state.photo.asImageBitmap(), contentDescription = "The notebook page", contentScale = ContentScale.Fit, modifier = Modifier.fillMaxWidth().heightIn(max = 360.dp).clip(RoundedCornerShape(20.dp)))
     if (state.error == null) {
@@ -306,6 +306,7 @@ private fun ReadingScreen(state: Screen.Reading, onCancel: () -> Unit) {
         TextButton(onClick = onCancel) { Text("Cancel", fontSize = 17.sp) }
     } else {
         Text(state.error, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFFB3261E), modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Color(0x14B3261E)).padding(14.dp))
+        if (state.canTryCloud) BigButton("Read it in the cloud instead", onClick = onTryCloud)
         BigButton("Home", primary = false, onClick = onCancel)
     }
 }
@@ -317,7 +318,7 @@ private fun SourceBadge(source: Source, photoSent: Boolean) {
         fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = Ink,
         modifier = Modifier.clip(RoundedCornerShape(50)).background(Color(0x1F2E86C1)).padding(horizontal = 12.dp, vertical = 6.dp),
     )
-    Text(if (photoSent) "Photo: sent once to the cloud, not saved" else "Photo: stayed on this device", fontSize = 14.sp, color = Muted)
+    Text(if (photoSent) "Photo: sent to the cloud only to read this page; PageTogether does not keep it" else "Photo: stayed on this device", fontSize = 14.sp, color = Muted)
 }
 
 @Composable
