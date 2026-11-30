@@ -38,7 +38,7 @@ So I built **PageTogether**. A parent takes a photo of the notebook, and the app
 |---|---|---|
 | Reading the photo | **On the device** (Gemini Nano through Firebase AI Logic, `ONLY_ON_DEVICE`) | A child's notebook is private. When the device can read it, the photo never leaves the device. |
 | Checking the on-device read (web) | **Code** on the device | Handwriting is hard for a small model. If the read comes back in scraps of working or in a script the device model reads poorly, the app does not show it and offers the cloud instead. Every on-device result says that handwriting is sometimes read wrongly, with a one-tap "Read it in the cloud instead". |
-| Reading the photo when the device cannot | **Cloud** (`ONLY_IN_CLOUD`), only after the parent agrees | The consent sheet asks first, in the parent's language. The photo is sent only to read this page, and the app does not keep a copy. Saying no sends nothing. |
+| Reading the photo when the device cannot | **Cloud** (`ONLY_IN_CLOUD`), only after the parent agrees | The app asks first (on the web, in the parent's language). The photo is sent only to read this page, and the app does not keep a copy. Saying no sends nothing. |
 | Right or wrong for arithmetic | **Code** on the device | Exact and repeatable. No model guesses a mark. |
 | Judging open answers, explaining | **Cloud** (Gemini through Firebase AI Logic), text only | Explanations (34 languages on the web, 7 in the Android app) need the larger model. Only the words of the page are sent, never the photo. |
 | Note to the teacher (web) | **Cloud** when online; **on the device** (`ONLY_ON_DEVICE`) when offline, if Gemini Nano is set up in Chrome, for words typed in Roman letters | Online, the larger model gives the best wording. With no network, Gemini Nano still writes the note on the device, and the app says so. |
@@ -47,7 +47,7 @@ Every result shows where it came from, using the SDK's real `inferenceSource`: "
 
 Why not `PREFER_ON_DEVICE` for the photo: when the device model is missing, it falls back to the cloud silently. That would upload a child's notebook without asking, so the app checks the device first and asks before any upload.
 
-**Built to keep working:** if a cloud model is busy, has used its quota, or returns unusable output, the app moves to the next model in a list that can be changed live through Remote Config; offline, it says so clearly and keeps the page and the arithmetic results.
+**Built to keep working:** if a cloud model is busy, has used its quota, or returns unusable output, the app moves to the next model in a list that can be changed live through Remote Config, and a slow model gets a parallel backup request to the next one; offline, it says so clearly and keeps the page and the arithmetic results.
 
 ## Firebase products used
 
