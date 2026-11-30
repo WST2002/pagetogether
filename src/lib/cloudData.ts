@@ -34,7 +34,7 @@ export async function deleteCloudData(): Promise<void> {
 
 let modelsPromise: Promise<string[]> | undefined;
 
-// Lets the model list change during judging without a redeploy; never waits more than 3 s.
+// Lets the model list change without a redeploy; never waits more than 3 s.
 export function cloudModels(): Promise<string[]> {
   modelsPromise ??= (async () => {
     try {
